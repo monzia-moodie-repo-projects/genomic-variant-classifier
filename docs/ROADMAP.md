@@ -1,6 +1,6 @@
 # GenAssoc / genomic-variant-classifier - Living Roadmap
 
-**Version: 2026-11-27 (v11: the research scope; the science stage's status)  |  Owner: Monzia Moodie**
+**Version: 2026-11-29 (v12: the Run 15 AlphaMissense shadow comparison measured; the operational register)  |  Owner: Monzia Moodie**
 
 Repo: github.com/monzia-moodie-repo-projects/genomic-variant-classifier
 
@@ -136,7 +136,7 @@ mixed, unfiltered, ClinVar-ascertained extract; strict admission does not certif
 | 1D-1c.2A set "aw" -- the computational-predictor source audit (owner ruling e755519d): the publisher's REVEL v1.3 acquired and verified (MD5 as published, SHA-256 measured), the full dbNSFP index and the pilot's join measured, ABSENCE-AS-EVIDENCE-1 corrected (revision c, owner ruling ace92e09: 1,299,101 positives from no index score or an unmatched 0.5, of which 1,242,065 have no publisher score in the GRCh38 view -- 1,238,371 of those outside REVEL's domain -- and 57,036 have one), four defects registered with witnesses, three datasets registered, two label-blind CANDIDATE selections measured (ClinVar's preferred name by allele and amino-acid pair, 191,427 missense rows; the MANE Select transcript of the cohort's gene, 160,973; the 163 differing rows are policy disagreements, all with another amino-acid change), the append-only state SOURCE_ROW_WITHOUT_VALUE (counted only where it occurs, so no sealed record changes); the record `docs/census/PREDICTOR_SOURCES_1D1c2.json` | MERGED 2026-11-19 (pull request #81) |
 | 1D-1c.2A the dbNSFP containment (the owner's containment ruling of 2026-11-21) -- the legacy reader refuses a configured source it cannot read, a raw table with repeated allele keys and a non-numeric, non-finite or out-of-domain score (`DbNSFPSourceError`) instead of returning defaults (DBNSFP-PARSE-FAILURE-SILENT-DEFAULTS-1 retired); an explicit source takes precedence over a sibling index and no cache is written; one chromosome normaliser in both interfaces, so a chromosome read first no longer hides the others | MERGED 2026-11-22 (pull request #82) |
 | 1D-1c.2A the dbNSFP read follow-up (decision C of that ruling) -- chromosome membership by one normalisation, read by a literal set of the stored spellings (row groups pruned); stored keys normalised once; every source failure one error type with its cause; the index validated once per distinct value; every answer equal to the containment's | MERGED 2026-11-23 (pull request #83) |
-| 1D-1c.2B the allele -> transcript -> protein-consequence qualification and transcript-aware REVEL (owner ruling ace92e09: a clinical-context arm from ClinVar's preferred name and a prespecified arm from the GRCh38 locus, candidates kept apart from qualified contexts, agreement a sensitivity cohort; the ruling of 2026-11-21: a publisher row binds only on the full consequence for the identical versioned transcript, and source observation, release consequence, protein comparison, selection and use are five separately auditable facts; research record aa.2 (2026-11-25 to 2026-11-27; research packages outside `src/`, nothing admitted): the AlphaMissense transcript partition of 82,332 product-transcript keys (82,213 distinct publisher transcripts) frozen, 78,325 keys compared on six facts by an independent reader that derives its own key universe, the other 4,007 keys excluded with a keyed reason (534 no publisher-release coding model, 2,864 no target model, 609 a non-coding target), the product census and the Run 15 AlphaMissense column measured (section 10)); 2C SIFT, PolyPhen-2 and CADD source qualification (from dbNSFP 5.4a, acquired 2026-11-18); 2D derived-feature semantics (epoch `gvc.features/3`); 2E qualification. 1D-1c.3 EVE identity and the 310-row population reconciliation; 1D-1c.4 enforced admission; 1D-1c.5 train-serve certification | AFTER |
+| 1D-1c.2B the allele -> transcript -> protein-consequence qualification and transcript-aware REVEL (owner ruling ace92e09: a clinical-context arm from ClinVar's preferred name and a prespecified arm from the GRCh38 locus, candidates kept apart from qualified contexts, agreement a sensitivity cohort; the ruling of 2026-11-21: a publisher row binds only on the full consequence for the identical versioned transcript, and source observation, release consequence, protein comparison, selection and use are five separately auditable facts; research record aa.2 (2026-11-25 to 2026-11-27; research packages outside `src/`, nothing admitted): the AlphaMissense transcript partition of 82,332 product-transcript keys (82,213 distinct publisher transcripts) frozen, 78,325 keys compared on six facts by an independent reader that derives its own key universe, the other 4,007 keys excluded with a keyed reason (534 no publisher-release coding model, 2,864 no target model, 609 a non-coding target), the product census and the Run 15 AlphaMissense column measured (section 10); the Run 15 AlphaMissense four-arm feature shadow comparison (study GVC-SHADOW-RUN15-0606, 2026-11-28 to 2026-11-29; no model fitted): one verified publisher row for the MANE Select coding-sequence target keeps 138,188 of 189,517 historically supported nuclear values, never a higher one (section 10)); 2C SIFT, PolyPhen-2 and CADD source qualification (from dbNSFP 5.4a, acquired 2026-11-18); 2D derived-feature semantics (epoch `gvc.features/3`); 2E qualification. 1D-1c.3 EVE identity and the 310-row population reconciliation; 1D-1c.4 enforced admission; 1D-1c.5 train-serve certification | AFTER |
 | 1D-1d canonical leakage-disjoint evaluation (components on the full identity graph before any eligibility projection) | AFTER 1D-1c |
 | 1D-2 the corrected strict baseline and the controlled comparisons (P, C, B, AF-free; source-shift; rare benign) | AFTER 1D-1d |
 
@@ -370,4 +370,26 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   framing (README, section 1, METHODS.md, package metadata), reviewed against the code: the dual goal and the three
   design rules kept, the information-source layer's admission stated as shadow, the disease-gene science stage given its
   status, and the README's package list made complete (information_sources/ was missing) and checked by
-  tests/unit/test_readme_package_inventory.py. 9,731 -> 9,737 collected (+6 / -0).
+  tests/unit/test_readme_package_inventory.py. 9,731 -> 9,737 collected (+6 / -0). Merged 2026-11-28 (pull request #87,
+  main 4c051db9).
+- **2026-11-28 to 2026-11-29 -- the Run 15 AlphaMissense four-arm feature shadow comparison (study
+  GVC-SHADOW-RUN15-0606, stage 1D-1c.2B, research only; owner rulings of 2026-11-28 and e571209c).** Run 15's
+  AlphaMissense column under the historical rule (maximum over every publisher row at the allele, else 0.5) against one
+  publisher row bound by the existing binding authority to the sole GENCODE v50 MANE Select coding sequence at the
+  GRCh38 allele, crossed with the `MT` -> `chrM` alias. The protocol was frozen and timestamped (F0: RFC 3161 token from
+  FreeTSA, 2026-11-29 05:46:54 UTC, and GitHub issue #88) before the score-free Stages 1 and 2, and their ledgers (F1,
+  12:23:39 UTC, an issue #88 comment) before the one score pass, which verified F1 before its first score-bearing read.
+  Nuclear evidence retention: of 189,517 historically supported nuclear observations, 138,188 bind (0.72916), 51,327
+  abstain conclusively (no publisher row for the target transcript 49,183; a crosswalk contradiction 1,070; no MANE
+  Select coding sequence 1,007; two or more such sequences 67) and 2 are unresolved (one transcript's seal refusal).
+  Bound rows: the unique historical maximizer 136,877, one of tied maximizers 1,277, a lower-scoring row 34; values
+  equal on 138,154 and lower on 34 (total 2.0791), never higher. Mean encoded change +0.0054664 with absence as 0.5,
+  between -0.011778 and +0.022711 for absence 0 to 1. Every control held: exact historical replay, the alias control 618
+  / 260 / 109, no mitochondrial binding, a zero row-level residual. No model was fitted; Run 15 stays
+  INVALIDATED_EVALUATION, and aa.3 (score use) stays closed. Record:
+  docs/measurements/MEASUREMENT_2026-11-29_run15-alphamissense-four-arm-shadow.md (the machine evidence stays in the
+  owner's custody, cited by SHA-256). 9,737 collected, unchanged.
+- **2026-11-29 -- the operational register (documentation only).** Section 6 gains the Windows validation and
+  owner-block findings of the shadow comparison above (WIN-WMI-QUERY-CRASH-1, V2-RECEIPT-LINE-1, CLEANUP-TIMING-1,
+  INLINE-SPLIT-PASTE-1, observed wall times), applied unchanged in its own commit from the patch the study's first
+  freeze names (SHA-256 bc317a13).
