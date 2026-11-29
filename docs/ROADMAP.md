@@ -169,6 +169,12 @@ fifteen minutes.
 
 Present-state items, by identifier; each is recorded in full where it was filed.
 
+- **Windows validation and owner-block findings (2026-11-27/28).** WIN-WMI-QUERY-CRASH-1: collection on Python 3.12.10 died in ntdll after a cancelled WMI query from the same PID (20 s earlier). The probe completed 10 platform queries and 3 collections; unchanged validation subsequently passed. A WMI race is plausible (CPython #125315); the exact cause is unresolved. Preserve failed receipts and rerun the unchanged candidate after diagnostics.
+- **V2-RECEIPT-LINE-1.** Promotion refused the V1 run record and accepted VALIDATION_RECEIPT.json. Name the required artifact in the prompt and diagnostic; verify schema, digest and candidate identity. The wrong-artifact refusal is required.
+- **CLEANUP-TIMING-1.** Record measurement and deletion separately by target, retaining stop state and the resolved link count. Derive the single confirmation prompt from the exact measured plan. The am attempt stopped safely on 16 items plus four links; two workspace inventories took 17.7 s and 21.6 s. Revision B then passed (record 05a15ce3): inventory 23.0 s, deletion 161.1 s (122,827 files) and 225.2 s (127,643 files), 7:16.5 in all; the earlier complete cleanup's 50:56 was mostly the confirmation prompt waiting, so the 1 h 40 min estimate derived from it was 14 times too high. Estimate from measured phases only.
+- **INLINE-SPLIT-PASTE-1.** Joining two inline fragments fused tokens and failed PowerShell parsing before execution. Distribute one digest-pinned, parse-checked script per block; keep any inline copy whole.
+- **Observed wall times (single runs, rounded).** Research-scope V1 failed 52:23, repeat passed 108:27 (6,507.46 s); collection probe 1:44; V2 wrong artifact 0:23, accepted 0:38; DM 24:54; DG 2:13; am cleanup stopped 0:52, revision B passed 7:16. Previous complete cleanup 50:56. All times are finished_utc minus started_utc of each block's own record. Operational estimates are separate from these observations.
+
 - **Open owner decisions.** DECISION-POLICY-OVERLAP-1 (the threshold partition rule).
 - **Decided 2026-11-18 (owner rulings e755519d, ace92e09).** SIFT, PolyPhen-2 and CADD come from dbNSFP under the owner's
   academic licence (5.4a, acquired); the project is strictly research and non-commercial. Stage 2B keeps two transcript
