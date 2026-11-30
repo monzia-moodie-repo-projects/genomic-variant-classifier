@@ -38,6 +38,15 @@ changes; no model is fitted and scientific training stays refused.
   `upstream_independence_rule`, the upstream evidence rule for "documented disjoint across the named inputs": supported only
   when every pair among the claim's parties is documented disjoint under the requested scope, violated by any documented
   overlap, unknown otherwise. 9,842 -> 9,850 collected (+16 / -8).
+- Commit 4, the estimator boundary (MONDRIAN-FALLBACK-PROVENANCE-1, MONDRIAN-STRATA-TRUNCATION-1, CONFORMAL-CLASS-UNIVERSE-1,
+  CONFORMAL-PROBABILITY-NAN-1; 3 remain): `conformal/scores.py` refuses a non-finite or non-numeric probability matrix and
+  gains `class_labels` (integer class indices, or integral floats, in [0, K), one per row); `split.py` binds the class axis at
+  fit and refuses a prediction matrix of another width, and gains `conformal_rank`; `mondrian.py` checks strata lengths and
+  missing strata before any pairing, reconciles the bucket counts with the calibration count, records `threshold_provenance_`
+  (support, threshold source, state -- finite or always_include --, rank, threshold, absent class) for every class of the fitted
+  axis or seen stratum group, lists absent classes among the fallbacks, applies a declared `small_group_rule` ('pooled_fallback',
+  the historical default, or 'classwise') and counts strata first seen at prediction (`unseen_at_predict_`).
+  9,850 -> 9,861 collected (+17 / -6).
 
 ## 2026-11-30 (records, code, tests, documentation) -- the evidence record of study GVC-SHADOW-RUN15-0606
 

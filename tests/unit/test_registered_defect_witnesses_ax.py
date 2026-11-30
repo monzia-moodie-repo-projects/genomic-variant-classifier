@@ -47,7 +47,7 @@ def test_the_register_is_well_formed_and_every_entry_point_exists():
     assert reg["schema"] == "gvc.evaluation-interface-defects/1"
     defects = reg["registered_defects"]
     ids = [d["id"] for d in defects]
-    assert len(ids) == len(set(ids)) == 7      # 19 registered; 8 risk-control and 4 contract defects repaired
+    assert len(ids) == len(set(ids)) == 3      # 19 registered; 8 risk-control, 4 contract and 4 estimator defects repaired
     for d in defects:
         assert set(d) == {"id", "statement", "affects"} and d["statement"].strip()
         assert d["affects"] and len(set(d["affects"])) == len(d["affects"])
@@ -105,41 +105,3 @@ def test_witness_calibration_split_purpose_undeclared_1():
     assert inspect.signature(cal.calibrate_completed_run).parameters["role"].default == "test"
     cli = (REPO / "scripts/run_conformal_calibration.py").read_text(encoding="utf-8")
     assert 'ap.add_argument("--role", default="test"' in cli and "AUROC (gate)" in cli
-
-
-# --- conformal estimators -------------------------------------------------------------------------------------------
-def test_witness_mondrian_fallback_provenance_1():
-    _registered("MONDRIAN-FALLBACK-PROVENANCE-1")
-    from genomic_variant_classifier.conformal.mondrian import MondrianConformalClassifier
-    seen = {}
-    for m in (0, 49, 50):
-        P = np.tile([0.99, 0.01], (1000 + m, 1)); y = np.r_[np.zeros(1000, int), np.ones(m, int)]
-        mc = MondrianConformalClassifier(score="lac", group_mode="class", randomize=False).fit(P, y)
-        seen[m] = (np.flatnonzero(mc.predict_set(np.array([[0.99, 0.01]]))[0]).tolist(), list(mc.fallback_groups_))
-    assert seen[0] == ([0], []) and seen[49][0] == [0] and seen[49][1] and seen[50] == ([0, 1], [])
-
-
-@pytest.mark.parametrize("mode", ["stratum", "class_stratum"])
-def test_witness_mondrian_strata_truncation_1(mode):
-    _registered("MONDRIAN-STRATA-TRUNCATION-1")
-    from genomic_variant_classifier.conformal.mondrian import MondrianConformalClassifier
-    mc = MondrianConformalClassifier(score="lac", group_mode=mode, randomize=False).fit(
-        np.tile([0.99, 0.01], (100, 1)), np.zeros(100, int), strata_cal=["only"])
-    assert sum(mc.group_counts_.values()) == 1
-
-
-@pytest.mark.parametrize("which", ["split", "mondrian"])
-def test_witness_conformal_class_universe_1(which):
-    _registered("CONFORMAL-CLASS-UNIVERSE-1")
-    from genomic_variant_classifier.conformal.mondrian import MondrianConformalClassifier
-    from genomic_variant_classifier.conformal.split import SplitConformalClassifier
-    cls = SplitConformalClassifier if which == "split" else MondrianConformalClassifier
-    cls(score="lac").fit(np.tile([0.9, 0.1], (100, 1)), np.full(100, -1))
-    m = cls(score="lac").fit(np.tile([0.9, 0.1], (100, 1)), np.zeros(100, int))
-    assert m.predict_set(np.array([[0.3, 0.3, 0.4]])).shape == (1, 3)
-
-
-def test_witness_conformal_probability_nan_1():
-    _registered("CONFORMAL-PROBABILITY-NAN-1")
-    from genomic_variant_classifier.conformal import scores as sc
-    assert np.isnan(sc._validate(np.array([[np.nan, 0.5]]))[0, 0])

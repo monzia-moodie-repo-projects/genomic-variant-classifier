@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **9,850 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **9,861 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -145,7 +145,7 @@ mixed, unfiltered, ClinVar-ascertained extract; strict admission does not certif
 | Unit | State |
 |---|---|
 | Reliability set 1R -- family-weighted class coverage with explicit support states; exact fixed-quota predicted-class deferral and truth-class routing (descriptive, not risk control); the Clopper-Pearson text corrected and a graded risk refused; four silent coercions in the coverage and calibration inputs removed | MERGED 2026-11-24 (pull request #85, main b7983ab6) |
-| Set ax -- the evaluation-interface repairs (owner rulings 410b9765 and 3bebb5f6): risk control, the analysis contract's independence relationships, calibration and the conformal estimators. 19 defects registered with executable witnesses (`docs/census/EVALUATION_INTERFACE_DEFECTS_ax.json`); each repair removes its witness and registration and adds the inverted test | REGISTERED (commit 1); risk control REPAIRED (commit 2: typed evidence per grid point, certified and pointwise masks, non-monotonicity recorded); independence REPAIRED (commit 3: the contract records relationships between declared inputs, the claims authority's upstream rule decides); the rest IN PROGRESS |
+| Set ax -- the evaluation-interface repairs (owner rulings 410b9765 and 3bebb5f6): risk control, the analysis contract's independence relationships, calibration and the conformal estimators. 19 defects registered with executable witnesses (`docs/census/EVALUATION_INTERFACE_DEFECTS_ax.json`); each repair removes its witness and registration and adds the inverted test | REGISTERED (commit 1); risk control REPAIRED (commit 2: typed evidence per grid point, certified and pointwise masks, non-monotonicity recorded); independence REPAIRED (commit 3: the contract records relationships between declared inputs, the claims authority's upstream rule decides); the estimator boundary REPAIRED (commit 4: probabilities, labels, the class axis and strata validated; per-class threshold provenance under a declared small-group rule); calibration IN PROGRESS |
 | Shortcut and ascertainment audit (annotation-availability-only negative control; length, family and curation matching beside the declared estimand) | AFTER 1D-1d (needs canonical identities) |
 | Family-level coverage claims on real predictions | AFTER 1D-1d and a qualified protein-family manifest; synthetic qualification only until then |
 
@@ -424,3 +424,7 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   declared inputs, with one or more sources, and refuses undeclared parties, duplicates and contradictions; the
   `independence_claimed` boolean is retired, and `claims.upstream_independence_rule` requires every pair among the claim's
   parties. 9,842 -> 9,850 (+16 / -8).
+  Commit 4 repairs the four estimator defects: probability matrices must be finite and real, labels class indices on the fitted
+  axis, prediction matrices the fitted width and strata one per row; Mondrian records `threshold_provenance_` for every class of
+  the axis (absent classes included) under a declared `small_group_rule` ('pooled_fallback', historical, or 'classwise', the
+  finite-sample within-group rank with conservative inclusion), and counts unseen strata at prediction. 9,850 -> 9,861 (+17 / -6).

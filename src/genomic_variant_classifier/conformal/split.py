@@ -12,9 +12,14 @@ from __future__ import annotations
 
 import numpy as np
 
-from .scores import (lac_scores_true, lac_scores_all,
+from .scores import (_validate, class_labels, lac_scores_true, lac_scores_all,
                     aps_scores_true, aps_scores_all,
                     raps_scores_true, raps_scores_all)
+
+
+def conformal_rank(n: int, alpha: float) -> int:
+    """The 1-indexed order statistic ceil((n+1)(1-alpha)) a conformal threshold takes; above n, no finite threshold."""
+    return int(np.ceil((n + 1) * (1.0 - alpha)))
 
 
 def conformal_quantile(cal_scores: np.ndarray, alpha: float) -> float:
@@ -82,7 +87,9 @@ class SplitConformalClassifier:
         raise ValueError(f"unknown score {self.score!r}")
 
     def fit(self, P_cal: np.ndarray, y_cal: np.ndarray) -> "SplitConformalClassifier":
-        P_cal = np.asarray(P_cal, dtype=float)
+        """The class axis is bound here: K_ is P_cal's column count and every label must be a class index in [0, K_)."""
+        P_cal = _validate(P_cal)
+        class_labels(y_cal, P_cal.shape[0], P_cal.shape[1])
         self.K_ = P_cal.shape[1]
         rng = np.random.default_rng(self.seed)
         cal_scores = self._true_scores(P_cal, y_cal, rng)
@@ -93,7 +100,9 @@ class SplitConformalClassifier:
         """Boolean matrix (n_test, K): True where class is in the prediction set."""
         if self.q_hat_ is None:
             raise RuntimeError("call fit() first")
-        P_test = np.asarray(P_test, dtype=float)
+        P_test = _validate(P_test)
+        if P_test.shape[1] != self.K_:
+            raise ValueError(f"P_test has {P_test.shape[1]} columns; the classifier was fitted on {self.K_} classes")
         rng = np.random.default_rng(self.seed + 1)
         S = self._all_scores(P_test, rng)
         return S <= self.q_hat_

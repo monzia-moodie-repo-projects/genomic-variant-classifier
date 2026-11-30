@@ -12,16 +12,24 @@ Two grouping modes (composable):
   * stratum-conditional: group = a categorical stratum (e.g. ClinVar review status, gene-
     constraint decile, SNV/indel, molecular consequence). Guarantees coverage within each stratum.
 
-The two can be combined (group = (class, stratum)). Each group needs enough calibration points;
-groups below a floor fall back to the pooled (marginal) threshold, and this fallback is RECORDED
-(never silent) so the caller can see which groups were too small for their own guarantee.
+The two can be combined (group = (class, stratum)). What a group below the support floor receives is a
+DECLARED rule (`small_group_rule`, set ax 2026-11-30, owner rulings 410b9765 and 3bebb5f6):
+  * 'pooled_fallback' (the historical rule): the pooled threshold. A pooled threshold does NOT establish
+    class-conditional coverage for that group; it is recorded as such.
+  * 'classwise': the within-group finite-sample order statistic at any support (rank ceil((n+1)(1-alpha))),
+    and 'always_include' when that rank exceeds the support or the group is absent -- conservative inclusion.
+`threshold_provenance_` names, for every class of the fitted class axis (absent classes included) or every seen
+stratum group, its threshold source, support, rank and state; a tagged state replaces any reliance on an infinite
+threshold in machine-readable output. Input lengths are checked before any pairing, and the bucket counts must add up
+to the calibration count (MONDRIAN-STRATA-TRUNCATION-1); labels must be class indices on the fitted axis and a
+prediction matrix must have the fitted column count (CONFORMAL-CLASS-UNIVERSE-1).
 """
 from __future__ import annotations
 
 import numpy as np
 
-from .split import conformal_quantile
-from .scores import (lac_scores_true, lac_scores_all,
+from .split import conformal_quantile, conformal_rank
+from .scores import (_validate, class_labels, lac_scores_true, lac_scores_all,
                     aps_scores_true, aps_scores_all,
                     raps_scores_true, raps_scores_all)
 
@@ -36,11 +44,18 @@ class MondrianConformalClassifier:
 
     def __init__(self, alpha: float = 0.1, score: str = "aps", group_mode: str = "class",
                  min_group: int = 50, randomize: bool = True, seed: int = 0,
-                 k_reg: int = 1, lam: float = 0.0):
+                 k_reg: int = 1, lam: float = 0.0, small_group_rule: str = "pooled_fallback"):
         if not 0 < alpha < 1:
             raise ValueError("alpha must be in (0,1)")
         if group_mode not in ("class", "stratum", "class_stratum"):
             raise ValueError("group_mode must be 'class'|'stratum'|'class_stratum'")
+        if small_group_rule not in ("pooled_fallback", "classwise"):
+            raise ValueError("small_group_rule must be 'pooled_fallback' or 'classwise'")
+        if isinstance(min_group, bool) or not isinstance(min_group, (int, np.integer)) or min_group < 1:
+            raise ValueError("min_group must be a positive integer")
+        self.small_group_rule = small_group_rule
+        self.threshold_provenance_: dict = {}
+        self.unseen_at_predict_: dict = {}
         self.alpha = alpha
         self.score = score
         self.group_mode = group_mode
@@ -75,40 +90,76 @@ class MondrianConformalClassifier:
             return raps_scores_all(P, u=u, randomize=self.randomize, k_reg=self.k_reg, lam=self.lam)
         raise ValueError(f"unknown score {self.score!r}")
 
+    def _strata(self, strata, n: int):
+        if self.group_mode == "class":
+            return None
+        if strata is None:
+            raise ValueError(f"group_mode={self.group_mode!r} requires strata")
+        arr = np.asarray(strata, dtype=object)
+        if arr.ndim != 1 or len(arr) != n:
+            raise ValueError(f"strata must hold one entry per row ({n}); got {arr.shape}")
+        if any(v is None or (isinstance(v, float) and v != v) for v in arr):
+            raise ValueError("a stratum is missing (None or NaN): an unknown stratum is not a group")
+        return arr
+
     def _group_keys(self, y, strata):
         y = np.asarray(y)
         if self.group_mode == "class":
             return [("c", int(v)) for v in y]
         if self.group_mode == "stratum":
-            if strata is None:
-                raise ValueError("group_mode='stratum' requires strata")
-            return [("s", v) for v in np.asarray(strata)]
-        # class_stratum
-        if strata is None:
-            raise ValueError("group_mode='class_stratum' requires strata")
-        return [("cs", int(a), b) for a, b in zip(y, np.asarray(strata))]
+            return [("s", v) for v in strata]
+        return [("cs", int(a), b) for a, b in zip(y, strata)]
+
+    def _threshold(self, vals):
+        """(threshold, source, state, rank) for one group's calibration scores under the declared small-group rule."""
+        n = len(vals)
+        rank = conformal_rank(n, self.alpha) if n else None
+        if n >= self.min_group or (self.small_group_rule == "classwise" and n > 0):
+            q = conformal_quantile(np.asarray(vals), self.alpha)
+            return (q, "within_group", "always_include" if q == np.inf else "finite", rank)
+        if self.small_group_rule == "classwise":
+            return (np.inf, "within_group", "always_include", None)          # absent group: conservative inclusion
+        return (self.q_pooled_, "pooled_fallback", "always_include" if self.q_pooled_ == np.inf else "finite", rank)
 
     def fit(self, P_cal, y_cal, strata_cal=None):
-        P_cal = np.asarray(P_cal, dtype=float)
-        y_cal = np.asarray(y_cal, dtype=int)
-        self.K_ = P_cal.shape[1]
+        P_cal = _validate(P_cal)
+        n, K = P_cal.shape
+        y_cal = class_labels(y_cal, n, K)
+        strata = self._strata(strata_cal, n)
+        if n == 0:
+            raise ValueError("empty calibration set")
+        self.K_ = K
         rng = np.random.default_rng(self.seed)
         s = self._true_scores(P_cal, y_cal, rng)
         self.q_pooled_ = conformal_quantile(s, self.alpha)
-        keys = self._group_keys(y_cal, strata_cal)
-        # bucket scores by group key
+        keys = self._group_keys(y_cal, strata)
         buckets: dict = {}
         for score_val, key in zip(s, keys):
             buckets.setdefault(key, []).append(score_val)
-        self.q_by_group_, self.fallback_groups_, self.group_counts_ = {}, [], {}
+        if sum(len(v) for v in buckets.values()) != n:
+            raise RuntimeError("the group buckets do not account for every calibration observation")
+        if self.group_mode == "class":                       # the declared class universe, absent classes included
+            for k in range(K):
+                buckets.setdefault(("c", k), [])
+        self.q_by_group_, self.fallback_groups_, self.group_counts_, self.threshold_provenance_ = {}, [], {}, {}
         for key, vals in buckets.items():
             self.group_counts_[key] = len(vals)
-            if len(vals) >= self.min_group:
-                self.q_by_group_[key] = conformal_quantile(np.asarray(vals), self.alpha)
-            else:
-                self.q_by_group_[key] = self.q_pooled_
+            q, source, state, rank = self._threshold(vals)
+            self.q_by_group_[key] = q
+            if source == "pooled_fallback":
                 self.fallback_groups_.append((key, len(vals)))
+            self.threshold_provenance_[key] = {
+                "support": len(vals), "threshold_source": source, "state": state, "rank": rank,
+                "threshold": (None if q == np.inf else float(q)),
+                "class_absent": len(vals) == 0, "small_group_rule": self.small_group_rule, "min_group": int(self.min_group)}
         return self
+
+    def _seen_or_unseen(self, key):
+        """A group never seen in calibration receives the declared small-group rule's threshold, and is counted."""
+        if key in self.q_by_group_:
+            return self.q_by_group_[key]
+        self.unseen_at_predict_[key] = self.unseen_at_predict_.get(key, 0) + 1
+        return np.inf if self.small_group_rule == "classwise" else self.q_pooled_
 
     def predict_set(self, P_test, strata_test=None):
         """Boolean (n_test, K). For class-conditional grouping the threshold for candidate class k
@@ -116,8 +167,12 @@ class MondrianConformalClassifier:
         a class enters the set if its score is below the threshold calibrated on that class)."""
         if self.q_pooled_ is None:
             raise RuntimeError("call fit() first")
-        P_test = np.asarray(P_test, dtype=float)
+        P_test = _validate(P_test)
         n, K = P_test.shape
+        if K != self.K_:
+            raise ValueError(f"P_test has {K} columns; the classifier was fitted on {self.K_} classes")
+        if self.group_mode != "class":
+            strata_test = self._strata(strata_test, n)
         rng = np.random.default_rng(self.seed + 1)
         S = self._all_scores(P_test, rng)          # (n, K)
         out = np.zeros((n, K), dtype=bool)
@@ -126,14 +181,12 @@ class MondrianConformalClassifier:
             qk = np.array([self.q_by_group_.get(("c", k), self.q_pooled_) for k in range(K)])
             out = S <= qk[None, :]
         elif self.group_mode == "stratum":
-            strata_test = np.asarray(strata_test)
             for i in range(n):
-                q = self.q_by_group_.get(("s", strata_test[i]), self.q_pooled_)
+                q = self._seen_or_unseen(("s", strata_test[i]))
                 out[i] = S[i] <= q
         else:  # class_stratum: candidate class k in stratum s -> group ('cs', k, s)
-            strata_test = np.asarray(strata_test)
             for i in range(n):
                 st = strata_test[i]
-                row_q = np.array([self.q_by_group_.get(("cs", k, st), self.q_pooled_) for k in range(K)])
+                row_q = np.array([self._seen_or_unseen(("cs", k, st)) for k in range(K)])
                 out[i] = S[i] <= row_q
         return out

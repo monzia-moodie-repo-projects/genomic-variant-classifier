@@ -23,18 +23,42 @@ import numpy as np
 
 
 def _validate(P: np.ndarray) -> np.ndarray:
-    P = np.asarray(P, dtype=float)
+    """A probability matrix: real, two-dimensional, finite, every entry in [0, 1] (to 1e-9).
+
+    A NaN used to pass the range check (comparisons with NaN are false) and reach the scores (CONFORMAL-PROBABILITY-NAN-1,
+    repaired 2026-11-30, set ax); it is now refused, as is an infinity and a non-numeric matrix."""
+    P = np.asarray(P)
+    if P.dtype.kind not in "fiu":
+        raise ValueError(f"P must hold real numbers; got dtype {P.dtype}")
+    P = P.astype(float)
     if P.ndim != 2:
         raise ValueError(f"P must be 2-D (n, K); got shape {P.shape}")
+    if not np.isfinite(P).all():
+        raise ValueError("P entries must be finite (a NaN or an infinity is not a probability)")
     if np.any(P < -1e-9) or np.any(P > 1 + 1e-9):
         raise ValueError("P entries must lie in [0, 1]")
     return P
 
 
+def class_labels(y, n: int, K: int) -> np.ndarray:
+    """True labels as class indices on the fitted class axis: one per row, integers (or floats holding integral values)
+    in [0, K). A label of -1 or K would silently change the meaning of a class (CONFORMAL-CLASS-UNIVERSE-1)."""
+    arr = np.asarray(y)
+    if arr.ndim != 1 or len(arr) != n:
+        raise ValueError(f"y must be one-dimensional with one label per row ({n}); got shape {arr.shape}")
+    if arr.dtype.kind == "f" and np.isfinite(arr).all() and (arr == np.floor(arr)).all():
+        arr = arr.astype(np.int64)
+    if arr.dtype.kind not in "iu":
+        raise ValueError(f"y must hold integer class indices; got dtype {arr.dtype}")
+    if n and (arr.min() < 0 or arr.max() >= K):
+        raise ValueError(f"y contains a class index outside [0, {K})")
+    return arr.astype(np.int64)
+
+
 # ---------------------------------------------------------------- LAC
 def lac_scores_true(P: np.ndarray, y: np.ndarray) -> np.ndarray:
     P = _validate(P)
-    y = np.asarray(y, dtype=int)
+    y = class_labels(y, P.shape[0], P.shape[1])
     return 1.0 - P[np.arange(len(y)), y]
 
 
@@ -71,7 +95,7 @@ def aps_scores_true(P: np.ndarray, y: np.ndarray, u: np.ndarray | None = None,
                     rng: np.random.Generator | None = None, randomize: bool = True) -> np.ndarray:
     """APS score of the TRUE label: rho_y + u * P[y]. u is one draw per row."""
     P = _validate(P)
-    y = np.asarray(y, dtype=int)
+    y = class_labels(y, P.shape[0], P.shape[1])
     n = len(y)
     excl = _aps_exclusive_mass(P)
     rho_true = excl[np.arange(n), y]
@@ -105,7 +129,7 @@ def raps_scores_true(P: np.ndarray, y: np.ndarray, u: np.ndarray | None = None,
                      rng: np.random.Generator | None = None, randomize: bool = True,
                      k_reg: int = 1, lam: float = 0.0) -> np.ndarray:
     P = _validate(P)
-    y = np.asarray(y, dtype=int)
+    y = class_labels(y, P.shape[0], P.shape[1])
     base = aps_scores_true(P, y, u=u, rng=rng, randomize=randomize)
     ranks = _aps_ranks(P)[np.arange(len(y)), y]
     return base + lam * np.maximum(0, ranks - k_reg)

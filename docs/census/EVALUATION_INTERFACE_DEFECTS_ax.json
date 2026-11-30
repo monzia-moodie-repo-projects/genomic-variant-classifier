@@ -10,14 +10,6 @@
     {"id": "CALIBRATION-SCORE-DOMAIN-COERCION-1", "affects": ["src/genomic_variant_classifier/conformal/calibrate.py::_calibrate_frame"],
      "statement": "On the unbound frame path, scores outside [0, 1] are clipped silently (397 of 400 in the probe) and calibration proceeds (q_hat 0.0000)."},
     {"id": "CALIBRATION-SPLIT-PURPOSE-UNDECLARED-1", "affects": ["src/genomic_variant_classifier/conformal/calibrate.py::calibrate_completed_run", "scripts/run_conformal_calibration.py::main"],
-     "statement": "calibrate_completed_run and the CLI default to role 'test' and subdivide it by gene; no split purpose is declared and no exposure is checked, and the CLI still prints 'Substrate AUROC (gate)'."},
-    {"id": "MONDRIAN-FALLBACK-PROVENANCE-1", "affects": ["src/genomic_variant_classifier/conformal/mondrian.py::MondrianConformalClassifier.fit"],
-     "statement": "Below min_group (50) a class receives the pooled threshold; an absent class receives it without any fallback entry. With 1,000 class-0 rows and 0, 1 or 49 class-1 rows the probe set for [0.99, 0.01] is {0}; with 50 it is {0, 1}. The calibration result keeps only empirical coverage, so the threshold source per class cannot be reconstructed."},
-    {"id": "MONDRIAN-STRATA-TRUNCATION-1", "affects": ["src/genomic_variant_classifier/conformal/mondrian.py::MondrianConformalClassifier.fit"],
-     "statement": "group_mode 'stratum' and 'class_stratum' accept 100 calibration rows with ONE stratum entry: zip truncates and the group counts sum to 1 while the pooled threshold uses 100 scores."},
-    {"id": "CONFORMAL-CLASS-UNIVERSE-1", "affects": ["src/genomic_variant_classifier/conformal/split.py::SplitConformalClassifier.fit", "src/genomic_variant_classifier/conformal/mondrian.py::MondrianConformalClassifier.fit"],
-     "statement": "Both estimators fit labels of -1 and, fitted on two columns, return a three-column set for a three-class input: the class universe is not bound at fit and predict."},
-    {"id": "CONFORMAL-PROBABILITY-NAN-1", "affects": ["src/genomic_variant_classifier/conformal/scores.py::_validate"],
-     "statement": "The probability range check compares with < and >, which are False for NaN, so a matrix containing NaN passes."}
+     "statement": "calibrate_completed_run and the CLI default to role 'test' and subdivide it by gene; no split purpose is declared and no exposure is checked, and the CLI still prints 'Substrate AUROC (gate)'."}
   ]
 }
