@@ -8603,4 +8603,13 @@
 #   tests/unit/test_conformal_reliability_1r.py: one test renamed (-1 / +1: a count is bounded as a count).
 #   tests/unit/test_registered_defect_witnesses_ax.py: -8 (the risk-control witnesses, with their registrations).
 #   (tests_drift/: unchanged, 22.)
-9842
+# 2026-11-30  SET AX, COMMIT 3: THE INDEPENDENCE REPAIR -- +16 / -8 by node identity (collected against commit 2, 0673a09). New file:
+#   +12 tests/unit/test_analysis_contract_ax.py (an undeclared party, an exact duplicate, the same symmetric pair reversed and a
+#   contradiction each fail at the contract boundary; several citations for one assertion kept, malformed bases refused; a
+#   directed relationship keeps both directions; an unresolved relationship seals; the boolean retired, schema version 2; through
+#   the claims authority: one A-B record withholds an A-B-C claim, every pair disjoint supports, a documented overlap violates, a
+#   directed claim needs both directions, another relationship and another scope support nothing, malformed requests refused).
+#   tests/unit/test_inference_analysis_contract.py: -4 (the contract's own independence verdict), +4 (every state recorded and
+#   the contract seals, three ways; relationship kinds are distinct assertions). tests/unit/test_registered_defect_witnesses_ax.py:
+#   -4 (the contract witnesses, with their registrations). (tests_drift/: unchanged, 22.)
+9850

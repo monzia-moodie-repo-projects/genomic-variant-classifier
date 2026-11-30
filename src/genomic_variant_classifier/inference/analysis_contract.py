@@ -17,12 +17,18 @@ Immutability is structural (tuples, frozensets, frozen dataclasses with exact ty
 mutable dictionaries. An AMENDMENT is a new contract naming the superseded identity and the reason; it never overwrites
 the meaning of results obtained under the earlier one.
 
-INDEPENDENCE (ruling 2026-10-03b)
-=================================
+INDEPENDENCE (ruling 2026-10-03b; set ax, owner rulings 410b9765 and 3bebb5f6, 2026-11-30)
+=========================================================================================
 Every overlap is documented_disjoint, documented_overlap or unresolved -- "no matching cohort name found" is NOT
-documented_disjoint. Unknown overlap does not block a contract; it blocks an INDEPENDENCE CLAIM: a contract claiming
-independence seals only if every recorded relationship is documented_disjoint. Participant overlap and evidence reuse in
-ascertainment are recorded as different relationship kinds.
+documented_disjoint. The contract RECORDS scoped relationships between its declared inputs; it decides no claim. Whether
+the evidence supports an independence claim is decided by the claims authority (information_sources/claims.py,
+upstream_independence_rule), which requires every relationship relevant to the claim's parties -- so an A-B record cannot
+support a claim that also needs evidence about C. Schema version 2 retired the `independence_claimed` boolean, which let a
+caller turn a contract into an independence verdict (CONTRACT-INDEPENDENCE-BOOLEAN-AUTHORITY-1); no contract had been sealed
+under version 1. Structural consistency is checked here: both parties must be declared inputs, an assertion appears once
+(several citations for one assertion are one assertion with several sources), and two assertions about the same relationship
+and pair must not disagree. Participant overlap is symmetric (A-B is B-A); evidence reuse in ascertainment is directed (the
+left input's evidence is reused in the right input's ascertainment).
 
 EXPOSURE FAILURE (ruling 2026-10-08g)
 =====================================
@@ -52,7 +58,7 @@ __all__ = ["Overlap", "Relationship", "Target", "InputSource", "Families", "Exec
            "ExposureFailurePolicy", "DraftContract", "SealedContract"]
 
 SCHEMA = "gvc.analysis-contract"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _COMMIT = re.compile(r"[0-9a-f]{40}")
 
@@ -82,6 +88,11 @@ class Overlap(str, Enum):
 class Relationship(str, Enum):
     PARTICIPANT_OVERLAP = "participant_overlap"
     EVIDENCE_REUSE_IN_ASCERTAINMENT = "evidence_reuse_in_ascertainment"
+
+    @property
+    def directed(self) -> bool:
+        """Whether the order of the two parties carries meaning (declared before any pair is canonicalized)."""
+        return self is Relationship.EVIDENCE_REUSE_IN_ASCERTAINMENT
 
 
 @dataclass(frozen=True)
@@ -164,11 +175,14 @@ class Evaluation:
 
 @dataclass(frozen=True)
 class Independence:
+    """One assertion about one relationship between two declared inputs. `basis` names its sources: one or more distinct
+    citations (two independently sourced documents supporting the same assertion are kept as one assertion)."""
+
     left: str
     right: str
     relationship: Relationship
     state: Overlap
-    basis: str
+    basis: tuple
 
     def __post_init__(self) -> None:
         _text(self.left, "independence_left")
@@ -176,7 +190,13 @@ class Independence:
         _require(self.left != self.right, "independence_pair")
         _require(type(self.relationship) is Relationship, "independence_relationship")
         _require(type(self.state) is Overlap, "independence_state")
-        _text(self.basis, "independence_basis")
+        _texts(self.basis, "independence_basis")
+
+    @property
+    def key(self) -> tuple:
+        """The relationship and its canonical pair: sorted for a symmetric relationship, as given for a directed one."""
+        pair = (self.left, self.right) if self.relationship.directed else tuple(sorted((self.left, self.right)))
+        return (self.relationship.value, pair)
 
 
 @dataclass(frozen=True)
@@ -286,7 +306,6 @@ class SealedContract:
     execution: Execution
     evaluation: Evaluation
     independence: tuple
-    independence_claimed: bool
     amendment: Amendment | None
     exposure_failure_policy: ExposureFailurePolicy
 
@@ -302,11 +321,16 @@ class SealedContract:
         _require(type(self.evaluation) is Evaluation, "evaluation")
         _require(type(self.independence) is tuple and all(type(x) is Independence for x in self.independence),
                  "independence")
-        _require(type(self.independence_claimed) is bool, "independence_claimed")
-        if self.independence_claimed:
-            _require(len(self.independence) > 0, "independence_claim_unsupported", "no relationship recorded")
-            undocumented = [(x.left, x.right) for x in self.independence if x.state is not Overlap.DOCUMENTED_DISJOINT]
-            _require(not undocumented, "independence_claim_unsupported", repr(undocumented))
+        declared = {x.name for x in self.inputs}
+        seen: dict = {}
+        for x in self.independence:
+            undeclared = sorted({x.left, x.right} - declared)
+            _require(not undeclared, "independence_undeclared_party", repr(undeclared))
+            if x.key in seen:
+                _require(seen[x.key].state is x.state, "independence_conflict", repr(x.key))
+                _require(False, "independence_duplicate",
+                         f"{x.key!r}: one assertion per relationship and pair; list several sources in its basis")
+            seen[x.key] = x
         _require(self.amendment is None or type(self.amendment) is Amendment, "amendment")
         _require(type(self.exposure_failure_policy) is ExposureFailurePolicy, "exposure_failure_policy")
 
@@ -332,7 +356,6 @@ class DraftContract:
     execution: Execution | None = None
     evaluation: Evaluation | None = None
     independence: tuple = ()
-    independence_claimed: bool = False
     amendment: Amendment | None = None
     exposure_failure_policy: ExposureFailurePolicy | None = None
 
@@ -345,5 +368,5 @@ class DraftContract:
         for name in ("target", "families", "execution", "evaluation", "exposure_failure_policy"):
             _require(getattr(self, name) is not None, "contract_incomplete", name)
         return SealedContract(self.analysis_id, self.target, self.inputs, self.families, self.transformations,
-                              self.execution, self.evaluation, self.independence, self.independence_claimed,
-                              self.amendment, self.exposure_failure_policy)
+                              self.execution, self.evaluation, self.independence, self.amendment,
+                              self.exposure_failure_policy)

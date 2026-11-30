@@ -1,4 +1,6 @@
-"""The analysis contract (owner ruling 2026-10-03 L226-248; independence states 2026-10-03b; exposure-failure policy 2026-10-08g).
+"""The analysis contract (owner ruling 2026-10-03 L226-248; independence states 2026-10-03b; exposure-failure policy 2026-10-08g;
+schema version 2, set ax 2026-11-30: relationships recorded between declared inputs, the independence verdict moved to the
+claims authority -- tests/unit/test_analysis_contract_ax.py).
 
 Author: Monzia Moodie
 """
@@ -24,12 +26,15 @@ EVALUATION = Evaluation(20, "DANDELION", "burden-only", "frozen order; ties by s
                         "assay-v1", ("trans-only", "conservative conjunction"))
 
 
+TRANS = InputSource("eQTLGen Phase I trans", "2018", "c" * 64, 2048, "trans-eQTL z-scores", "decimal text z-scores")
+
+
 def overlap(state, relationship=Relationship.PARTICIPANT_OVERLAP):
-    return Independence("FinnGen R13", "eQTLGen Phase I trans", relationship, state, "Phase I study documentation")
+    return Independence(INPUT.name, TRANS.name, relationship, state, ("Phase I study documentation",))
 
 
 def draft(**kw):
-    args = dict(analysis_id="asthma-extension", unresolved=(), target=TARGET, inputs=(INPUT,), families=FAMILIES,
+    args = dict(analysis_id="asthma-extension", unresolved=(), target=TARGET, inputs=(INPUT, TRANS), families=FAMILIES,
                 execution=EXECUTION, evaluation=EVALUATION, exposure_failure_policy=ExposureFailurePolicy())
     args.update(kw)
     return DraftContract(**args)
@@ -56,28 +61,23 @@ def test_a_missing_element_refuses_sealing(missing):
     assert code_of(lambda: draft(**{missing: None}).seal()) == "contract_incomplete"
 
 
-@pytest.mark.parametrize("state", [Overlap.UNRESOLVED, Overlap.DOCUMENTED_OVERLAP])
-def test_an_independence_claim_needs_documented_disjointness(state):
-    assert code_of(lambda: draft(independence=(overlap(state),), independence_claimed=True).seal()) == \
-        "independence_claim_unsupported"
-    assert draft(independence=(overlap(state),), independence_claimed=False).seal()       # the CONTRACT still seals
+@pytest.mark.parametrize("state", list(Overlap))
+def test_every_relationship_state_is_recorded_and_the_contract_seals(state):
+    """The contract records; it claims nothing (the verdict is the claims authority's)."""
+    sealed = draft(independence=(overlap(state),)).seal()
+    assert sealed.independence[0].state is state
 
 
-def test_an_independence_claim_with_no_recorded_relationship_is_refused():
-    assert code_of(lambda: draft(independence_claimed=True).seal()) == "independence_claim_unsupported"
-
-
-def test_a_documented_disjoint_claim_seals_and_relationship_kinds_are_distinct():
+def test_relationship_kinds_are_distinct_assertions():
     sealed = draft(independence=(overlap(Overlap.DOCUMENTED_DISJOINT),
-                                 overlap(Overlap.DOCUMENTED_DISJOINT, Relationship.EVIDENCE_REUSE_IN_ASCERTAINMENT)),
-                   independence_claimed=True).seal()
+                                 overlap(Overlap.DOCUMENTED_DISJOINT, Relationship.EVIDENCE_REUSE_IN_ASCERTAINMENT))).seal()
     assert len(sealed.independence) == 2
 
 
 def test_any_changed_element_changes_the_identity():
     base = draft().seal().contract_id
     assert draft(evaluation=dataclasses.replace(EVALUATION, k=50)).seal().contract_id != base
-    assert draft(inputs=(dataclasses.replace(INPUT, sha256="b" * 64),)).seal().contract_id != base
+    assert draft(inputs=(dataclasses.replace(INPUT, sha256="b" * 64), TRANS)).seal().contract_id != base
 
 
 def test_an_amendment_is_a_new_identity_naming_the_superseded_one():

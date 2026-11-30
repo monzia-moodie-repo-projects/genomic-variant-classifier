@@ -30,6 +30,14 @@ changes; no model is fitted and scientific training stays refused.
   an abstention rate outside [0, 1] are refused; sets and labels go through the coverage layer's validators. The
   Hoeffding-Bentkus documentation states its max form; its numerical algorithm is unchanged (`NonMonotoneRiskError` removed).
   9,823 -> 9,842 collected (+32 / -13).
+- Commit 3, the independence repair (the four CONTRACT-* defects; 7 remain): `inference/analysis_contract.py`, schema version
+  2 (no contract had been sealed under version 1), records scoped relationships and decides no claim -- both parties must be
+  declared inputs, an assertion appears once with one or more sources in its basis, a contradiction about the same relationship
+  and pair is refused, participant overlap is symmetric and evidence reuse in ascertainment directed (`Relationship.directed`);
+  `independence_claimed` is retired. `information_sources/claims.py` gains `upstream_independence_payload` and
+  `upstream_independence_rule`, the upstream evidence rule for "documented disjoint across the named inputs": supported only
+  when every pair among the claim's parties is documented disjoint under the requested scope, violated by any documented
+  overlap, unknown otherwise. 9,842 -> 9,850 collected (+16 / -8).
 
 ## 2026-11-30 (records, code, tests, documentation) -- the evidence record of study GVC-SHADOW-RUN15-0606
 

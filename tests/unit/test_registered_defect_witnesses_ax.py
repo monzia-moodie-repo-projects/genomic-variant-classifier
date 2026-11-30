@@ -47,7 +47,7 @@ def test_the_register_is_well_formed_and_every_entry_point_exists():
     assert reg["schema"] == "gvc.evaluation-interface-defects/1"
     defects = reg["registered_defects"]
     ids = [d["id"] for d in defects]
-    assert len(ids) == len(set(ids)) == 11      # 19 registered; the 8 risk-control defects repaired
+    assert len(ids) == len(set(ids)) == 7      # 19 registered; 8 risk-control and 4 contract defects repaired
     for d in defects:
         assert set(d) == {"id", "statement", "affects"} and d["statement"].strip()
         assert d["affects"] and len(set(d["affects"])) == len(d["affects"])
@@ -61,49 +61,6 @@ def test_every_registered_defect_has_exactly_one_witness_and_no_witness_is_orpha
     witnesses = {n[len("test_witness_"):] for n in here if n.startswith("test_witness_")}
     expected = {d["id"].lower().replace("-", "_") for d in _register()["registered_defects"]}
     assert witnesses == expected
-
-
-# --- analysis contract ----------------------------------------------------------------------------------------------
-def _seal(independence, claimed):
-    from genomic_variant_classifier.inference import analysis_contract as ac
-    return ac.DraftContract(
-        analysis_id="witness", unresolved=(),
-        target=ac.Target("asthma", "UKB EUR", "H", "independent recovery"),
-        inputs=(ac.InputSource("burden", "r1", H, 10, "def", "p"), ac.InputSource("trans", "r1", "b" * 64, 10, "def", "p")),
-        families=ac.Families(("G1",), (("G1", ("E1",)),), "unscored"),
-        execution=ac.Execution("c" * 40, "pkg", "env", "backend"),
-        evaluation=ac.Evaluation(20, "dandelion", "burden", "rank", "ref", "assay", ()),
-        independence=independence, independence_claimed=claimed,
-        exposure_failure_policy=ac.ExposureFailurePolicy()).seal()
-
-
-def _rel():
-    from genomic_variant_classifier.inference import analysis_contract as ac
-    return ac.Independence, ac.Relationship.PARTICIPANT_OVERLAP, ac.Overlap
-
-
-def test_witness_contract_independence_boolean_authority_1():
-    _registered("CONTRACT-INDEPENDENCE-BOOLEAN-AUTHORITY-1")
-    I, P, O = _rel()
-    _seal((I("burden", "trans", P, O.DOCUMENTED_DISJOINT, "cohort lists"),), True)
-
-
-def test_witness_contract_relationship_undeclared_party_1():
-    _registered("CONTRACT-RELATIONSHIP-UNDECLARED-PARTY-1")
-    I, P, O = _rel()
-    _seal((I("ghostA", "ghostB", P, O.DOCUMENTED_DISJOINT, "nothing"),), True)
-
-
-def test_witness_contract_relationship_conflict_1():
-    _registered("CONTRACT-RELATIONSHIP-CONFLICT-1")
-    I, P, O = _rel()
-    _seal((I("burden", "trans", P, O.DOCUMENTED_DISJOINT, "x"), I("burden", "trans", P, O.DOCUMENTED_OVERLAP, "y")), False)
-
-
-def test_witness_contract_relationship_duplicate_1():
-    _registered("CONTRACT-RELATIONSHIP-DUPLICATE-1")
-    I, P, O = _rel()
-    _seal((I("burden", "trans", P, O.DOCUMENTED_DISJOINT, "x"), I("burden", "trans", P, O.DOCUMENTED_DISJOINT, "x")), True)
 
 
 # --- calibration ----------------------------------------------------------------------------------------------------
