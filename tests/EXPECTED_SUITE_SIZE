@@ -8581,4 +8581,12 @@
 #   swapped requests, a changed root, trailing bytes, a non-minimal length, a PEM with extra text; strided bit flips across
 #   both replies outside the untrusted root copy; every bit of the request; OpenSSL agreement where installed).
 #   tests/unit/test_gitattributes_contract.py: +5 (STUDY-EVIDENCE-PRESERVED-1). (tests_drift/: unchanged, 22.)
-9800
+# 2026-11-30  SET AX, COMMIT 1: THE EVALUATION-INTERFACE DEFECT REGISTER (owner rulings 410b9765 and 3bebb5f6) -- +23 / -0 by node
+#   identity (collected against main 764baeab). New file: +23 tests/unit/test_registered_defect_witnesses_ax.py -- 2 integrity
+#   tests (the register's schema, 19 unique identifiers, each with exactly {id, statement, affects}, every affected entry point
+#   found in its file's syntax tree; exactly one witness per registered defect and no orphan witness) and 21 witnesses for the 19
+#   defects of docs/census/EVALUATION_INTERFACE_DEFECTS_ax.json (MONDRIAN-STRATA-TRUNCATION-1 over the two stratum modes and
+#   CONFORMAL-CLASS-UNIVERSE-1 over the split and Mondrian estimators). Each witness PASSES while its defect exists, through the
+#   entry point it names; each repair of set ax removes its witness and registration and adds the inverted test.
+#   (tests_drift/: unchanged, 22.)
+9823

@@ -1,3 +1,24 @@
+## 2026-11-30 (tests, documentation) -- set ax opened: the evaluation-interface defect register
+
+Built on main 764baeab (pull request #90). Owner rulings of 2026-11-30 (integrated ruling, file SHA-256 410b9765...; decision
+file 3bebb5f6...): register the evaluation-interface defects with executable witnesses before any repair, then repair each,
+removing its witness and registration in the same change. No source, feature, admission or count other than the suite size
+changes; no model is fitted and scientific training stays refused.
+
+- docs/census/EVALUATION_INTERFACE_DEFECTS_ax.json (new; schema gvc.evaluation-interface-defects/1): 19 defects -- eight in
+  `conformal/risk_control.py` (RISK-CONTROLS-POINTWISE-MASK-1, RISK-NONFINITE-GRID-TOLERANCE-1, RISK-DENOMINATOR-UNBOUND-1,
+  RISK-GRADED-AS-BINARY-1, RISK-SET-MEMBERSHIP-COERCION-1, RISK-ABSTENTION-RANGE-1, RISK-HB-INVERSION-DOCSTRING-1,
+  RISK-MONOTONE-GATE-REFUSES-VALID-1), four in `inference/analysis_contract.py` (CONTRACT-INDEPENDENCE-BOOLEAN-AUTHORITY-1,
+  CONTRACT-RELATIONSHIP-UNDECLARED-PARTY-1, CONTRACT-RELATIONSHIP-CONFLICT-1, CONTRACT-RELATIONSHIP-DUPLICATE-1), three in
+  calibration (CALIBRATION-ALIGNMENT-AUROC-GATE-1, CALIBRATION-SCORE-DOMAIN-COERCION-1, CALIBRATION-SPLIT-PURPOSE-UNDECLARED-1)
+  and four in the conformal estimators (MONDRIAN-FALLBACK-PROVENANCE-1, MONDRIAN-STRATA-TRUNCATION-1, CONFORMAL-CLASS-UNIVERSE-1,
+  CONFORMAL-PROBABILITY-NAN-1). AUROC is the area under the receiver operating characteristic curve. Each `affects` names the entry
+  point the witness exercises (`path::qualified name`; four are module-private helpers); the file is outside the feature ledger, whose defects must name census features or sources.
+- tests/unit/test_registered_defect_witnesses_ax.py (new): the register's integrity, one witness per defect, each passing while
+  its defect exists through the entry point it names. docs/census/README.md: the register's section. docs/ROADMAP.md: version
+  v14, the set-ax row and section 10. README.md: the suite badge.
+- 9,800 -> 9,823 collected (+23 / -0; tests/EXPECTED_SUITE_SIZE).
+
 ## 2026-11-30 (records, code, tests, documentation) -- the evidence record of study GVC-SHADOW-RUN15-0606
 
 Built on main f34d0a6a (pull request #89). Owner rulings of 2026-11-29 (decision file SHA-256 4a2abac4...) and 2026-11-30

@@ -1,6 +1,6 @@
 # GenAssoc / genomic-variant-classifier - Living Roadmap
 
-**Version: 2026-11-30 (v13: the shadow comparison's evidence record published)  |  Owner: Monzia Moodie**
+**Version: 2026-11-30 (v14: set ax opened -- the evaluation-interface defect register)  |  Owner: Monzia Moodie**
 
 Repo: github.com/monzia-moodie-repo-projects/genomic-variant-classifier
 
@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **9,800 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **9,823 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -145,6 +145,7 @@ mixed, unfiltered, ClinVar-ascertained extract; strict admission does not certif
 | Unit | State |
 |---|---|
 | Reliability set 1R -- family-weighted class coverage with explicit support states; exact fixed-quota predicted-class deferral and truth-class routing (descriptive, not risk control); the Clopper-Pearson text corrected and a graded risk refused; four silent coercions in the coverage and calibration inputs removed | MERGED 2026-11-24 (pull request #85, main b7983ab6) |
+| Set ax -- the evaluation-interface repairs (owner rulings 410b9765 and 3bebb5f6): risk control, the analysis contract's independence relationships, calibration and the conformal estimators. 19 defects registered with executable witnesses (`docs/census/EVALUATION_INTERFACE_DEFECTS_ax.json`); each repair removes its witness and registration and adds the inverted test | REGISTERED (commit 1); repairs IN PROGRESS |
 | Shortcut and ascertainment audit (annotation-availability-only negative control; length, family and curation matching beside the declared estimand) | AFTER 1D-1d (needs canonical identities) |
 | Family-level coverage claims on real predictions | AFTER 1D-1d and a qualified protein-family manifest; synthetic qualification only until then |
 
@@ -407,3 +408,10 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   reader guide `docs/measurements/MEASUREMENT_2026-11-30_run15-shadow-evidence-family-reader-guide.md`. Revision 3's
   verifier, run under revision 4's release checks, accepts exactly the two counterexamples its failure record lists.
   9,737 -> 9,800 collected (+63 / -0).
+- **2026-11-30 -- set ax opened: the evaluation-interface defect register (owner rulings 410b9765 and 3bebb5f6).** 19 defects in
+  risk control (the pointwise `controls` mask, a non-finite grid or tolerance, a caller-supplied denominator, graded losses
+  bounded as binary events, probabilities read as set membership, an impossible abstention, the Hoeffding-Bentkus inversion's
+  documentation, a monotonicity gate that refuses a valid fixed-sequence certificate), the analysis contract (independence as
+  a boolean authority; undeclared, conflicting and duplicate relationships), calibration (an AUROC (area under the receiver operating
+  characteristic curve) gate standing in for alignment, score-domain coercion, an undeclared split purpose) and the conformal estimators (fallback provenance, strata
+  truncation, the class universe, a NaN probability), each with an executable witness. 9,800 -> 9,823 collected (+23 / -0).
