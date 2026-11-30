@@ -405,7 +405,7 @@ docs/                        - ROADMAP.md, CHANGELOG.md, incidents/, sessions/, 
 
 ## Status and next steps
 
-As of 2026-11-27 the project is in **Package 1D, the scientific repair** (phase D in
+As of 2026-11-29 the project is in **Package 1D, the scientific repair** (phase D in
 `docs/ROADMAP.md`). Engineering maturity is established; scientific maturity is not, and
 **no scientific training is reachable**: every scientific fit is refused until five readiness
 gates have a certifying authority. In order:
@@ -414,8 +414,8 @@ gates have a certifying authority. In order:
    transcript to protein-consequence qualification and transcript-aware REVEL (Rare Exome
    Variant Ensemble Learner); then SIFT (Sorting Intolerant From Tolerant), PolyPhen-2 and CADD
    (Combined Annotation Dependent Depletion) qualification, enforced admission and train-serve
-   certification. The AlphaMissense part of 1D-1c.2B has a research record (aa.2, in the roadmap's
-   changelog); it admits no source.
+   certification. The AlphaMissense part of 1D-1c.2B has two research records (aa.2, and the Run 15
+   four-arm feature shadow comparison in `docs/measurements/`); neither admits a source or fits a model.
 2. **Stage 1D-1d, canonical leakage-disjoint evaluation** -- the splits grouped by resolved gene
    identity rather than gene-symbol strings.
 3. **Stage 1D-2, the corrected strict baseline** and its controlled comparisons.

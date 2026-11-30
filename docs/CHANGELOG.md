@@ -1,6 +1,36 @@
+## 2026-11-29 (documentation) -- the Run 15 AlphaMissense four-arm feature shadow comparison measured; the operational register
+
+Built on main 4c051db9 (pull request #87). Two commits: the operational register, applied unchanged from the patch the study's
+first freeze names, then the science record (owner ruling e571209c: "Keep the operational register in its separate commit and
+aa.3 closed"). Documentation only: no code, test, record or count changes; no model is fitted and scientific training stays
+refused.
+
+- docs/ROADMAP.md section 6 (first commit): the Windows validation and owner-block findings of the study --
+  WIN-WMI-QUERY-CRASH-1 (a Windows Management Instrumentation query crash during collection), V2-RECEIPT-LINE-1,
+  CLEANUP-TIMING-1, INLINE-SPLIT-PASTE-1 and the observed wall times -- from operations-register.patch (SHA-256 bc317a13),
+  unchanged.
+- docs/measurements/MEASUREMENT_2026-11-29_run15-alphamissense-four-arm-shadow.md (new): study GVC-SHADOW-RUN15-0606, the
+  June 6 Run 15 rerun's AlphaMissense column under the historical rule (the maximum over every publisher row at the allele,
+  else 0.5) against one publisher row bound to the sole GENCODE v50 MANE Select (Matched Annotation from NCBI and EMBL-EBI)
+  coding sequence at the GRCh38 allele, crossed with the `MT` -> `chrM` alias. Reported in the order the ruling fixed:
+  nuclear evidence retention first (of 189,517 historically supported nuclear observations, 138,188 bind, 51,327 abstain
+  conclusively and 2 are unresolved: retention 0.72916, at most 0.72917), then physical identity (unique maximizer 136,877,
+  tied 1,277, lower-scoring 34), within-support substitution (138,154 equal, 34 lower, none higher; total 2.0791) and the
+  historical default-encoding effects (mean change +0.0054664 with absence as 0.5; -0.011778 to +0.022711 over absence
+  encodings 0 to 1; zero crossing 0.34150). The protocol (F0) and the score-free ledgers (F1) were each frozen and
+  timestamped (RFC 3161 (Request for Comments 3161) tokens from FreeTSA, 05:46:54 and 12:23:39 UTC on 2026-11-29; GitHub
+  issue #88 and its comment) before the one score pass, which verified F1 before its first score-bearing read. Every
+  control held: exact historical replay, the alias control 618 / 260 / 109, no mitochondrial binding, a zero row-level
+  interaction residual.
+- docs/ROADMAP.md: version v12; the stage 1D-1c.2B row; section 10 (pull request #87's merge recorded). README.md: the
+  status date and the study.
+- Research code and machine evidence stay outside the repository, cited by SHA-256: the per-row streams carry publisher
+  scores, whose redistribution awaits the owner's decision under the source-rights policy. aa.3 (score use) stays closed;
+  Run 15 stays INVALIDATED_EVALUATION.
+
 ## 2026-11-27 (documentation and one test file) -- the research scope stated; the README's package list complete and checked
 
-Built on main 5192459a (pull request #86).
+Built on main 5192459a (pull request #86); merged 2026-11-28 (pull request #87, main 4c051db9).
 From the owner's revision of the public framing (patch b47f3ba, 2026-11-27), each statement checked against the code
 before use. No model, feature, source, admission rule or record changes.
 
