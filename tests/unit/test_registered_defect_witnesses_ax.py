@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import ast
 import json
-import math
 import warnings
 from pathlib import Path
 
@@ -48,7 +47,7 @@ def test_the_register_is_well_formed_and_every_entry_point_exists():
     assert reg["schema"] == "gvc.evaluation-interface-defects/1"
     defects = reg["registered_defects"]
     ids = [d["id"] for d in defects]
-    assert len(ids) == len(set(ids)) == 19
+    assert len(ids) == len(set(ids)) == 11      # 19 registered; the 8 risk-control defects repaired
     for d in defects:
         assert set(d) == {"id", "statement", "affects"} and d["statement"].strip()
         assert d["affects"] and len(set(d["affects"])) == len(d["affects"])
@@ -62,72 +61,6 @@ def test_every_registered_defect_has_exactly_one_witness_and_no_witness_is_orpha
     witnesses = {n[len("test_witness_"):] for n in here if n.startswith("test_witness_")}
     expected = {d["id"].lower().replace("-", "_") for d in _register()["registered_defects"]}
     assert witnesses == expected
-
-
-# --- risk control ---------------------------------------------------------------------------------------------------
-def test_witness_risk_controls_pointwise_mask_1():
-    _registered("RISK-CONTROLS-POINTWISE-MASK-1")
-    from genomic_variant_classifier.conformal import risk_control as rc
-    out = rc.control_risk(np.array([0.1, 0.2, 0.3]), np.array([0.050, 0.054, 0.030]), 400, 0.077, 0.10,
-                          bound="hoeffding_bentkus", monotone_tolerance=0.005)
-    assert list(map(bool, out["controls"])) == [True, False, True] and out["index_hat"] == 2
-
-
-def test_witness_risk_nonfinite_grid_tolerance_1():
-    _registered("RISK-NONFINITE-GRID-TOLERANCE-1")
-    from genomic_variant_classifier.conformal import risk_control as rc
-    assert rc.control_risk(np.array([0.1, np.nan, 0.3]), np.array([0.05, 0.05, 0.02]), 2000, 0.055, 0.10)["index_hat"] == 2
-    out = rc.control_risk(np.array([0.1, 0.2, 0.3]), np.array([0.05, 0.09, 0.02]), 2000, 0.055, 0.10,
-                          monotone_tolerance=float("nan"))
-    assert out["index_hat"] == 2                     # a rising curve certified: the NaN tolerance disabled the refusal
-
-
-def test_witness_risk_denominator_unbound_1():
-    _registered("RISK-DENOMINATOR-UNBOUND-1")
-    from genomic_variant_classifier.conformal import risk_control as rc
-    eligible = rc.control_risk(np.array([0.5]), np.array([0.0]), 10, 0.10, 0.05, bound="clopper_pearson")
-    inflated = rc.control_risk(np.array([0.5]), np.array([0.0]), 10_000, 0.10, 0.05, bound="clopper_pearson")
-    assert math.isclose(eligible["upper_bounds"][0], 1 - 0.05 ** (1 / 10), rel_tol=1e-6)
-    assert eligible["index_hat"] is None and inflated["index_hat"] == 0       # the caller's n decides the certificate
-
-
-def test_witness_risk_graded_as_binary_1():
-    _registered("RISK-GRADED-AS-BINARY-1")
-    from genomic_variant_classifier.conformal import risk_control as rc
-    graded = np.mean([0.5, 0.5])                     # two family losses of 0.5: no binary experiment exists
-    assert math.isclose(rc._upper_bound("clopper_pearson", float(graded), 2, 0.05),
-                        rc.clopper_pearson_upper_bound(1, 2, 0.05))
-
-
-def test_witness_risk_set_membership_coercion_1():
-    _registered("RISK-SET-MEMBERSHIP-COERCION-1")
-    from genomic_variant_classifier.conformal import risk_control as rc
-    assert rc.false_negative_risk(np.array([[0.99, 0.01]]), np.array([1])) == 0.0
-    assert rc.false_negative_risk(np.array([[True, False]]), np.array([1.9])) == 1.0
-
-
-def test_witness_risk_abstention_range_1():
-    _registered("RISK-ABSTENTION-RANGE-1")
-    from genomic_variant_classifier.conformal import risk_control as rc
-    out = rc.risk_control_report(np.array([0.1, 0.2, 0.3]), np.array([0.05, 0.05, 0.02]), 2000, 0.055, 0.10,
-                                 abstentions=np.array([1.7, 1.7, 1.7]))
-    assert out["abstention_at_lambda_hat"] == 1.7
-
-
-def test_witness_risk_hb_inversion_docstring_1():
-    _registered("RISK-HB-INVERSION-DOCSTRING-1")
-    from genomic_variant_classifier.conformal import risk_control as rc
-    src = (REPO / "src/genomic_variant_classifier/conformal/risk_control.py").read_text(encoding="utf-8")
-    assert src.count("return max(g_h, g_b)") == 1
-    # r_hat 0, n 100: the min-form equals Clopper-Pearson (0.02951); the module's max-form is 0.03917
-    assert rc.hoeffding_bentkus_upper_bound(0.0, 100, 0.05) > rc.clopper_pearson_upper_bound(0, 100, 0.05) + 0.009
-
-
-def test_witness_risk_monotone_gate_refuses_valid_1():
-    _registered("RISK-MONOTONE-GATE-REFUSES-VALID-1")
-    from genomic_variant_classifier.conformal import risk_control as rc
-    with pytest.raises(rc.NonMonotoneRiskError):    # every bound below alpha: the suffix rule would certify index 0
-        rc.control_risk(np.array([0.1, 0.2, 0.3]), np.array([0.001, 0.002, 0.001]), 100_000, 0.10, 0.10)
 
 
 # --- analysis contract ----------------------------------------------------------------------------------------------

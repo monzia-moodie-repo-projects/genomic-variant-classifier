@@ -18,6 +18,18 @@ changes; no model is fitted and scientific training stays refused.
   its defect exists through the entry point it names. docs/census/README.md: the register's section. docs/ROADMAP.md: version
   v14, the set-ax row and section 10. README.md: the suite badge.
 - 9,800 -> 9,823 collected (+23 / -0; tests/EXPECTED_SUITE_SIZE).
+- Commit 2, the risk-control repair (the eight RISK-* defects; their witnesses and registrations removed, 11 remain):
+  `conformal/risk_control.py` certifies by fixed-sequence testing on a frozen grid from typed evidence per grid point --
+  `BinaryEvents` (integer events and trials; from `positive_class_events`, whose trials are exactly the eligible observations,
+  so 9,990 ineligible negatives leave a false-negative certificate invariant) or `BoundedLosses` (from `bounded_unit_losses`) --
+  with no free `n` and no monotonicity tolerance. Clopper-Pearson accepts integer events only (two graded losses of 0.5 are
+  refused). The report, schema gvc.risk-control/2, carries `pointwise_pass` and `certified_mask` (the old `controls`, which was
+  the pointwise mask, is gone; no consumer outside the tests read it), `stopping_failure`, the grid's float64 digest, the
+  caller's freeze reference, the bound's version (`BOUND_VERSIONS`), the declared unit, the trials and events, and the counts
+  and largest increases of the empirical risk and of the upper bounds. Non-finite lambdas, alpha and delta, a blank unit and
+  an abstention rate outside [0, 1] are refused; sets and labels go through the coverage layer's validators. The
+  Hoeffding-Bentkus documentation states its max form; its numerical algorithm is unchanged (`NonMonotoneRiskError` removed).
+  9,823 -> 9,842 collected (+32 / -13).
 
 ## 2026-11-30 (records, code, tests, documentation) -- the evidence record of study GVC-SHADOW-RUN15-0606
 

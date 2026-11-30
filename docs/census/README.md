@@ -243,7 +243,7 @@ the semantic digest stays c19eb103.
 
 ## Set ax: the evaluation-interface defects (owner rulings 410b9765 and 3bebb5f6)
 
-`EVALUATION_INTERFACE_DEFECTS_ax.json` registers 19 defects in evaluation interfaces: risk control, the analysis contract's
+`EVALUATION_INTERFACE_DEFECTS_ax.json` registered 19 defects in evaluation interfaces (11 remain after the risk-control repair): risk control, the analysis contract's
 independence relationships, calibration and the conformal estimators. They affect no census feature or information source, so
 they are not in the feature ledger, whose registered defects must name census features or sources; each `affects` names the
 entry point its witness exercises (`path::qualified name`; four are module-private helpers), checked to exist through Python's syntax tree. Their executable witnesses

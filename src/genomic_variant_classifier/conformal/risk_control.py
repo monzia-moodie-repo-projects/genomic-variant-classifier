@@ -9,30 +9,29 @@ nothing about which errors happen; risk control names the error and bounds it.
     project_metrics.txt:909   Selective prediction   AURC and pathogenic FN rate after deferral
     project_metrics.txt:912   Five-tier safety       Catastrophic error rate
 
-THE GUARANTEE
--------------
-Given a nested family of set predictors indexed by a parameter lambda, a risk
-R(lambda) that is NON-INCREASING in lambda, a target level alpha and a confidence
-level delta, this module returns lambda_hat with
+THE GUARANTEE: FIXED-SEQUENCE TESTING ON A FROZEN GRID (set ax, owner rulings 410b9765 and 3bebb5f6)
+---------------------------------------------------------------------------------------------------
+Take a finite grid of lambdas fixed before the calibration data are seen, ascending. Test from its LARGEST
+index downward, accepting consecutive grid points while their pointwise (1 - delta) upper bounds lie strictly
+below alpha; the certified set is that suffix, and lambda_hat is its smallest member. Fix the population risks.
+If any grid point is bad (R_j > alpha), let j* be the largest bad index: every run that certifies a bad point
+passed j*, so
 
-    P( R(lambda_hat) <= alpha ) >= 1 - delta
+    P(any certified grid point has R_j > alpha) <= P(U_j* < alpha < R_j*) <= delta.
 
-following Bates, Angelopoulos, Lei, Malik and Jordan (2021). The construction is
+No shape of the risk curve and no independence BETWEEN grid points is assumed; the guarantee covers the
+certified members of the frozen grid only (no continuous interval between grid points, no guarantee
+conditional on a certificate being issued). What it does need is a VALID pointwise bound at every grid point:
+the right independent unit and an endpoint denominator derived from the eligible observations, which is why the
+certificate is computed from typed evidence (BinaryEvents, BoundedLosses) and not from a free `n`. Dependence
+among the observational units behind a bound can invalidate it; the report names the unit the caller declares.
 
-    lambda_hat = inf { lambda : Rplus(lambda') < alpha for every lambda' >= lambda }
-
-where Rplus is a pointwise (1 - delta) upper confidence bound on the risk. The
-"for every lambda' >= lambda" is not decoration: taking the infimum over the
-point where the bound merely first dips below alpha would give a guarantee that
-holds pointwise and not uniformly, which is a different and weaker statement.
-
-MONOTONICITY IS A PRECONDITION, NOT AN ASSUMPTION
--------------------------------------------------
-If R(lambda) is not non-increasing, the guarantee is void -- not approximate,
-void. This module therefore checks it and RAISES, in the same spirit as
-calibrate.py's alignment gate, which refuses to calibrate rather than calibrate
-on a broken join. A small tolerance is allowed for Monte Carlo noise in an
-estimated risk curve and it is a declared parameter, not a hidden constant.
+NON-MONOTONICITY IS A RECORDED DIAGNOSTIC, NOT A REFUSAL (corrected 2026-11-30)
+--------------------------------------------------------------------------------
+This module used to RAISE when the empirical risk rose along the grid ("MONOTONICITY GATE"), calling the
+guarantee void. The argument above does not need monotonicity, so that refusal withheld valid certificates
+(RISK-MONOTONE-GATE-REFUSES-VALID-1). The report now counts the increases of the empirical risk and, separately,
+of the upper bounds, and gives the largest of each.
 
 THE BOUNDS, AND WHY THERE ARE THREE
 -----------------------------------
@@ -50,17 +49,20 @@ clopper_pearson_upper_bound
     2026-11-24: this paragraph said "neither conservative nor anticonservative".
     The exact coverage measured at delta = 0.10 was 0.907 to 1.000 over n in
     {20, 50, 200} and R in {0.01, 0.05, 0.10, 0.20}; tests/unit/
-    test_conformal_reliability_1r.py recomputes it.) It is valid only for a whole
-    number of binary events: inside control_risk a risk whose r_hat * n is not an
-    integer is refused (NonBinaryRiskError), where it used to be rounded to the
-    nearest count -- 1.05 events became 1, an anticonservative bound.
+    test_conformal_reliability_1r.py recomputes it.) It is valid only for integer
+    binary events: inside control_risk it accepts BinaryEvents only and refuses
+    any other evidence (NonBinaryRiskError). It used to round r_hat * n to the
+    nearest count (1.05 events became 1, an anticonservative bound) and then to
+    accept any r_hat * n that was whole, so two graded losses of 0.5 passed as one
+    event in two trials (RISK-GRADED-AS-BINARY-1, repaired 2026-11-30).
 
 hoeffding_bentkus_upper_bound
-    The bound Bates et al. actually recommend for a general [0, 1] loss: the
-    tighter of a Hoeffding-style relative-entropy bound and a Bentkus binomial
-    bound. Used as the default because it is valid beyond binary losses and is
-    substantially tighter than plain Hoeffding at the sample sizes this project
-    works at.
+    For a general [0, 1] loss, combining a Hoeffding-style relative-entropy tail
+    and a Bentkus binomial tail. The inversion uses max(g_h, g_b) <= delta, so
+    BOTH tails must pass: it is valid but conservative, and it is NOT "the
+    tighter of the two" (the min form of Bates et al. 2021 is tighter; corrected
+    2026-11-30, RISK-HB-INVERSION-DOCSTRING-1). A change of inversion is a
+    separately versioned numerical review, never an in-place edit.
 
 NO EXTERNAL DEPENDENCY, per this package's contract. The binomial tail is
 computed in log space from `math.lgamma`, which is in the standard library, so
@@ -68,13 +70,18 @@ nothing here requires SciPy.
 """
 from __future__ import annotations
 
+import hashlib
 import math
 
 import numpy as np
 
 __all__ = [
     "RiskControlError",
-    "NonMonotoneRiskError",
+    "BinaryEvents",
+    "BoundedLosses",
+    "positive_class_events",
+    "bounded_unit_losses",
+    "BOUND_VERSIONS",
     "hoeffding_upper_bound",
     "clopper_pearson_upper_bound",
     "hoeffding_bentkus_upper_bound",
@@ -96,19 +103,123 @@ class RiskControlError(RuntimeError):
     """Raised when a risk-control guarantee cannot be established."""
 
 
-class NonMonotoneRiskError(RiskControlError):
-    """Raised when the risk curve is not non-increasing in lambda.
+class NonBinaryRiskError(RiskControlError, ValueError):
+    """Raised when the Clopper-Pearson bound is asked to bound anything other than
+    integer binary events. The bound inverts a binomial tail, so it has no meaning
+    for a graded loss -- even one whose sum happens to be a whole number (two family
+    losses of 0.5 are not one event in two trials; RISK-GRADED-AS-BINARY-1)."""
 
-    The Risk-Controlling Prediction Sets guarantee assumes a nested family, and a
-    nested family has a non-increasing risk. Where that fails the guarantee is
-    VOID rather than approximate, so this is a refusal and not a warning.
+
+# The numerical identity of each bound, recorded in every certificate. A change to a bound's computation is a new
+# version, never an in-place edit of an issued certificate's meaning.
+BOUND_VERSIONS = {
+    "hoeffding": "gvc.risk-bound/hoeffding/1",
+    "clopper_pearson": "gvc.risk-bound/clopper-pearson/1 (bisection on the exact binomial tail)",
+    "hoeffding_bentkus": "gvc.risk-bound/hoeffding-bentkus/1 (inversion of max(g_hoeffding, g_bentkus) <= delta)",
+}
+
+
+def _exact_int(v, what: str) -> int:
+    if isinstance(v, (bool, np.bool_)) or not isinstance(v, (int, np.integer)):
+        raise ValueError(f"{what} must be an integer; got {v!r}")
+    return int(v)
+
+
+class BinaryEvents:
+    """A count of binary events (failures) among independent trials, as the endpoint's eligible observations give it.
+
+    `eligible` is the sorted tuple of eligible observation identities when the aggregator that made this object
+    knew them (positive_class_events); `trials` is ALWAYS their number then, so a denominator cannot be supplied
+    apart from the observations that define it (RISK-DENOMINATOR-UNBOUND-1).
     """
 
+    __slots__ = ("events", "trials", "eligible")
 
-class NonBinaryRiskError(RiskControlError, ValueError):
-    """Raised when the Clopper-Pearson bound is asked to bound a risk that is not
-    a whole number of binary events (r_hat * n not an integer). The bound inverts
-    a binomial tail, so it has no meaning for a graded loss."""
+    def __init__(self, events, trials, eligible=None):
+        self.events = _exact_int(events, "events")
+        self.trials = _exact_int(trials, "trials")
+        if self.trials <= 0 or not 0 <= self.events <= self.trials:
+            raise ValueError(f"need 0 <= events <= trials and trials > 0; got {self.events} of {self.trials}")
+        if eligible is not None:
+            eligible = tuple(eligible)
+            if len(eligible) != self.trials or len(set(eligible)) != len(eligible):
+                raise ValueError("the eligible identities must be exactly the trials, without duplicates")
+        self.eligible = eligible
+
+    @property
+    def risk(self) -> float:
+        return self.events / self.trials
+
+    def __eq__(self, other):
+        return isinstance(other, BinaryEvents) and (self.events, self.trials, self.eligible) == (
+            other.events, other.trials, other.eligible)
+
+    def __repr__(self):
+        return f"BinaryEvents(events={self.events}, trials={self.trials})"
+
+
+class BoundedLosses:
+    """The mean of per-unit losses in [0, 1] over `units` independent units (a graded or family-weighted risk)."""
+
+    __slots__ = ("mean", "units")
+
+    def __init__(self, mean, units):
+        if isinstance(mean, (bool, np.bool_)) or not isinstance(mean, (int, float, np.integer, np.floating)):
+            raise ValueError(f"mean must be a real number; got {mean!r}")
+        mean = float(mean)
+        if not (math.isfinite(mean) and 0.0 <= mean <= 1.0):
+            raise ValueError(f"mean must be finite and lie in [0, 1]; got {mean!r}")
+        self.mean = mean
+        self.units = _exact_int(units, "units")
+        if self.units <= 0:
+            raise ValueError(f"units must be positive; got {self.units}")
+
+    @property
+    def risk(self) -> float:
+        return self.mean
+
+    def __repr__(self):
+        return f"BoundedLosses(mean={self.mean!r}, units={self.units})"
+
+
+def positive_class_events(observation_ids, labels, sets, positive_class: int = 1) -> BinaryEvents:
+    """False-negative events from bound observations: the eligible trials are exactly the observations whose label is
+    `positive_class`; an event is one whose prediction set omits that class.
+
+    Identities must be unique non-blank strings; labels and sets are validated by the coverage layer's shared
+    validators (no coercion of probabilities into membership, no truncation of labels). Adding observations of
+    another class changes nothing; adding a covered positive adds one trial. The function makes NO independence
+    judgment: what it counts is exact, and whether those trials are independent Bernoulli trials is the caller's
+    declared unit, recorded in the certificate.
+    """
+    from genomic_variant_classifier.conformal.coverage import _validate
+    ids = list(observation_ids)
+    if any(not isinstance(i, str) or not i.strip() for i in ids):
+        raise ValueError("observation identities must be non-blank strings")
+    if len(set(ids)) != len(ids):
+        raise ValueError("duplicate observation identity")
+    sets, y = _validate(sets, labels)
+    if len(ids) != len(y):
+        raise ValueError(f"length mismatch: {len(ids)} identities vs {len(y)} labels")
+    pc = _exact_int(positive_class, "positive_class")
+    if not 0 <= pc < sets.shape[1]:
+        raise ValueError(f"positive_class {pc} outside [0, {sets.shape[1]})")
+    eligible = [i for i, lab in zip(ids, y.tolist()) if lab == pc]
+    if not eligible:
+        raise ValueError("no eligible observation: a rate over an empty denominator is not a risk")
+    failures = int((~sets[y == pc, pc]).sum())
+    return BinaryEvents(failures, len(eligible), tuple(sorted(eligible)))
+
+
+def bounded_unit_losses(unit_losses) -> BoundedLosses:
+    """The mean of per-unit losses, each finite and in [0, 1], one per independent unit (for example one per family)."""
+    arr = np.asarray(unit_losses)
+    if arr.ndim != 1 or arr.size == 0 or arr.dtype.kind not in "fiu":
+        raise ValueError("unit losses must be a non-empty one-dimensional array of real numbers")
+    arr = arr.astype(float)
+    if not np.isfinite(arr).all() or np.any(arr < 0.0) or np.any(arr > 1.0):
+        raise ValueError("every unit loss must be finite and lie in [0, 1]")
+    return BoundedLosses(float(arr.mean()), int(arr.size))
 
 
 # --------------------------------------------------------------------------- #
@@ -241,18 +352,23 @@ def _kl_bernoulli(a: float, b: float) -> float:
 
 
 def hoeffding_bentkus_upper_bound(r_hat: float, n: int, delta: float) -> float:
-    """The tighter of a relative-entropy Hoeffding bound and a Bentkus binomial
-    bound: the bound Bates et al. (2021) recommend for a general [0, 1] loss.
+    """A Hoeffding-Bentkus upper bound for a general [0, 1] loss, in its MAX form:
 
         Rplus = inf { R > r_hat : max(g_hoeffding(R), g_bentkus(R)) <= delta }
 
     with g_hoeffding(R) = exp(-n * kl(r_hat, R)) and
     g_bentkus(R) = e * P(Bin(n, R) <= ceil(n * r_hat)).
 
+    The maximum means BOTH tails must pass, so this is NOT the tighter of the two
+    bounds (that is the min form of Bates et al. 2021): it is valid and
+    conservative. Measured 2026-11-30 for binary losses over a 399-point grid of
+    true risks at delta 0.05, the exact miscoverage of this form is 0.0177, 0.0176
+    and 0.0111 at n 50, 200 and 1,000, against 0.0453, 0.0487 and 0.0184 for the
+    min form and 0.0499, 0.0498 and 0.0500 for Clopper-Pearson. Kept as measured;
+    a change of inversion is a separately versioned review (BOUND_VERSIONS).
+
     Both tail functions are non-increasing in R above r_hat, so their maximum is
-    too and bisection is well posed. Valid for any loss in [0, 1], which is why
-    it is the default: a risk that is not a simple count -- a weighted or graded
-    error rate -- still gets a valid bound.
+    too and bisection is well posed. Valid for any loss in [0, 1].
     """
     _check_inputs(r_hat, n, delta)
     if r_hat >= 1.0:
@@ -278,22 +394,22 @@ def hoeffding_bentkus_upper_bound(r_hat: float, n: int, delta: float) -> float:
     return float(hi)
 
 
-def _upper_bound(name: str, r_hat: float, n: int, delta: float) -> float:
+def _upper_bound(name: str, evidence, delta: float) -> float:
+    """The pointwise upper bound for one grid point's typed evidence. Clopper-Pearson takes integer events only."""
+    if name == "clopper_pearson":
+        if not isinstance(evidence, BinaryEvents):
+            raise NonBinaryRiskError(
+                f"clopper_pearson bounds integer binary events, but this grid point carries {evidence!r}. A graded or "
+                "family-weighted loss is not a binomial experiment even when its sum is whole; use 'hoeffding_bentkus'.")
+        return clopper_pearson_upper_bound(evidence.events, evidence.trials, delta)
+    if isinstance(evidence, BinaryEvents):
+        r_hat, n = evidence.risk, evidence.trials
+    elif isinstance(evidence, BoundedLosses):
+        r_hat, n = evidence.mean, evidence.units
+    else:
+        raise ValueError(f"a grid point's evidence must be BinaryEvents or BoundedLosses; got {evidence!r}")
     if name == "hoeffding":
         return hoeffding_upper_bound(r_hat, n, delta)
-    if name == "clopper_pearson":
-        events = r_hat * n
-        k = round(events)
-        # A count k / n carried in floating point reproduces k to within a few
-        # units in the last place; 1e-9 * n is far wider than that and far
-        # narrower than any graded loss worth bounding.
-        if abs(events - k) > 1e-9 * max(1, n):
-            raise NonBinaryRiskError(
-                f"clopper_pearson bounds a count of binary events, but r_hat * n = "
-                f"{events!r} is not an integer (r_hat={r_hat!r}, n={n}). Use "
-                "'hoeffding_bentkus' for a graded loss; rounding to a count would "
-                "under-state the risk.")
-        return clopper_pearson_upper_bound(int(k), n, delta)
     if name == "hoeffding_bentkus":
         return hoeffding_bentkus_upper_bound(r_hat, n, delta)
     raise ValueError(f"unknown bound {name!r}; expected one of {_BOUNDS}")
@@ -314,20 +430,22 @@ def false_negative_risk(sets: np.ndarray, y: np.ndarray,
     Returns NaN when the cohort contains no positive row. A rate over an empty
     denominator is not zero, and reporting zero would read as perfect
     sensitivity on a cohort that never tested it.
+
+    Inputs are VALIDATED by the coverage layer's shared validators, never coerced:
+    a set is boolean (or integer 0/1) membership and a label an integer class
+    (RISK-SET-MEMBERSHIP-COERCION-1: probabilities used to become membership and a
+    label of 1.9 class 1). A certificate is computed from positive_class_events,
+    which also keeps the eligible identities; this function is descriptive.
     """
-    sets = np.asarray(sets, dtype=bool)
-    y = np.asarray(y, dtype=int)
-    if sets.ndim != 2:
-        raise ValueError("sets must be (n, K) boolean")
-    if len(sets) != len(y):
-        raise ValueError(f"length mismatch: sets {len(sets)} vs y {len(y)}")
-    if not (0 <= positive_class < sets.shape[1]):
-        raise ValueError(
-            f"positive_class {positive_class} outside [0, {sets.shape[1]})")
-    positive = y == positive_class
+    from genomic_variant_classifier.conformal.coverage import _validate
+    sets, y = _validate(sets, y)
+    pc = _exact_int(positive_class, "positive_class")
+    if not (0 <= pc < sets.shape[1]):
+        raise ValueError(f"positive_class {pc} outside [0, {sets.shape[1]})")
+    positive = y == pc
     if not positive.any():
         return float("nan")
-    return float(np.mean(~sets[positive, positive_class]))
+    return float(np.mean(~sets[positive, pc]))
 
 
 def abstention_rate(sets: np.ndarray) -> float:
@@ -336,9 +454,12 @@ def abstention_rate(sets: np.ndarray) -> float:
     Reported beside every risk because the two trade off directly: a procedure
     can drive any error rate to zero by abstaining on everything, and a risk
     figure quoted without its abstention rate does not say whether that is what
-    happened.
+    happened. Membership is validated, not coerced.
     """
-    sets = np.asarray(sets, dtype=bool)
+    from genomic_variant_classifier.conformal.coverage import _membership
+    sets = _membership(sets)
+    if sets.ndim != 2 or sets.shape[0] == 0:
+        raise ValueError("sets must be a non-empty (n, K) membership matrix")
     return float(np.mean(sets.sum(axis=1) == 0))
 
 
@@ -350,115 +471,125 @@ def risk_curve(lambdas, risk_fn) -> np.ndarray:
     return np.asarray([float(risk_fn(float(l))) for l in lambdas], dtype=float)
 
 
-def _assert_non_increasing(lambdas: np.ndarray, risks: np.ndarray,
-                           tolerance: float) -> None:
-    rises = np.diff(risks)
-    bad = np.flatnonzero(rises > tolerance)
-    if bad.size:
-        i = int(bad[0])
-        raise NonMonotoneRiskError(
-            f"MONOTONICITY GATE FAILED: the risk RISES from {risks[i]:.6f} to "
-            f"{risks[i + 1]:.6f} between lambda={lambdas[i]:g} and "
-            f"lambda={lambdas[i + 1]:g}, by {rises[i]:.3e} against a tolerance "
-            f"of {tolerance:.3e} ({bad.size} such step(s) in total). The "
-            "risk-controlling guarantee assumes a NESTED family, whose risk is "
-            "non-increasing; where that fails the guarantee is void rather than "
-            "approximate. Refusing to return a threshold.")
+def _increases(values: np.ndarray) -> dict:
+    rises = np.diff(values)
+    up = rises[rises > 0]
+    return {"count": int(up.size), "largest": (float(up.max()) if up.size else 0.0)}
 
 
-def control_risk(lambdas, risks, n: int, alpha: float, delta: float,
-                 bound: str = "hoeffding_bentkus",
-                 monotone_tolerance: float = 0.0) -> dict:
-    """Choose the smallest lambda whose risk is bounded by alpha with confidence
-    1 - delta, and report every quantity the choice rests on.
+def control_risk(lambdas, evidence, alpha: float, delta: float, *, unit: str,
+                 bound: str = "hoeffding_bentkus", grid_reference: str | None = None) -> dict:
+    """Certify the frozen grid's suffix whose upper bounds all lie strictly below alpha, by fixed-sequence testing
+    from the largest lambda downward, and report every quantity the certificate rests on.
 
-    `lambdas` must be ASCENDING and `risks` non-increasing along it. The returned
-    dictionary carries `lambda_hat=None` when no lambda controls the risk, which
-    is a legitimate answer -- the honest one when the calibration set is too
-    small or the target too tight -- and not an error.
+    lambdas   the frozen grid, strictly ascending and finite (a NaN or an infinity is refused).
+    evidence  one BinaryEvents or BoundedLosses per grid point, made from the eligible observations of the endpoint
+              (positive_class_events, bounded_unit_losses): the denominator is never a free argument.
+    unit      the declared independent unit behind every pointwise bound (for example 'variant' or 'family').
+    grid_reference  where the grid was frozen (for example a freeze manifest's SHA-256). The grid digest the report
+              computes establishes the grid's identity only; its chronology is the freeze's.
 
-    THE SUFFIX RULE. lambda_hat is the smallest lambda from which the bound stays
-    below alpha for EVERY larger lambda, not merely the first lambda where it
-    dips below. The distinction matters whenever the bound is non-monotone
-    through sampling noise, and it is what makes the guarantee uniform rather
-    than pointwise.
+    Returns schema gvc.risk-control/2. `pointwise_pass[i]` says only that grid point i's bound is below alpha;
+    `certified_mask[i]` says the procedure certified it. A pointwise pass beyond a stopping failure is NOT certified
+    (RISK-CONTROLS-POINTWISE-MASK-1: the old `controls` field was the pointwise mask and is gone). `index_hat` is the
+    smallest certified index (lambda_hat), None when nothing is certified -- a legitimate answer, not an error.
+    The strict comparison upper < alpha is kept, at equality too.
     """
-    lambdas = np.asarray(lambdas, dtype=float)
-    risks = np.asarray(risks, dtype=float)
-    if lambdas.ndim != 1 or risks.ndim != 1:
-        raise ValueError("lambdas and risks must be one-dimensional")
-    if lambdas.size != risks.size:
-        raise ValueError(
-            f"length mismatch: {lambdas.size} lambdas against {risks.size} risks")
-    if lambdas.size == 0:
-        raise ValueError("no lambdas to search")
-    if np.any(np.diff(lambdas) <= 0):
+    if not isinstance(unit, str) or not unit.strip():
+        raise ValueError("unit must name the independent unit behind each pointwise bound")
+    lam = np.asarray(lambdas)
+    if lam.ndim != 1 or lam.size == 0 or lam.dtype.kind not in "fiu":
+        raise ValueError("lambdas must be a non-empty one-dimensional array of real numbers")
+    lam = lam.astype(float)
+    if not np.isfinite(lam).all():
+        raise ValueError("the grid contains a non-finite lambda")
+    if np.any(np.diff(lam) <= 0):
         raise ValueError("lambdas must be strictly ascending")
-    if not np.isfinite(risks).all():
-        raise ValueError("the risk curve contains a non-finite value")
-    if np.any(risks < 0.0) or np.any(risks > 1.0):
-        raise ValueError("risks must lie in [0, 1]")
-    if not (0.0 < alpha < 1.0):
-        raise ValueError(f"alpha must lie in (0, 1); got {alpha}")
+    ev = list(evidence)
+    if len(ev) != lam.size:
+        raise ValueError(f"length mismatch: {lam.size} lambdas against {len(ev)} evidence entries")
+    for e in ev:
+        if not isinstance(e, (BinaryEvents, BoundedLosses)):
+            raise ValueError(f"a grid point's evidence must be BinaryEvents or BoundedLosses; got {e!r}")
+    if isinstance(alpha, (bool, np.bool_)) or not (math.isfinite(float(alpha)) and 0.0 < float(alpha) < 1.0):
+        raise ValueError(f"alpha must be finite and lie in (0, 1); got {alpha}")
+    if isinstance(delta, (bool, np.bool_)) or not (math.isfinite(float(delta)) and 0.0 < float(delta) < 1.0):
+        raise ValueError(f"delta must be finite and lie in (0, 1); got {delta}")
     if bound not in _BOUNDS:
         raise ValueError(f"unknown bound {bound!r}; expected one of {_BOUNDS}")
-    if monotone_tolerance < 0.0:
-        raise ValueError("monotone_tolerance must be non-negative")
+    if grid_reference is not None and (not isinstance(grid_reference, str) or not grid_reference.strip()):
+        raise ValueError("grid_reference must be a non-blank string when given")
+    alpha, delta = float(alpha), float(delta)
 
-    _assert_non_increasing(lambdas, risks, monotone_tolerance)
-
-    upper = np.asarray([_upper_bound(bound, float(r), n, delta) for r in risks],
-                       dtype=float)
-    below = upper < alpha
-    # suffix_all[i] is True when every entry from i onward is below alpha.
-    suffix_all = np.cumprod(below[::-1])[::-1].astype(bool)
-    idx = int(np.argmax(suffix_all)) if suffix_all.any() else None
-
+    risks = np.asarray([e.risk for e in ev], dtype=float)
+    upper = np.asarray([_upper_bound(bound, e, delta) for e in ev], dtype=float)
+    passed = upper < alpha
+    start = lam.size
+    while start > 0 and passed[start - 1]:
+        start -= 1
+    certified = np.arange(lam.size) >= start
+    idx = start if start < lam.size else None
+    grid_digest = hashlib.sha256(np.ascontiguousarray(lam, dtype="<f8").tobytes()).hexdigest()
     return {
+        "schema": "gvc.risk-control/2",
+        "procedure": "fixed-sequence testing on a frozen grid, from the largest lambda downward",
+        "grid": {"sha256_float64_le": grid_digest, "size": int(lam.size), "direction": "ascending; tested from the last",
+                 "reference": grid_reference,
+                 "identity_note": "the digest identifies the grid; chronology is the freeze named by reference"},
         "bound": bound,
-        "n": int(n),
-        "alpha": float(alpha),
-        "delta": float(delta),
-        "lambdas": lambdas,
+        "bound_version": BOUND_VERSIONS[bound],
+        "unit": unit,
+        "alpha": alpha,
+        "delta": delta,
+        "lambdas": lam,
         "risks": risks,
+        "trials": [int(e.trials) if isinstance(e, BinaryEvents) else int(e.units) for e in ev],
+        "events": [int(e.events) if isinstance(e, BinaryEvents) else None for e in ev],
         "upper_bounds": upper,
-        "controls": below,
-        "lambda_hat": (float(lambdas[idx]) if idx is not None else None),
+        "pointwise_pass": passed,
+        "certified_mask": certified,
         "index_hat": idx,
+        "stopping_failure": (start - 1 if start else None),
+        "lambda_hat": (float(lam[idx]) if idx is not None else None),
         "risk_at_lambda_hat": (float(risks[idx]) if idx is not None else None),
         "upper_at_lambda_hat": (float(upper[idx]) if idx is not None else None),
-        "guarantee": ("P(risk <= alpha) >= 1 - delta"
-                      if idx is not None else "no lambda controls the risk"),
+        "empirical_risk_increases": _increases(risks),
+        "upper_bound_increases": _increases(upper),
+        "guarantee": ("P(any certified grid point has risk > alpha) <= delta, for the frozen grid and the declared unit"
+                      if idx is not None else "no grid point is certified"),
     }
 
 
-def risk_control_report(lambdas, risks, n: int, alpha: float, delta: float,
-                        bound: str = "hoeffding_bentkus",
-                        monotone_tolerance: float = 0.0,
+def risk_control_report(lambdas, evidence, alpha: float, delta: float, *, unit: str,
+                        bound: str = "hoeffding_bentkus", grid_reference: str | None = None,
                         abstentions=None) -> dict:
     """`control_risk` plus the abstention rate at each lambda, when supplied.
 
     A risk figure without its abstention rate does not say whether the procedure
     controlled the error or simply declined to answer, so the two are reported
-    together or the caller is told the second is missing.
+    together or the caller is told the second is missing. Each abstention rate is
+    a fraction: finite and in [0, 1], or the report refuses (RISK-ABSTENTION-RANGE-1).
     """
-    out = control_risk(lambdas, risks, n, alpha, delta, bound=bound,
-                       monotone_tolerance=monotone_tolerance)
+    out = control_risk(lambdas, evidence, alpha, delta, unit=unit, bound=bound, grid_reference=grid_reference)
     if abstentions is None:
         out["abstention"] = None
         out["abstention_note"] = (
             "not supplied; a risk controlled by abstaining is not a risk "
             "controlled, and this report cannot tell which happened")
         return out
-    abstentions = np.asarray(abstentions, dtype=float)
-    if abstentions.shape != out["lambdas"].shape:
+    a = np.asarray(abstentions)
+    if a.dtype.kind not in "fiu":
+        raise ValueError(f"abstentions must be real numbers; got dtype {a.dtype}")
+    a = a.astype(float)
+    if a.shape != out["lambdas"].shape:
         raise ValueError(
-            f"abstentions has shape {abstentions.shape}, expected "
+            f"abstentions has shape {a.shape}, expected "
             f"{out['lambdas'].shape}")
-    out["abstention"] = abstentions
+    if not np.isfinite(a).all() or np.any(a < 0.0) or np.any(a > 1.0):
+        raise ValueError("every abstention rate must be finite and lie in [0, 1]")
+    out["abstention"] = a
     i = out["index_hat"]
-    out["abstention_at_lambda_hat"] = (float(abstentions[i])
-                                       if i is not None else None)
+    out["abstention_at_lambda_hat"] = (float(a[i]) if i is not None else None)
     out["abstention_note"] = None
     return out
 

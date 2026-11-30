@@ -8589,4 +8589,18 @@
 #   CONFORMAL-CLASS-UNIVERSE-1 over the split and Mondrian estimators). Each witness PASSES while its defect exists, through the
 #   entry point it names; each repair of set ax removes its witness and registration and adds the inverted test.
 #   (tests_drift/: unchanged, 22.)
-9823
+# 2026-11-30  SET AX, COMMIT 2: THE RISK-CONTROL REPAIR -- +32 / -13 by node identity (collected against commit 1, 7d248639). New
+#   file: +26 tests/unit/test_risk_control_ax.py (a pointwise pass beyond a stopping failure is not certified; the ruling's
+#   [0.04, 0.14, 0.03] example; the fixed-sequence proof obligation through control_risk over 87,380 configurations; equality
+#   with alpha is not a pass; a non-finite lambda refused, three ways; no tolerance and no free denominator remain; the
+#   false-negative denominator is the eligible positives, 9,990 ineligible negatives leave it invariant and a covered positive
+#   adds one trial; identities and an empty endpoint refused; graded losses whose sum is whole refused by Clopper-Pearson; unit
+#   losses validated, five ways; probabilities are not prediction sets; a non-integral label refused; integer 0/1 membership
+#   kept; an impossible abstention refused, three ways; the max-form documentation; a non-monotone curve certified and its
+#   increase recorded; the certificate's recorded identities). tests/unit/test_risk_control.py: -4 (the monotonicity refusal,
+#   its tolerance, its error class, a non-finite risk -- now refused when its evidence is built), +5 (a non-monotone curve
+#   recorded; typed and aligned evidence; three more refused arguments: NaN alpha, NaN delta, a blank unit).
+#   tests/unit/test_conformal_reliability_1r.py: one test renamed (-1 / +1: a count is bounded as a count).
+#   tests/unit/test_registered_defect_witnesses_ax.py: -8 (the risk-control witnesses, with their registrations).
+#   (tests_drift/: unchanged, 22.)
+9842

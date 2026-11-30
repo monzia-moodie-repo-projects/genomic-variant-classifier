@@ -306,23 +306,27 @@ def test_clopper_pearson_exact_coverage_is_conservative(n):
 
 
 def test_a_graded_risk_is_refused_by_clopper_pearson():
-    """Measured on main 2b55f06f: r_hat 0.105 at n 10 (1.05 events) was bounded as 1 event."""
-    with pytest.raises(RC.NonBinaryRiskError, match="not an integer"):
-        RC.control_risk([0.0, 1.0], [0.105, 0.105], 10, 0.5, 0.1, bound="clopper_pearson")
+    """Measured on main 2b55f06f: r_hat 0.105 at n 10 (1.05 events) was bounded as 1 event. Since set ax the bound
+    takes integer events only, so a graded loss is refused whatever its sum (two losses of 0.5 included)."""
+    with pytest.raises(RC.NonBinaryRiskError, match="integer binary events"):
+        RC.control_risk([0.0, 1.0], [RC.BoundedLosses(0.105, 10)] * 2, 0.5, 0.1, unit="variant", bound="clopper_pearson")
+    with pytest.raises(RC.NonBinaryRiskError):
+        RC.control_risk([0.0], [RC.bounded_unit_losses([0.5, 0.5])], 0.5, 0.1, unit="family", bound="clopper_pearson")
     assert issubclass(RC.NonBinaryRiskError, ValueError)
     assert issubclass(RC.NonBinaryRiskError, RC.RiskControlError)
 
 
-def test_a_count_in_floating_point_is_still_a_count():
+def test_a_count_is_bounded_as_a_count():
     k = [int(v) for v in np.random.default_rng(4).integers(0, 400, 50)]
-    risks = sorted((v / 400 for v in k), reverse=True)
-    out = RC.control_risk(np.linspace(0, 1, 50), risks, 400, 0.9, 0.1, bound="clopper_pearson")
+    ev = [RC.BinaryEvents(v, 400) for v in sorted(k, reverse=True)]
+    out = RC.control_risk(np.linspace(0, 1, 50), ev, 0.9, 0.1, unit="variant", bound="clopper_pearson")
     assert out["upper_bounds"][0] == pytest.approx(
         RC.clopper_pearson_upper_bound(max(k), 400, 0.1))
 
 
 def test_the_other_bounds_still_take_a_graded_risk():
-    out = RC.control_risk([0.0, 1.0], [0.105, 0.105], 10, 0.9, 0.1, bound="hoeffding_bentkus")
+    out = RC.control_risk([0.0, 1.0], [RC.BoundedLosses(0.105, 10)] * 2, 0.9, 0.1, unit="variant",
+                          bound="hoeffding_bentkus")
     assert out["upper_bounds"][0] > 0.105
 
 
