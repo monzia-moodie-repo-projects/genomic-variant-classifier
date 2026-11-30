@@ -41,9 +41,17 @@ and NOT:
     AUROC below 0.90 proves misalignment.
 
 The policy therefore carries `PolicyProvenance` marking its evidence status as
-LEGACY_PENDING_JUSTIFICATION. The code keeps enforcing it -- it is a fail-safe
-worth having -- but nothing in the repository should be able to mistake
-"inherited and never justified" for "established".
+LEGACY_PENDING_JUSTIFICATION: nothing in the repository should be able to
+mistake "inherited and never justified" for "established".
+
+RETIRED AS A GATE (set ax, 2026-11-30, owner rulings 410b9765 and 3bebb5f6,
+CALIBRATION-ALIGNMENT-AUROC-GATE-1). Moving 398 of 400 scores within their class
+kept AUROC at 1.000, and a correctly aligned constant predictor scores 0.5:
+AUROC cannot establish alignment, and a low AUROC cannot establish
+misalignment. conformal/calibrate.py no longer consumes this policy; it binds
+each value to its observation through the completed-run reader and records
+AUROC descriptively. The forensic script below still flags with it, and a flag
+is all it can be.
 
 WHY THE FORENSIC SCRIPT DOES NOT IMPORT conformal. `verify_oof_alignment.py` is
 a general integrity check; making it depend on conformal calibration to obtain
@@ -98,9 +106,8 @@ class ScoreLabelAlignmentPolicy:
     def judge(self, auroc: float) -> "AlignmentVerdict":
         """Evaluate WITHOUT raising, so callers choose their own consequence.
 
-        `calibrate.py` refuses to proceed; the forensic script prints a flag
-        and continues. Both are legitimate responses to the same finding, and
-        a policy that raised would force one of them.
+        The forensic script prints a flag and continues. (calibrate.py used to
+        refuse on it; set ax retired that use, see the module docstring.)
         """
         return AlignmentVerdict(
             auroc=float(auroc),
@@ -128,7 +135,6 @@ class AlignmentVerdict:
                 f"vs minimum {self.minimum_auroc}")
 
 
-#: The single default both consumers use. Overriding it per call is supported
-#: -- `run_conformal_calibration.py` exposes a command-line flag -- but the
-#: DEFAULT lives in exactly one place, so the two cannot silently diverge.
+#: The single default. Since set ax its only consumer is the forensic script;
+#: run_conformal_calibration.py no longer exposes a flag for it.
 DEFAULT_SCORE_LABEL_ALIGNMENT_POLICY = ScoreLabelAlignmentPolicy()

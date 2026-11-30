@@ -19,8 +19,9 @@ DECLARED rule (`small_group_rule`, set ax 2026-11-30, owner rulings 410b9765 and
   * 'classwise': the within-group finite-sample order statistic at any support (rank ceil((n+1)(1-alpha))),
     and 'always_include' when that rank exceeds the support or the group is absent -- conservative inclusion.
 `threshold_provenance_` names, for every class of the fitted class axis (absent classes included) or every seen
-stratum group, its threshold source, support, rank and state; a tagged state replaces any reliance on an infinite
-threshold in machine-readable output. Input lengths are checked before any pairing, and the bucket counts must add up
+stratum group, its threshold source, support, rank (with `rank_of`: the group's own scores, or the pooled calibration
+set for a pooled fallback) and state; a tagged state replaces any reliance on an infinite threshold in machine-readable
+output. Input lengths are checked before any pairing, and the bucket counts must add up
 to the calibration count (MONDRIAN-STRATA-TRUNCATION-1); labels must be class indices on the fitted axis and a
 prediction matrix must have the fitted column count (CONFORMAL-CLASS-UNIVERSE-1).
 """
@@ -110,16 +111,19 @@ class MondrianConformalClassifier:
             return [("s", v) for v in strata]
         return [("cs", int(a), b) for a, b in zip(y, strata)]
 
-    def _threshold(self, vals):
-        """(threshold, source, state, rank) for one group's calibration scores under the declared small-group rule."""
+    def _threshold(self, vals, n_pooled: int):
+        """(threshold, source, state, rank, rank_of) for one group's calibration scores under the declared small-group
+        rule. `rank` is the order statistic the threshold actually took, in the set `rank_of` names: the group's own
+        scores, or the pooled calibration set for a pooled fallback (never the group's rank beside a pooled value)."""
         n = len(vals)
-        rank = conformal_rank(n, self.alpha) if n else None
         if n >= self.min_group or (self.small_group_rule == "classwise" and n > 0):
             q = conformal_quantile(np.asarray(vals), self.alpha)
-            return (q, "within_group", "always_include" if q == np.inf else "finite", rank)
+            return (q, "within_group", "always_include" if q == np.inf else "finite", conformal_rank(n, self.alpha),
+                    "group")
         if self.small_group_rule == "classwise":
-            return (np.inf, "within_group", "always_include", None)          # absent group: conservative inclusion
-        return (self.q_pooled_, "pooled_fallback", "always_include" if self.q_pooled_ == np.inf else "finite", rank)
+            return (np.inf, "within_group", "always_include", None, None)    # absent group: conservative inclusion
+        return (self.q_pooled_, "pooled_fallback", "always_include" if self.q_pooled_ == np.inf else "finite",
+                conformal_rank(n_pooled, self.alpha), "pooled")
 
     def fit(self, P_cal, y_cal, strata_cal=None):
         P_cal = _validate(P_cal)
@@ -144,12 +148,12 @@ class MondrianConformalClassifier:
         self.q_by_group_, self.fallback_groups_, self.group_counts_, self.threshold_provenance_ = {}, [], {}, {}
         for key, vals in buckets.items():
             self.group_counts_[key] = len(vals)
-            q, source, state, rank = self._threshold(vals)
+            q, source, state, rank, rank_of = self._threshold(vals, n)
             self.q_by_group_[key] = q
             if source == "pooled_fallback":
                 self.fallback_groups_.append((key, len(vals)))
             self.threshold_provenance_[key] = {
-                "support": len(vals), "threshold_source": source, "state": state, "rank": rank,
+                "support": len(vals), "threshold_source": source, "state": state, "rank": rank, "rank_of": rank_of,
                 "threshold": (None if q == np.inf else float(q)),
                 "class_absent": len(vals) == 0, "small_group_rule": self.small_group_rule, "min_group": int(self.min_group)}
         return self

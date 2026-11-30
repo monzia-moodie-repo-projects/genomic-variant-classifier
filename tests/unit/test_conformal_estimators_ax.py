@@ -24,6 +24,9 @@ def test_every_class_of_the_axis_carries_its_threshold_source(m, source, state):
     mc = _rare(m)
     prov = mc.threshold_provenance_[("c", 1)]
     assert (prov["support"], prov["threshold_source"], prov["state"], prov["class_absent"]) == (m, source, state, m == 0)
+    # the rank is the order statistic the threshold actually took, in the set it was taken in
+    assert (prov["rank"], prov["rank_of"]) == ((conformal_rank(1000 + m, 0.1), "pooled") if m < 50
+                                               else (conformal_rank(m, 0.1), "group"))
     assert (("c", 1), m) in mc.fallback_groups_ if m < 50 else not mc.fallback_groups_
     assert set(mc.threshold_provenance_) == {("c", 0), ("c", 1)}                  # absent classes included
     expected = [0] if m < 50 else [0, 1]
@@ -33,10 +36,11 @@ def test_every_class_of_the_axis_carries_its_threshold_source(m, source, state):
 def test_the_classwise_rule_uses_the_finite_rank_below_the_operational_floor_and_includes_an_absent_class():
     mc = _rare(49, small_group_rule="classwise")
     prov = mc.threshold_provenance_[("c", 1)]
-    assert (prov["threshold_source"], prov["state"], prov["rank"]) == ("within_group", "finite", 45)
+    assert (prov["threshold_source"], prov["state"], prov["rank"], prov["rank_of"]) == ("within_group", "finite", 45, "group")
     assert mc.predict_set(np.array([[0.99, 0.01]]))[0].tolist() == [True, True]
     absent = _rare(0, small_group_rule="classwise").threshold_provenance_[("c", 1)]
-    assert (absent["state"], absent["threshold"], absent["class_absent"]) == ("always_include", None, True)
+    assert (absent["state"], absent["threshold"], absent["class_absent"], absent["rank"], absent["rank_of"]) == (
+        "always_include", None, True, None, None)
 
 
 def test_the_finite_classwise_rank_exists_below_the_operational_floor():

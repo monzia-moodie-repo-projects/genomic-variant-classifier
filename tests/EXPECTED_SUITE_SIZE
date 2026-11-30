@@ -8620,4 +8620,18 @@
 #   and is counted; the class universe at fit and predict, split and Mondrian; integral float labels kept; a non-finite
 #   probability refused at every score, three ways; a non-numeric matrix refused). tests/unit/test_registered_defect_witnesses_ax.py:
 #   -6 (the four estimator witnesses, two of them parametrized, with their registrations). (tests_drift/: unchanged, 22.)
-9861
+# 2026-11-30  SET AX, COMMIT 5: CALIBRATION -- +21 / -6 by node identity (collected against commit 4, 65c0067). New file:
+#   +18 tests/unit/test_conformal_calibration_ax.py (on real completed runs: a correctly bound constant predictor calibrated with
+#   AUROC 0.5; the ruling's writer-to-reader oracle and the observations digest on the honest run; a within-class permutation
+#   keeps AUROC and counts but fails reconciliation; a wrong group binding refused or visible in its digest; a changed class
+#   axis refused; out-of-range, infinite and textual scores and impossible labels refused, never clipped; missing values counted;
+#   no default split role or purpose; unauthorized split use refused, ten ways; a final claim with an unexposed record; every
+#   class's threshold source, kind and rank through the normal caller; an absent class tagged; an unbound file refused at the
+#   scientific entry and inspectable forensically; the scientific reader refuses forensic, old, unbound and NaN documents; the
+#   command's console, JSON and Markdown agree; the command refuses undeclared use and unbound input and writes nothing; the
+#   forensic command writes only forensic files). +1 tests/conformal/test_calibrate.py (a permuted join is not gated by AUROC),
+#   -1 (the broken join aborted by the gate). +1 tests/unit/test_alignment_policy.py (calibration holds no copy of the
+#   policy), -1 (calibration used the shared default). +1 tests/unit/test_conformal_reliability_1r.py (no frame bypasses the
+#   measured rows), -1 (a frame that bypassed the gate said so). tests/unit/test_registered_defect_witnesses_ax.py: -3 (the
+#   three calibration witnesses, with their registrations; the register is empty). (tests_drift/: unchanged, 22.)
+9876

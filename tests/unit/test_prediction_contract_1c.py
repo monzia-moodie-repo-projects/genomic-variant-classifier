@@ -453,18 +453,21 @@ def test_export_refuses_a_scaler_the_run_did_not_record(tmp_path, monkeypatch, r
 # ---------------------------------------------------------------------------------------------------------------------
 
 def test_conformal_calibration_reads_a_completed_run_and_records_its_identity(tmp_path, run_with_val):
+    """Set ax (2026-11-30): the split role and purpose are declared; the score is the bound selected score, which no
+    configuration can replace."""
     from genomic_variant_classifier.conformal import calibrate as CAL
 
-    res = CAL.calibrate_completed_run(run_with_val, "test")
+    res = CAL.calibrate_completed_run(run_with_val, role="test", purpose="historical_replay",
+                                      replay_of="the package 1c conformal acceptance")
     bound = load_completed_split_predictions(run_with_val, "test")
     assert res.substrate == {"bound": True, **bound.identity()}
     assert res.n_total == len(bound.frame)
-    with pytest.raises(ValueError, match="selected score"):
-        CAL.calibrate_completed_run(run_with_val, "test", CAL.CalibrationConfig(score_col="xgboost_prob"))
+    with pytest.raises(TypeError):
+        CAL.calibrate_completed_run(run_with_val, "test")                       # no positional, no default role
     broken = _copy_run(run_with_val, tmp_path / "r")
     (broken / COMPLETION_MANIFEST).unlink()
     with pytest.raises(IncompleteRunError):
-        CAL.calibrate_completed_run(broken, "test")
+        CAL.calibrate_completed_run(broken, role="val", purpose="method_development")
 
 
 def test_the_conformal_command_runs_on_a_completed_run_and_names_it(tmp_path, monkeypatch, run_with_val):
@@ -472,16 +475,18 @@ def test_the_conformal_command_runs_on_a_completed_run_and_names_it(tmp_path, mo
     sys.modules.pop("run_conformal_calibration", None)
     import run_conformal_calibration as R
     out = tmp_path / "out"
-    monkeypatch.setattr(sys, "argv", ["x", "--run-dir", str(run_with_val), "--role", "test", "--outdir", str(out)])
+    monkeypatch.setattr(sys, "argv", ["x", "--run-dir", str(run_with_val), "--role", "val", "--purpose",
+                                      "method_development", "--outdir", str(out)])
     assert R.main() == 0
     summary = json.loads((out / "conformal_calibration_summary.json").read_text(encoding="utf-8"))
-    assert summary["substrate"]["bound"] is True
+    assert summary["substrate"]["bound"] is True and summary["use"]["purpose"] == "method_development"
     assert summary["substrate"]["combiner_sha256"] == load_completed_split_predictions(
-        run_with_val, "test").predictor["combiner_sha256"]
-    assert "bound: run" in (out / "conformal_calibration_report.md").read_text(encoding="utf-8")
+        run_with_val, "val").predictor["combiner_sha256"]
+    assert "## Substrate (bound)" in (out / "conformal_calibration_report.md").read_text(encoding="utf-8")
     missing = tmp_path / "missing"
     missing.mkdir()
-    monkeypatch.setattr(sys, "argv", ["x", "--run-dir", str(missing), "--outdir", str(tmp_path / "o2")])
+    monkeypatch.setattr(sys, "argv", ["x", "--run-dir", str(missing), "--role", "val", "--purpose",
+                                      "method_development", "--outdir", str(tmp_path / "o2")])
     assert R.main() == 2
     assert not (tmp_path / "o2").exists()
 

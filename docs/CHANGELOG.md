@@ -1,9 +1,9 @@
-## 2026-11-30 (tests, documentation) -- set ax opened: the evaluation-interface defect register
+## 2026-11-30 (code, tests, documentation) -- set ax: the evaluation-interface defects registered, then all 19 repaired
 
 Built on main 764baeab (pull request #90). Owner rulings of 2026-11-30 (integrated ruling, file SHA-256 410b9765...; decision
 file 3bebb5f6...): register the evaluation-interface defects with executable witnesses before any repair, then repair each,
-removing its witness and registration in the same change. No source, feature, admission or count other than the suite size
-changes; no model is fitted and scientific training stays refused.
+removing its witness and registration in the same change. No information source, feature, admission or count other than
+the suite size changes; no model is fitted and scientific training stays refused.
 
 - docs/census/EVALUATION_INTERFACE_DEFECTS_ax.json (new; schema gvc.evaluation-interface-defects/1): 19 defects -- eight in
   `conformal/risk_control.py` (RISK-CONTROLS-POINTWISE-MASK-1, RISK-NONFINITE-GRID-TOLERANCE-1, RISK-DENOMINATOR-UNBOUND-1,
@@ -47,6 +47,27 @@ changes; no model is fitted and scientific training stays refused.
   axis or seen stratum group, lists absent classes among the fallbacks, applies a declared `small_group_rule` ('pooled_fallback',
   the historical default, or 'classwise') and counts strata first seen at prediction (`unseen_at_predict_`).
   9,850 -> 9,861 collected (+17 / -6).
+- Commit 5, the calibration repair (CALIBRATION-ALIGNMENT-AUROC-GATE-1, CALIBRATION-SCORE-DOMAIN-COERCION-1,
+  CALIBRATION-SPLIT-PURPOSE-UNDECLARED-1; none remain): `conformal/calibrate.py` rewritten. `calibrate_completed_run(run_dir,
+  *, role, purpose, ...)` consumes the completed-run reader's bound selected score and integer label (no configurable score,
+  label, group or stratum column; the block's class order must be (0, 1) with the probability of class 1), takes the gene
+  from the writer's `gene_symbol` annotation in the committed file or a mapping joined by `source_observation_id` with an
+  exact universe (its digest recorded), refuses a source observation repeated in the split, and records
+  `observations_sha256` over every (observation, unit, variant, label, score) for writer-to-reader reconciliation. AUROC is
+  descriptive: the gate, `AlignmentError`, `load_and_verify` and `CalibrationConfig` are gone, and a correctly bound constant
+  predictor is calibrated (AUROC 0.5). The split use is declared with no default: `historical_replay` (with `replay_of`),
+  `method_development` (val only) or `final_heldout_claim` (test or holdout, with a `SplitExposureRecord` matching the bound
+  split and rows and recording no previous exposure). An unbound file is refused by `calibrate(path)`;
+  `inspect_unbound_substrate` returns a separate `ForensicCalibration` (input digest, actual columns, exclusions and counts,
+  declared scope) that refuses out-of-range, infinite and textual scores and non-binary labels, never clipping. Separate
+  writers and file names; the scientific writer and `read_calibration_summary` refuse forensic output. The report carries,
+  per class, eligible calibration units, threshold kind (class_absent, finite_classwise, always_include_classwise,
+  pooled_descriptive_fallback), source, rank and its set, evaluation support, observation- and gene-weighted coverage and
+  the set-size distribution; the Markdown is rendered from the JSON written. `scripts/run_conformal_calibration.py`:
+  `--role` and `--purpose` required, `--inspect-unbound --scope` for the forensic path, `--substrate` and the AUROC floor
+  flags refused, "AUROC (descriptive)". `mondrian.py` records `rank_of` (a pooled fallback's rank is the pooled set's);
+  `coverage.set_size_summary` and `abstention_rates` validate membership instead of casting. `evaluation/alignment.py`:
+  the policy remains for the forensic script only. 9,861 -> 9,876 collected (+21 / -6).
 
 ## 2026-11-30 (records, code, tests, documentation) -- the evidence record of study GVC-SHADOW-RUN15-0606
 

@@ -4,7 +4,8 @@ Author: Monzia Moodie
 Written 2026-08-07. ALIGNMENT-1, part of GATE-1.
 
 One definition of "the score<->label join looks broken", consumed by both
-places that used to carry it independently.
+places that used to carry it independently. Since set ax (2026-11-30) only the
+forensic script consumes it: conformal calibration retired the AUROC gate.
 
 WHY THIS FILE EXISTS. `conformal/calibrate.py` and
 `scripts/forensics/verify_oof_alignment.py` each declared `0.90` with no shared
@@ -12,8 +13,9 @@ source. Two copies of a number are wrong in at least one place eventually, and
 GATE-1's original census of four AUROC thresholds missed the forensic one
 entirely -- recorded as a CENSUS CORRECTION, not as a fifth policy.
 
-THE MOST IMPORTANT TEST IN THIS FILE is the one asserting that both consumers
-resolve to the same default. Everything else checks the type; that one checks
+THE MOST IMPORTANT TEST IN THIS FILE was the one asserting that both consumers
+resolve to the same default; since set ax it asserts that calibration holds no
+copy at all. Everything else checks the type; that one checks
 the thing the type was created to prevent.
 """
 from __future__ import annotations
@@ -125,18 +127,27 @@ def test_a_plausible_verdict_says_so_without_shouting():
 # The point of the whole exercise
 # --------------------------------------------------------------------------- #
 
-def test_conformal_calibration_uses_the_shared_default():
-    """`CalibrationConfig` must not carry its own copy of the number."""
-    from genomic_variant_classifier.conformal.calibrate import (
-        CalibrationConfig)
+def test_conformal_calibration_no_longer_consumes_the_policy():
+    """Set ax (2026-11-30, owner rulings 410b9765 and 3bebb5f6,
+    CALIBRATION-ALIGNMENT-AUROC-GATE-1): AUROC cannot establish alignment, so
+    calibration binds values through the completed-run reader and records
+    AUROC descriptively. It must not keep a copy of the policy, the number or
+    the retired alias."""
+    import ast
+    import inspect
 
-    config = CalibrationConfig()
-    assert config.score_label_alignment_policy.minimum_auroc == (
-        DEFAULT_SCORE_LABEL_ALIGNMENT_POLICY.minimum_auroc)
-    assert not hasattr(config, "auroc_floor"), (
-        "auroc_floor was renamed to make its MEANING impossible to confuse "
-        "with a production-quality AUROC; a surviving alias would restore "
-        "exactly that confusion")
+    from genomic_variant_classifier.conformal import calibrate
+
+    tree = ast.parse(inspect.getsource(calibrate))
+    imported = {node.module for node in ast.walk(tree)
+                if isinstance(node, ast.ImportFrom) and node.module}
+    assert not any("alignment" in module for module in imported)
+    assert not hasattr(calibrate, "CalibrationConfig")
+    assert not hasattr(calibrate, "AlignmentError")
+    for name in ("auroc_floor", "score_label_alignment_policy"):
+        assert not hasattr(calibrate.CalibrationMethod(), name)
+    assert not [node for node in ast.walk(tree)
+                if isinstance(node, ast.Constant) and node.value == 0.90]
 
 
 def test_the_forensic_script_uses_the_shared_default():
