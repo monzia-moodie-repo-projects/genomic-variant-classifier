@@ -1,0 +1,21 @@
+{
+ "annotation_sha256": "83fba3e9b03f0b8c958f3595c6c350adc55f468abf8b0e47b6d5284cfe13a453",
+ "chrM_cds_genes": [
+  "MT-ATP6",
+  "MT-ATP8",
+  "MT-CO1",
+  "MT-CO2",
+  "MT-CO3",
+  "MT-CYB",
+  "MT-ND1",
+  "MT-ND2",
+  "MT-ND3",
+  "MT-ND4",
+  "MT-ND4L",
+  "MT-ND5",
+  "MT-ND6"
+ ],
+ "chrM_cds_transcripts": 13,
+ "chrM_mane_select_cds_transcripts": 0,
+ "controls_hold": true
+}

@@ -1,0 +1,105 @@
+{
+ "receipt": "gvc.shadow.stage1-receipt/1",
+ "study": "GVC-SHADOW-RUN15-0606",
+ "f0_manifest_sha256": "f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d",
+ "run_start_utc": "2026-11-29T05:55:43.150121Z",
+ "run_end_utc": "2026-11-29T05:58:06.066486Z",
+ "phases": {
+  "0_pins_seconds": 0.338,
+  "1_projection_seconds": 3.684,
+  "2_manifest_tsv_seconds": 15.863,
+  "3_planner_seconds": 68.514,
+  "4_plan_readback_seconds": 37.85,
+  "5_join_ledger_seconds": 10.956,
+  "6_census_seconds": 4.755
+ },
+ "total_seconds": 142.916,
+ "producer": {
+  "python": "3.13.18",
+  "pyarrow": "26.0.1",
+  "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "script_sha256": "2df8ebd2fb8a5919410172b5bdd80da42572ea3b202160848c4682cbfac377c5"
+ },
+ "reads": {
+  "columns": [
+   "variant_id",
+   "chrom",
+   "pos",
+   "ref",
+   "alt"
+  ],
+  "files": [
+   "meta_train.parquet",
+   "meta_val.parquet",
+   "meta_test.parquet"
+  ],
+  "score_bearing_columns_opened": 0
+ },
+ "inputs": {
+  "meta_train.parquet": {
+   "sha256": "d2c733940331479d0c92e1ce833c6f2dabe73a4b7239664a8904f82e4aa027a1",
+   "bytes": 49374531
+  },
+  "meta_val.parquet": {
+   "sha256": "f385c6e3be5888afe7cf029df6b60e16ed9108cb7620ce6173b4f939207dfa4b",
+   "bytes": 7281137
+  },
+  "meta_test.parquet": {
+   "sha256": "43fe2694a662935aa94a401375d3886901ff4af743d5461c956843b33c7a7295",
+   "bytes": 14627756
+  },
+  "gencode.v50.annotation.gtf.gz": {
+   "sha256": "83fba3e9b03f0b8c958f3595c6c350adc55f468abf8b0e47b6d5284cfe13a453",
+   "bytes": 124527720
+  },
+  "revision4_archive": {
+   "sha256": "4d7ada93b940878521710a821841f9a6cc65c5ebb013afe88979d4955600f484",
+   "planner_member": "GVC_shadow_comparison_v4/locus_plan.py",
+   "planner_sha256": "5370b9df2eb0f0050a911fa3b31e6c54ec054ee2ec82a5c3159f48915d028b1f"
+  }
+ },
+ "planner_report": {
+  "gtf_sha256": "83fba3e9b03f0b8c958f3595c6c350adc55f468abf8b0e47b6d5284cfe13a453",
+  "loci_sha256": "aab97a611edea84bb8ab29b0eae117f7522d12e75127b31be462371fe8b7954d",
+  "plan_sha256": "067dfaa36df04111a0f291d3e54a78705816af2440e6062809fc353a8abef41f",
+  "rows": 1490014
+ },
+ "outputs": {
+  "observation_manifest.jsonl": {
+   "sha256": "88229ae7f9f999e699b58a7b3a10afbc91ba368e8694484e3dae44099827084a",
+   "bytes": 189236657
+  },
+  "planner_input.tsv": {
+   "sha256": "aab97a611edea84bb8ab29b0eae117f7522d12e75127b31be462371fe8b7954d",
+   "bytes": 34718651
+  },
+  "choice_plan.jsonl": {
+   "sha256": "067dfaa36df04111a0f291d3e54a78705816af2440e6062809fc353a8abef41f",
+   "bytes": 484346639
+  },
+  "choice_ledger.jsonl": {
+   "sha256": "bee611733042067e021cf6735725082e6803460953e1c2dcc1e0034b6ff2c9e7",
+   "bytes": 304266394
+  },
+  "censuses.json": {
+   "sha256": "2072ae583d7a2cf3520de2e2308f8c20f5e5fb1365bc57788e6de44497896676",
+   "bytes": 11940
+  },
+  "exclusions.json": {
+   "sha256": "528624e29e204f422f344bb928b718329d4cf50cb8740d847a89c4184a9776bb",
+   "bytes": 28
+  }
+ },
+ "counts": {
+  "observations": 1490014,
+  "exclusions": 0,
+  "planner_rows": 1490014,
+  "joined_observations": 1490014
+ },
+ "controls": {
+  "literal_MT_exposure_equals_F0": true,
+  "rows_equal_F0": true,
+  "nuclear_denominator_holds": true
+ },
+ "result": "PASSED"
+}

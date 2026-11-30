@@ -1,0 +1,27 @@
+{
+ "author": "Monzia Moodie",
+ "disagreements": [],
+ "findings": {
+  "am_rows_at_cohort_keys": 193237
+ },
+ "n_disagreements": 0,
+ "observations": 1490014,
+ "passed": true,
+ "reason_comparison": {
+  "01|agree|bound": 138188,
+  "01|agree|crosswalk:AM_VERSION_DIFFERS_NOT_EQUIVALENT": 1065,
+  "01|agree|crosswalk:AM_VERSION_EQUAL_MOLECULE_CHANGED": 5,
+  "01|agree|no_source_row": 780226,
+  "01|agree|seal:no unique codon grid projects these bases onto this peptide (or the profile defers)": 2,
+  "11|agree|bound": 138188,
+  "11|agree|crosswalk:AM_VERSION_DIFFERS_NOT_EQUIVALENT": 1065,
+  "11|agree|crosswalk:AM_VERSION_EQUAL_MOLECULE_CHANGED": 5,
+  "11|agree|no_source_row": 780226,
+  "11|agree|seal:no unique codon grid projects these bases onto this peptide (or the profile defers)": 2
+ },
+ "receipt_sha256": "09ebd677fc65830d8eb8247f4476281566788a56ec4f398de760f5630834cb5d",
+ "schema": "gvc.shadow.stage2-recheck/1",
+ "script_sha256": "d48fb4c46f4a8356c586d5d31106ee83582cbd52cdc48f57768ea0dc5266e2e3",
+ "seconds": 213.9,
+ "stage2_out": "stage2_20261129T083020Z"
+}

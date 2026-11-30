@@ -1,0 +1,179 @@
+{
+ "af_segments_check": {
+  "segments_equal|sense_equal": 156651
+ },
+ "author": "Monzia Moodie",
+ "closure": {
+  "independent_facts_equal": true,
+  "independent_universe_equal": true,
+  "membership_closed": true,
+  "no_refusals": true,
+  "oracle_agrees": true,
+  "reconciliation_identical": true,
+  "witness_fully_used": true
+ },
+ "differences_with_ag": [],
+ "fact_patterns": {
+  "geometry=AGREE|sense_cds=AGREE|protein=AGREE|genome_publisher=AGREE|genome_target=AGREE|scored_residues=AGREE": 75228,
+  "geometry=AGREE|sense_cds=AGREE|protein=DISAGREE|genome_publisher=AGREE|genome_target=AGREE|scored_residues=AGREE": 276,
+  "geometry=DISAGREE|sense_cds=AGREE|protein=AGREE|genome_publisher=AGREE|genome_target=AGREE|scored_residues=AGREE": 10,
+  "geometry=DISAGREE|sense_cds=DISAGREE|protein=AGREE|genome_publisher=AGREE|genome_target=AGREE|scored_residues=AGREE": 12,
+  "geometry=DISAGREE|sense_cds=DISAGREE|protein=DISAGREE|genome_publisher=AGREE|genome_target=AGREE|scored_residues=AGREE": 1069,
+  "geometry=DISAGREE|sense_cds=DISAGREE|protein=DISAGREE|genome_publisher=AGREE|genome_target=AGREE|scored_residues=DISAGREE": 1730
+ },
+ "genome_sha256": "1e74081a49ceb9739cc14c812fbb8b3db978eb80ba8e5350beb80d8ad8dfef3b",
+ "implementation": {
+  "files": {
+   "__init__.py": "146d400be3318e479067426544613814e5811b5a39a85e3456db2172dc793c83",
+   "build4.py": "e5b74b8c371cb8daea8273760263fd3d1fdbf31f4f6c756779eb4f40864c96c3",
+   "codec.py": "5baa6faa5234ef0b5b9a6804a21b1d2de169c293c02f27086e00e7f880e84180",
+   "context.py": "9f244dafd2936fa073ff71bbfeb6edf426a0c032efc4b7872f1380a9834f0927",
+   "coverage.py": "2844e56acc7d3fc1126ba7b7ef5e7a05c2a7ec324be3ae9a3c35da70a4bb0aa0",
+   "facts_independent.py": "8d639ce2ed75912a2888bb15e26e8e3b820318809ecd8ffcc9022fe0e15faffc",
+   "initiators.py": "1d90b5df6a51a0f3e02dd80bab74c538bffe79054399f72dc48e656bdf47ec4c",
+   "isolation.py": "bdc92ba38f7d02b82c20c16c57953d69f9a1555fedfa0aa4e7f2e6cfb7bd11c9",
+   "policy4.py": "90675a87f86acfd034c18394bcb056153bdccf4d784ddf65da682b1f54997c82",
+   "sources.py": "966197f7efd25d6f17a92b552331002b8d4e642a1251b2b74dd253d30621f4a7",
+   "translation.py": "a19851015b443e13f62f578b24e34591eab3add2e78519295294ddf0bbd3ba1b",
+   "translator.py": "cc83a02f40ed4cbe125b7b8f56408600490a18fcc133fe670a71628e2f17757a"
+  },
+  "package": "gvc_stage2b_aj",
+  "sha256": "3028a4ce0075da550c43ef0edb5dc31c6d3dd45181412f0fb1f8b1cf014ebdf2"
+ },
+ "independent_fact_vectors_compared": 78325,
+ "independent_universe": {
+  "dispositions": {
+   "COMPARABLE": 78325,
+   "NO_PUBLISHER_CODING_MODEL": 534,
+   "NO_TARGET_MODEL": 2864,
+   "TARGET_NONCODING": 609
+  },
+  "keys": 82332,
+  "mismatches": 0
+ },
+ "inputs_sha256": {
+  "ag_partition_tsv": "d757c7cb628b604a85281945015f03e9100f738122fe16031148468d8c26b588",
+  "canonical_list": "58c3f0883c0131a7abfec0bb8a1a46de37229900a46122f17f973f76915196b4",
+  "canonical_scored": "d8a4c740e87b6bf451cc120b46150161d471f407736f9994bf291721e750d14b",
+  "canonical_segments": "58c5597233a2beaabc50934d1198cd22c6da14a460fb3a8d1a77865a33d5d6f5",
+  "canonical_witness_json": "fa173287243cf26d4de4d542859863c40143db658c01bb7b249a03f9ea56b51d",
+  "canonical_witness_rows": "14769302e46ee63e3813e0f9becb477efb8b01f5e477ce3948e81f058dd7eba4",
+  "isoform_list": "84705aaaba524f5c7f31553eb23b7b51241f01db6968f0ff8e70f3a4bfa1483b",
+  "isoform_scored": "02ccf8da535b50ce766138b28ba4d6cae51c7724b0c4a68a3fc827a78a9ee55f",
+  "isoform_segments": "475ae8e6ceb6cccd4a78dac4848911f8653ee50c62a2b3f7c97fc381deb8ea74",
+  "isoform_witness_json": "201e27ba41e37c70adebfd7033661889808f044ab3ed502db0c0ab88393ed1f2",
+  "isoform_witness_rows": "2af978fc60f211118c8f73c70d2d0bf209354732c260e12d943da2c854fa5143",
+  "v32_gtf": "da9dc827e9a111c9bde60c55f55b7d37ffebc4649fc01f0745a670240e939ed4",
+  "v32_pc_transcripts": "34a37d17b102eb3769fe3ce7556c2f1e5d2b1560bbb39eea764f183cc8256b0f",
+  "v32_translations": "cfc212cfa28022ec4a31e04e9b4377b04a6d1fc13343afb7fc9f651f82954704",
+  "v50_gtf": "83fba3e9b03f0b8c958f3595c6c350adc55f468abf8b0e47b6d5284cfe13a453",
+  "v50_pc_transcripts": "ed3bcd295a39e97f22a5f2b200d6c46c54ca95c3739b614c06ebde7575e316a1",
+  "v50_translations": "5d6408c3a1c22d864c96a55367cf5b69f1031dea1fe2cd6d03e366ae3fc56a45"
+ },
+ "key_digests": {
+  "builder_evaluated_pairs": {
+   "digest": "39aea1ab336edcbced36ced256fb4164eaafbe27a223e8a23fd0fddb2d1cd23d",
+   "members": 78325,
+   "schema": "gvc.aj.evaluated-pair/1"
+  },
+  "independent_evaluated_pairs": {
+   "digest": "39aea1ab336edcbced36ced256fb4164eaafbe27a223e8a23fd0fddb2d1cd23d",
+   "members": 78325,
+   "schema": "gvc.aj.evaluated-pair/1"
+  },
+  "independent_universe": {
+   "digest": "760f770a8d0e293bbd06fa77297f61913a5ae318b7130ce3386118616fddc09a",
+   "members": 82332,
+   "schema": "gvc.aj.key-disposition/1"
+  }
+ },
+ "membership": {
+  "digest": "022abab95912a6693bbcfd1745da928388015396a799585cfe0b7af557ad6429",
+  "members": 82332,
+  "schema": "gvc.ah.partition-member/1"
+ },
+ "n_differences_with_ag": 0,
+ "oracle_disagreements": 0,
+ "partition": {
+  "canonical|AM_COUNTERPART_NONCODING|-": 45,
+  "canonical|AM_INCOMPLETE_CDS_UNRESOLVED|-": 40,
+  "canonical|AM_PROVENANCE_UNRESOLVED|-": 629,
+  "canonical|AM_SEQUENCE_CERTIFIED_EQUIVALENT|-": 5944,
+  "canonical|AM_VERSION_DIFFERS_NOT_EQUIVALENT|-": 265,
+  "canonical|AM_VERSION_EQUAL_MOLECULE_CHANGED|-": 8,
+  "canonical|AM_VERSION_EXACT|-": 12301,
+  "canonical|AM_VERSION_EXACT|SOURCE_CDS_PHASE_METADATA_DEFECT": 1,
+  "isoform|AM_COUNTERPART_NONCODING|-": 564,
+  "isoform|AM_INCOMPLETE_CDS_UNRESOLVED|-": 3773,
+  "isoform|AM_PROVENANCE_UNRESOLVED|-": 2769,
+  "isoform|AM_SEQUENCE_CERTIFIED_EQUIVALENT|-": 20587,
+  "isoform|AM_VERSION_DIFFERS_NOT_EQUIVALENT|-": 2574,
+  "isoform|AM_VERSION_EQUAL_MOLECULE_CHANGED|-": 250,
+  "isoform|AM_VERSION_EXACT|-": 32582
+ },
+ "partition_tsv": "partition_aj.tsv",
+ "partition_tsv_sha256": "bd102f6c14d84567253c06f274cdfe3e9f8ee13222a97d7f56e142b0326a5dbe",
+ "policy": {
+  "predecessors": [
+   [
+    "gvc.stage2b.policy/1",
+    "35fd7880cca02047810ab31eba1f8abddf8e2090e0fd01236bb2b4a94ee91060"
+   ],
+   [
+    "gvc.stage2b.policy/2",
+    "90a2626aa66d95a7d6cf76fe63dd0052bc10df37bfd11f01fc553a6528abbe0b"
+   ],
+   [
+    "gvc.stage2b.policy/3",
+    "9de70af55edacc2965e0eb8ea0845f89ba8f96d3546fdcfe31af92000c646e31"
+   ]
+  ],
+  "schema": "gvc.stage2b.policy/4",
+  "sha256": "0925f514503e08a3baa9018b1f6ed8bdf4ed075cfafcc839a193005dab4c6fc0"
+ },
+ "reasons": {
+  "canonical|AM_COUNTERPART_NONCODING|target counterpart non-coding": 45,
+  "canonical|AM_INCOMPLETE_CDS_UNRESOLVED|incomplete 5' CDS": 40,
+  "canonical|AM_PROVENANCE_UNRESOLVED|no publisher-release coding model": 18,
+  "canonical|AM_PROVENANCE_UNRESOLVED|no target model": 611,
+  "canonical|AM_VERSION_DIFFERS_NOT_EQUIVALENT|geometry=DISAGREE": 244,
+  "canonical|AM_VERSION_DIFFERS_NOT_EQUIVALENT|protein=DISAGREE": 262,
+  "canonical|AM_VERSION_DIFFERS_NOT_EQUIVALENT|scored_residues=DISAGREE": 239,
+  "canonical|AM_VERSION_DIFFERS_NOT_EQUIVALENT|sense_cds=DISAGREE": 242,
+  "canonical|AM_VERSION_EQUAL_MOLECULE_CHANGED|geometry=DISAGREE": 7,
+  "canonical|AM_VERSION_EQUAL_MOLECULE_CHANGED|protein=DISAGREE": 6,
+  "canonical|AM_VERSION_EQUAL_MOLECULE_CHANGED|scored_residues=DISAGREE": 5,
+  "canonical|AM_VERSION_EQUAL_MOLECULE_CHANGED|sense_cds=DISAGREE": 7,
+  "canonical|AM_VERSION_EXACT|source phase metadata defect": 1,
+  "isoform|AM_COUNTERPART_NONCODING|target counterpart non-coding": 564,
+  "isoform|AM_INCOMPLETE_CDS_UNRESOLVED|incomplete 5' CDS": 3773,
+  "isoform|AM_PROVENANCE_UNRESOLVED|no publisher-release coding model": 516,
+  "isoform|AM_PROVENANCE_UNRESOLVED|no target model": 2253,
+  "isoform|AM_VERSION_DIFFERS_NOT_EQUIVALENT|geometry=DISAGREE": 2495,
+  "isoform|AM_VERSION_DIFFERS_NOT_EQUIVALENT|protein=DISAGREE": 2558,
+  "isoform|AM_VERSION_DIFFERS_NOT_EQUIVALENT|scored_residues=DISAGREE": 1414,
+  "isoform|AM_VERSION_DIFFERS_NOT_EQUIVALENT|sense_cds=DISAGREE": 2488,
+  "isoform|AM_VERSION_EQUAL_MOLECULE_CHANGED|geometry=DISAGREE": 75,
+  "isoform|AM_VERSION_EQUAL_MOLECULE_CHANGED|protein=DISAGREE": 249,
+  "isoform|AM_VERSION_EQUAL_MOLECULE_CHANGED|scored_residues=DISAGREE": 72,
+  "isoform|AM_VERSION_EQUAL_MOLECULE_CHANGED|sense_cds=DISAGREE": 74
+ },
+ "reconciliation_with_ag": {
+  "digest": "09f8a8d4199f492a76bbbeca791b3eb786419fa70c8e63f84725b60105e7a043",
+  "members": 82332,
+  "schema": "gvc.ah.partition-assignment/1"
+ },
+ "schema": "gvc.ai.policy4-partition-receipt/1",
+ "sense_rules": {
+  "v32|range_equals_cds": 17676,
+  "v32|trailing_UNANNOTATED_terminator|end_NF=True|stop_feature_bases=0": 3,
+  "v32|trailing_annotated_stop": 64119,
+  "v50|range_equals_cds": 15884,
+  "v50|trailing_UNANNOTATED_terminator|end_NF=True|stop_feature_bases=0": 8,
+  "v50|trailing_annotated_stop": 62434
+ },
+ "witness_rows_unused": {
+  "canonical": 0,
+  "isoform": 0
+ }
+}

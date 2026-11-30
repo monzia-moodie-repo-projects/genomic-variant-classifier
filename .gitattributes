@@ -105,6 +105,12 @@ records/verification/source-monitor-c2/**/artifacts/** -text
 # would rewrite it on commit. Same reasoning as RECORDS-EOL-NORMALIZATION-1; the manifest beside `artifacts/` stays authored
 # (eol=lf). MIGRATION-ARTIFACTS-PRESERVED-1.
 records/migrations/**/artifacts/** -text
+# PREREGISTERED-STUDY EVIDENCE (EXECUTION_MEASUREMENT, 2026-11-30, study GVC-SHADOW-RUN15-0606): the freezes, their RFC 3161
+# requests and replies, the approved root, the anchor captures, the receipts and the frozen code are the exact bytes the study
+# produced -- a time-stamp token signs a SHA-256 of the freeze's bytes, so a freeze git had normalised would no longer verify,
+# and the DER files have no extension rule at all (text=auto would guess). Same reasoning as RECORDS-EOL-NORMALIZATION-1; the
+# manifest beside `artifacts/` stays authored (eol=lf). STUDY-EVIDENCE-PRESERVED-1.
+records/measurements/preregistered-studies/**/artifacts/** -text
 
 # ---------------------------------------------------------------------------
 # ARCHIVAL DESTINATION: frozen historical authority (added 2026-08-23).

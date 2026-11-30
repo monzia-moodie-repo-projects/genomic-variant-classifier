@@ -1,0 +1,3 @@
+F0 manifest SHA-256: f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d
+FreeTSA RFC 3161 reply SHA-256 (verified against the request and the manifest): faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7
+Study: Run 15 feature shadow comparison (four arms), June 6 rerun. The manifest, the reply and the root are kept detached.

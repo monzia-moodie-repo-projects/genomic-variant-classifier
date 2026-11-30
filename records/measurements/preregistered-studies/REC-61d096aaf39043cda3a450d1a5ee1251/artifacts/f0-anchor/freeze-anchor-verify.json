@@ -1,0 +1,9 @@
+{
+  "bundle_sha256": "f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d",
+  "request_sha256": "73e0797058f6a4969464fd60a76547787f31ce1df3e65c46ed4d504ae561b9ce",
+  "response_sha256": "faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7",
+  "root_sha256": "1863f05c96e2f53a01a80dcdee40dacafe0cd6b6a73b26082cca31fc23a5c835",
+  "intermediate_sha256": null,
+  "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "token_details": "Status info:\r\nStatus: Granted.\r\nStatus description: unspecified\r\nFailure info: unspecified\r\n\r\nTST info:\r\nVersion: 1\r\nPolicy OID: 1.2.3.4.1\r\nHash Algorithm: sha256\r\nMessage data:\r\n    0000 - f3 84 20 b2 f7 8d 44 3f-2b b9 94 52 51 28 bc c2   .. ...D?+..RQ(..\r\n    0010 - 7c ac 18 24 0c 6c 35 d5-9d ee 11 31 01 0a db 0d   |..$.l5....1....\r\nSerial number: 0x0ACC6ECD\r\nTime stamp: Nov 29 05:46:54 2026 GMT\r\nAccuracy: unspecified\r\nOrdering: yes\r\nNonce: 0x1935ADA337FCBA73\r\nTSA: DirName:/O=Free TSA/OU=TSA/description=This certificate digitally signs documents and time stamp requests made using the freetsa.org online services/CN=www.freetsa.org/emailAddress=busilezas@mailbox.org/L=Wuerzburg/C=DE/ST=Bayern\r\nExtensions:\r\n"
+}

@@ -1,0 +1,167 @@
+{
+ "amendment_numbering": "A1, A2, A3 are in AMENDMENTS.md; later amendments are A4, A5, ... and never delete earlier ones; a successor F0 names this digest",
+ "anchors": {
+  "github": "a new issue in monzia-moodie-repo-projects/genomic-variant-classifier whose first body holds this file's full SHA-256; the creation API response is kept",
+  "rfc3161": "token over this file's SHA-256 (nonce on), verified with freeze_anchor.py against the request and the exact bytes"
+ },
+ "author": "Monzia Moodie",
+ "candidate": {
+  "archive": "GVC_shadow_comparison_v4.zip",
+  "archive_sha256": "4d7ada93b940878521710a821841f9a6cc65c5ebb013afe88979d4955600f484",
+  "members": {
+   "GVC_shadow_comparison_v4/AMENDMENTS.md": "f76f16ae795b5603ff44d8791989c9e4031badfb9e08d695dd03646e842edc4b",
+   "GVC_shadow_comparison_v4/PROTOCOL.md": "f510fe5b1ca9a2637344afb90260b9f9ed9b6d67d981c6aee3a948a78d1b67f4",
+   "GVC_shadow_comparison_v4/README.md": "5596126b6f38d84658be46e02351fa75fc72aaab95c7db17655151018a512bd8",
+   "GVC_shadow_comparison_v4/chrm_control.json": "1de8f59210f3e0a15aabf35ba69576a7902c84905702f8740b85b7438ed9bea8",
+   "GVC_shadow_comparison_v4/chrm_control.py": "2111406d24a8c87da2ffccdb8f8e97043dc0b8355b332a8ce235aa70a45648b8",
+   "GVC_shadow_comparison_v4/gtf_census.json": "9416bc67cd6ab02ab91f7a074e413e63ba7d65c1b048f649e71a3824635d0c57",
+   "GVC_shadow_comparison_v4/gtf_census.py": "b6134fdd20af55bda127134e97a8a97f2ad25f50202cb23c62464e2edd923299",
+   "GVC_shadow_comparison_v4/interaction_oracle.py": "3cf3b531f95bd15ba7668d207e1b07c820800683b4e99d29357083a745703376",
+   "GVC_shadow_comparison_v4/locus_plan.py": "5370b9df2eb0f0050a911fa3b31e6c54ec054ee2ec82a5c3159f48915d028b1f",
+   "GVC_shadow_comparison_v4/mutation_check.py": "c97bb1c43dbc2e28da11790594aa1a5938b1975f5dbe75848840ad0e9e3739d1",
+   "GVC_shadow_comparison_v4/operations-register.patch": "bc317a1348aac58eed817cdffcbb37c99fe1b358e669c8151a089cddf85f04eb",
+   "GVC_shadow_comparison_v4/sensitivity.py": "15280799105d52381a8c8259fe6150841d6e4eec8c68c2b8e218d4a90e450aac",
+   "GVC_shadow_comparison_v4/test_locus_plan.py": "cc67ef61714d16164b2679a932f5d4aee722b1d0d619ed96fc2c81f95557d17c",
+   "GVC_shadow_comparison_v4/test_revision3.py": "2d7f7d795ec308154eb75896e991b5ae807bdfa923160cc9ce39c71f796262da",
+   "GVC_shadow_comparison_v4/test_revision4.py": "9c115d833a8ae4029e5bdb1b3bb1c4a698efa1dafd68ef7aa03ca7e35246a69a",
+   "GVC_shadow_comparison_v4/test_sensitivity.py": "c87155cb6e28e7b10082952b076ec50f6ae5e0e3e614b3b8e7774ba718058a55",
+   "GVC_shadow_comparison_v4/test_verifier.py": "5c48e20d2399f802d5ffb8a7535c66d6c2c6116ff198f1e724076316a1677e59",
+   "GVC_shadow_comparison_v4/verify_pairs.py": "03f6be55958d2e1144b3e55c777fe9783b6ecc830a0b538d327c7fa29ecec411"
+  },
+  "release_check_tool": {
+   "file": "release_check.py",
+   "sha256": "51afc0fe9769549ce780d1423f897d0b174963eeffefab310f91b0860b390dd4"
+  },
+  "release_receipt": {
+   "file": "RELEASE_RECEIPT_v4.json",
+   "sha256": "27aa58b7a9cbf432dcf72316d92e6d427e8bb9c2b41da861a57fbdbc2ddc73da"
+  }
+ },
+ "controls": {
+  "alias_changes_by_split": {
+   "test": 109,
+   "train": 618,
+   "val": 260
+  },
+  "chrM": "13 chrM CDS transcripts and 0 MANE_Select CDS (chrm_control.py)",
+  "historical_replay": "arm 00 reproduces all 1,490,014 stored values (native precision first)",
+  "literal_mt_exposure_by_split": {
+   "test": 198,
+   "train": 1171,
+   "val": 363
+  }
+ },
+ "freeze": "F0",
+ "inputs": {
+  "gencode_v50_annotation_chr": {
+   "bytes": 124527720,
+   "file": "gencode.v50.annotation.gtf.gz",
+   "product": "Comprehensive gene annotation, CHR (reference chromosomes chr1-22, X, Y, M only)",
+   "sha256": "83fba3e9b03f0b8c958f3595c6c350adc55f468abf8b0e47b6d5284cfe13a453",
+   "url": "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50/gencode.v50.annotation.gtf.gz"
+  },
+  "run15_june6_metadata": {
+   "meta_test.parquet": {
+    "rows": 304711,
+    "sha256": "43fe2694a662935aa94a401375d3886901ff4af743d5461c956843b33c7a7295"
+   },
+   "meta_train.parquet": {
+    "rows": 1038974,
+    "sha256": "d2c733940331479d0c92e1ce833c6f2dabe73a4b7239664a8904f82e4aa027a1"
+   },
+   "meta_val.parquet": {
+    "rows": 146329,
+    "sha256": "f385c6e3be5888afe7cf029df6b60e16ed9108cb7620ce6173b4f939207dfa4b"
+   },
+   "pin_source": "docs/census/POPULATION_ISOLATION_1D1b4.json at 4c051db9 (same files as delivery aj's read-only audit)"
+  },
+  "to_pin_before_F1": [
+   "the canonical AlphaMissense product (full SHA-256) and its row-ordinal convention",
+   "the GRCh38 reference FASTA used by the binding authority",
+   "the official MANE v1.5 summary and GRCh38 genomic annotation for the score-free cross-check",
+   "the score-bearing reader's executable and configuration"
+  ]
+ },
+ "known_prior_results": "AMENDMENTS.md, section 'Known prior results (disclosed at F0)'",
+ "protocol": {
+  "AMENDMENTS.md": "f76f16ae795b5603ff44d8791989c9e4031badfb9e08d695dd03646e842edc4b",
+  "PROTOCOL.md": "f510fe5b1ca9a2637344afb90260b9f9ed9b6d67d981c6aee3a948a78d1b67f4"
+ },
+ "reports": {
+  "identity_check": "A1.2-A1.3 (residual counts and absolute sums, MT bound counts)",
+  "no_fitting_labels_thresholds": true,
+  "no_p_values": true,
+  "primary": "AMENDMENTS.md A1.5 (nuclear 01 vs 00, each quantity with its declared denominator)",
+  "secondary": "AMENDMENTS.md A2 (sensitivity)"
+ },
+ "review_tools": {
+  "archive": "GVC_an_freeze_review.zip",
+  "archive_sha256": "372d4b379f56679206e2494b9b7a37a1443471a96b1fd1506cb4e1398c885786",
+  "members": {
+   "README.md": "b5a245ad4cc56ac29e1d69f0205cb2d11876fa2b412932a0c7d7a535f2a05e88",
+   "freeze_anchor.py": "c82aab2d053b12b40a6506c0910ea2af45ffcd08a5de95012a444204a64ee8ee",
+   "interaction_oracle.py": "3cf3b531f95bd15ba7668d207e1b07c820800683b4e99d29357083a745703376",
+   "revision3-pins.json": "8497750dea08ed2cd72e3f14a2e537b1be11b4345958624956de9ab86fe1679a",
+   "test_candidate.py": "d0216380b3a87b777a86317b99ee4a982715c4e61383c68d1973e45333a8194a",
+   "test_freeze.py": "2cfe43da7ec9b5ced55be888571fcef34a6d08635f5329ce5279d89168ca6a74",
+   "verify_candidate.py": "cc93754a5ec1efd3eecc441e44ac32fd64bfc70f9c047baf4b311d905879d113"
+  }
+ },
+ "schema": "gvc.shadow.freeze/1",
+ "stage1": {
+  "assembly": "the constant GRCh38 (the cohort's declared build); a wrong or missing reference is detected at Stage 2 by the binding authority, as its own disposition",
+  "censuses": [
+   "raw chrom spellings by split (the nuclear denominator 1,488,282 holds only if every non-literal-MT spelling resolves to 1-22, X or Y)",
+   "dispositions by split and contig",
+   "observations and distinct normalized alleles",
+   "the ambiguous candidate sets (atlas)"
+  ],
+  "joins": "observation manifest -> planner records by the five fields, with multiplicity checked in both directions; every observation joins exactly once",
+  "outputs_sealed_in_F1": [
+   "observation manifest",
+   "planner TSV",
+   "choice ledger",
+   "censuses",
+   "exclusions"
+  ],
+  "planner_input": "UTF-8 TSV with header assembly, chrom, pos, ref, alt; raw strings preserved; pos as the canonical decimal of the int64",
+  "reads": "only the columns variant_id, chrom, pos, ref, alt of the three metadata parquet files (Arrow column projection; no other column is decoded)",
+  "row_identity": "split (train, val, test) + ordinal0 (0-based row order within the split file) + observation_id = variant_id"
+ },
+ "state_precedence": [
+  "assembly_out_of_scope",
+  "contig_out_of_scope",
+  "outside_snv",
+  "no_mane_cds_on_contig",
+  "no_mane_cds",
+  "ambiguous_mane_cds",
+  "reference_missing",
+  "reference_mismatch",
+  "unreachable",
+  "no_source_row",
+  "ambiguous_source_rows",
+  "binding_refused",
+  "bound"
+ ],
+ "stop_rules": [
+  "any failed control stops the comparison before any selected-arm result is reported; the failure record is kept",
+  "any nonzero residual, any bound literal-MT selected cell, or any off-MT evidence-identity difference fails the comparison",
+  "the score-bearing reader refuses to open any score column unless F1 verifies (digest, RFC 3161 token against request and bytes)"
+ ],
+ "study": "GVC-SHADOW-RUN15-0606",
+ "superseded": {
+  "GVC_shadow_comparison_v2.zip": {
+   "archive_sha256": "3b115e725bb5016cfc6706608be948754721e897de5ff4b46388f1f7c7d1f53a",
+   "reason": "defects D1-D3 (delivery an audit)"
+  },
+  "GVC_shadow_comparison_v3.zip": {
+   "archive_sha256": "3613c666e65189802077f4f3f06cf0c4d3272972e3d23ec505b120a75ea27f27",
+   "reason": "release check 3 failed through its actual verifier",
+   "receipt": {
+    "file": "RELEASE_CHECK_FAILURE_v3.json",
+    "sha256": "fdf7147b675a8dea5d818508259e6de7423e7e27b6be9a50ffc08c003fe6d68c"
+   }
+  }
+ },
+ "title": "Run 15 (June 6 rerun) AlphaMissense four-arm feature shadow comparison: protocol freeze before Stage 1"
+}

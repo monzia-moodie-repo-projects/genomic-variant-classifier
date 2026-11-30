@@ -5,7 +5,7 @@
 [![Tabular features](https://img.shields.io/badge/tabular%20features-91-blue.svg)]()
 [![Base models](https://img.shields.io/badge/base%20models-13-blue.svg)]()
 [![Agents](https://img.shields.io/badge/autonomous%20agents-22-blueviolet.svg)]()
-[![Tests](https://img.shields.io/badge/tests-9737-success.svg)]()
+[![Tests](https://img.shields.io/badge/tests-9800-success.svg)]()
 [![Status](https://img.shields.io/badge/status-active%20development-orange.svg)]()
 
 **Genomic Variant Classifier (GVC) is a research platform for investigating how human genomic variation contributes to
@@ -405,7 +405,7 @@ docs/                        - ROADMAP.md, CHANGELOG.md, incidents/, sessions/, 
 
 ## Status and next steps
 
-As of 2026-11-29 the project is in **Package 1D, the scientific repair** (phase D in
+As of 2026-11-30 the project is in **Package 1D, the scientific repair** (phase D in
 `docs/ROADMAP.md`). Engineering maturity is established; scientific maturity is not, and
 **no scientific training is reachable**: every scientific fit is refused until five readiness
 gates have a certifying authority. In order:
@@ -415,7 +415,8 @@ gates have a certifying authority. In order:
    Variant Ensemble Learner); then SIFT (Sorting Intolerant From Tolerant), PolyPhen-2 and CADD
    (Combined Annotation Dependent Depletion) qualification, enforced admission and train-serve
    certification. The AlphaMissense part of 1D-1c.2B has two research records (aa.2, and the Run 15
-   four-arm feature shadow comparison in `docs/measurements/`); neither admits a source or fits a model.
+   four-arm feature shadow comparison in `docs/measurements/`, whose freezes, timestamps, receipts and frozen code are
+   published as an evidence record under `records/measurements/`); neither admits a source or fits a model.
 2. **Stage 1D-1d, canonical leakage-disjoint evaluation** -- the splits grouped by resolved gene
    identity rather than gene-symbol strings.
 3. **Stage 1D-2, the corrected strict baseline** and its controlled comparisons.

@@ -1,0 +1,22 @@
+{
+ "author": "Monzia Moodie",
+ "fai_sha256": "1411003e3a78242551943185c3a4158920270c7564fae336200384e9e411e813",
+ "fai_stat": {
+  "bytes": 6600,
+  "mtime_ns": 1780256114931000000
+ },
+ "fasta": "Homo_sapiens.GRCh38.dna.primary_assembly.fa",
+ "fasta_sha256": "1e74081a49ceb9739cc14c812fbb8b3db978eb80ba8e5350beb80d8ad8dfef3b",
+ "fasta_stat_end": {
+  "bytes": 3151425851,
+  "mtime_ns": 1783559474969244400
+ },
+ "fasta_stat_start": {
+  "bytes": 3151425851,
+  "mtime_ns": 1783559474969244400
+ },
+ "schema": "gvc.as.genome-hash-receipt/1",
+ "script_sha256": "a4744d68dfee9e32ec43a75e0df8e7cceaf5f1546c8def3b0ecbe8669d833022",
+ "seconds": 20.934,
+ "utc_end": "2026-11-29T08:12:58Z"
+}

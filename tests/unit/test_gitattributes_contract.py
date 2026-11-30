@@ -334,3 +334,17 @@ def test_branch_equivalence_records_are_byte_pinned_narrowly(path, expected):
     """BRANCH-EQUIVALENCE-RECORDS-PINNED-1 (2026-10-10). The record is re-derived from the owner's preserved bundle and compared BYTE
     for byte, and its SHA-256 is quoted; git must never rewrite it (today's record or the next). Direct children only."""
     assert _attrs(path).get("text") == expected, (path, _attrs(path))
+
+
+@pytest.mark.parametrize("path,expected", [
+    ("records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/F0.tsr", "unset"),
+    ("records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/freezes/F1_GVC-SHADOW-RUN15-0606.json",
+     "unset"),
+    ("records/measurements/preregistered-studies/REC-next_not_yet_added/artifacts/stage2/tests/test_stage2.py", "unset"),
+    ("records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/manifest.json", "set"),
+    ("records/measurements/other-family/REC-x/artifacts/x.json", "set"),
+])
+def test_study_evidence_artifacts_are_byte_pinned_and_their_manifest_is_not(path, expected):
+    """STUDY-EVIDENCE-PRESERVED-1 (2026-11-30). A time-stamp token signs the SHA-256 of a freeze's exact bytes; a freeze, request or
+    reply git had rewritten would no longer verify. The manifest is authored text; another measurement family is not swept in."""
+    assert _attrs(path).get("text") == expected, (path, _attrs(path))

@@ -1,0 +1,44 @@
+{
+  "schema": "gvc.mane15.gtf-acquire/1",
+  "author": "Monzia Moodie",
+  "started_utc": "2026-11-29T07:47:34.3090890Z",
+  "url": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.5/MANE.GRCh38.v1.5.ensembl_genomic.gtf.gz",
+  "destination": "C:\\Users\\monzi\\GVC_artifacts\\sources\\mane\\release_1.5\\MANE.GRCh38.v1.5.ensembl_genomic.gtf.gz",
+  "notes": [],
+  "curl": "curl 8.22.0 (Windows) libcurl/8.22.0 Schannel zlib/1.3.2 WinIDN WinLDAP",
+  "listing": {
+    "file": "C:\\Users\\monzi\\Downloads\\GVC_mane15_listing_20261129T074734Z.html",
+    "bytes": 2421,
+    "sha256": "2298b93bcc739fa41f78d48a2b9a43fc9e64be228ca67f507ebc8e21a06b29c3"
+  },
+  "file": {
+    "name": "MANE.GRCh38.v1.5.ensembl_genomic.gtf.gz",
+    "path": "C:\\Users\\monzi\\GVC_artifacts\\sources\\mane\\release_1.5\\MANE.GRCh38.v1.5.ensembl_genomic.gtf.gz",
+    "bytes": 8634035,
+    "sha256": "71d4b3c89c9d948683bf0db5d81b00d9ae9f3b943177b74cbd87e68f08e34d66",
+    "md5": "e1987a7ad9b004a04c28c3500da116f2",
+    "seconds": 0.6,
+    "headers": {
+      "access-control-allow-headers": "RANGE, Cache-control, If-None-Match, Content-Type",
+      "access-control-expose-headers": "Content-Length, Content-Range, Content-Type",
+      "date": "Sun, 29 Nov 2026 07:47:35 GMT",
+      "content-length": "8634035",
+      "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+      "access-control-allow-methods": "GET,POST,PUT,OPTIONS",
+      "server": "Apache",
+      "last-modified": "Thu, 04 Dec 2025 19:59:15 GMT",
+      "access-control-allow-origin": "*",
+      "expires": "Sun, 06 Dec 2026 07:47:35 GMT",
+      "accept-ranges": "bytes",
+      "cache-control": "public, max-age=86400",
+      "content-type": "application/x-gzip"
+    },
+    "headers_file": "C:\\Users\\monzi\\GVC_artifacts\\sources\\mane\\release_1.5\\MANE.GRCh38.v1.5.ensembl_genomic.gtf.gz.headers.txt",
+    "headers_sha256": "f8691339b598fe3295961235b45eb7b75bdb4dda0d299260d47a762df687ff2a",
+    "decompressed_bytes": 181475187,
+    "decompressed_lines": 525196,
+    "decompressed_sha256": "b4dc28cb9775fd06f1812fb66c1b2cf418af01c05691a8d8e99822199438ab44",
+    "gzip_check": "{\"decompressed_bytes\": 181475187, \"decompressed_sha256\": \"b4dc28cb9775fd06f1812fb66c1b2cf418af01c05691a8d8e99822199438ab44\", \"lines\": 525196, \"python\": \"3.12.10\"}"
+  },
+  "finished_utc": "2026-11-29T07:47:36.5499145Z"
+}

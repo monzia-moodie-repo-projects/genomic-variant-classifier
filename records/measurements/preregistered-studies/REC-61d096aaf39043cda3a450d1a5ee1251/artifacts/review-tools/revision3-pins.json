@@ -1,0 +1,14 @@
+{
+  "GVC_shadow_comparison_v3.zip": "3613c666e65189802077f4f3f06cf0c4d3272972e3d23ec505b120a75ea27f27",
+  "GVC_shadow_comparison_v3/PROTOCOL.md": "f510fe5b1ca9a2637344afb90260b9f9ed9b6d67d981c6aee3a948a78d1b67f4",
+  "GVC_shadow_comparison_v3/README.md": "5596126b6f38d84658be46e02351fa75fc72aaab95c7db17655151018a512bd8",
+  "GVC_shadow_comparison_v3/gtf_census.json": "9416bc67cd6ab02ab91f7a074e413e63ba7d65c1b048f649e71a3824635d0c57",
+  "GVC_shadow_comparison_v3/gtf_census.py": "b6134fdd20af55bda127134e97a8a97f2ad25f50202cb23c62464e2edd923299",
+  "GVC_shadow_comparison_v3/locus_plan.py": "3e02565ff8cdb170b368740488ece12c961a6e9251e3298226813bb708f53efe",
+  "GVC_shadow_comparison_v3/mutation_check.py": "ac8fed8ddbc11cfb547daf23540dd15df91e9e9f00011f6530e5abc23f330690",
+  "GVC_shadow_comparison_v3/operations-register.patch": "bc317a1348aac58eed817cdffcbb37c99fe1b358e669c8151a089cddf85f04eb",
+  "GVC_shadow_comparison_v3/test_locus_plan.py": "cc67ef61714d16164b2679a932f5d4aee722b1d0d619ed96fc2c81f95557d17c",
+  "GVC_shadow_comparison_v3/test_revision3.py": "e1e69cb5088581565d672cccf79d5de4f9d5365d3a220edbefea48fa0c87400c",
+  "GVC_shadow_comparison_v3/test_verifier.py": "94344090f2941a53f8b18f4a69d6b666ddc31d3beed366183841f367df7d1bd4",
+  "GVC_shadow_comparison_v3/verify_pairs.py": "33f78d4ebc48b71a0e17ea7248bbdf1674d0a8ea910415be051261f2aef24d5d"
+}

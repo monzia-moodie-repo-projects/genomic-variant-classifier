@@ -1,0 +1,6 @@
+{"config_sha256":"f6a3f93a345e33007a696509667ea30cd02dcf7406d2aba9c6e85f166883bb0e","data_root":"/tmp/claude-0/s1x/as/data_root","event":"start","f1_sha256":"73ad951ff4848741c717cbdbcb568e73029b352182ef9504432e473c19e38990","python":"3.13.18","run":"score_pass_20261129T123014Z","script_sha256":"8c35859bf4da16cf3e248b8adf19f6a73c8b1f44c05468857380d4c80e567881","utc":"2026-11-29T12:30:14Z"}
+{"event":"f1_verified","f1_sha256":"73ad951ff4848741c717cbdbcb568e73029b352182ef9504432e473c19e38990","f1_tsr_sha256":"916b92efe63ceb1438b573d3750bd6519d183fac766d6bf999f5ae3b3003a2ce","utc":"2026-11-29T12:30:14Z"}
+{"event":"first_score_bearing_access","files":["/tmp/claude-0/s1x/as/data_root/run15/meta_train.parquet","/tmp/claude-0/s1x/as/data_root/run15/meta_val.parquet","/tmp/claude-0/s1x/as/data_root/run15/meta_test.parquet"],"utc":"2026-11-29T12:30:25Z","what":"run15 metadata alphamissense_score"}
+{"event":"publisher_value_access","rows":193237,"utc":"2026-11-29T12:30:28Z"}
+{"command_line_run":true,"event":"verify_pairs","frozen_controls":true,"utc":"2026-11-29T12:34:56Z"}
+{"event":"completed","receipt_sha256":"84d0672d3b1e738b373bde7dd78e02c163b13aeed3fff1f4783045192b6c85e1","run":"score_pass_20261129T123014Z","utc":"2026-11-29T12:51:57Z"}

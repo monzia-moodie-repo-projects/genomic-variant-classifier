@@ -1,0 +1,10 @@
+OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)
+built on: Wed Sep 30 08:35:50 2026 UTC
+platform: mingw64
+options:  bn(64,64)
+compiler: gcc -m64 -Wall -march=nocona -msahf -mtune=generic -g -O2 -pipe -Wp,-D_FORTIFY_SOURCE=2 -fstack-protector-strong -Wp,-D__USE_MINGW_ANSI_STDIO=1 -DL_ENDIAN -DOPENSSL_PIC -DUNICODE -D_UNICODE -DWIN32_LEAN_AND_MEAN -D_MT -DOPENSSL_BUILDING_OPENSSL -DZLIB -DZLIB_SHARED -DNDEBUG -DOPENSSLBIN="\\"/ucrt64/bin\\""
+OPENSSLDIR: "/ucrt64/etc/ssl"
+ENGINESDIR: "/ucrt64/lib/engines-3"
+MODULESDIR: "/ucrt64/lib/ossl-modules"
+Seeding source: os-specific
+CPUINFO: OPENSSL_ia32cap=0xfffaf38fffebffff:0x18407fc6f3bfa7a9:0x00000000bc100510:0x0000000000000000:0x0000000000000000

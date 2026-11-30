@@ -1,0 +1,16 @@
+{
+ "archive_sha256": "3613c666e65189802077f4f3f06cf0c4d3272972e3d23ec505b120a75ea27f27",
+ "author": "Monzia Moodie",
+ "candidate": "GVC_shadow_comparison_v3.zip",
+ "check_1_archive_and_11_members": "verified against the owner's revision3-pins.json (verify_candidate.py: 11)",
+ "check_3_through_the_actual_verifier": {
+  "equal_but_wrong_bound_literal_MT_in_both_selected_arms": "REFUSED (by the dominance check, arm 00 being default)",
+  "in_scope_literal_MT_labelled_no_mane_cds_in_both_selected_arms": "ACCEPTED -- the release check requires a refusal",
+  "literal_MT_bound_in_arm_11_only (the revision-2/3 fixture base case)": "ACCEPTED -- impossible under the measured MT ceiling",
+  "malformed_literal_MT_outside_snv_in_both_selected_arms": "ACCEPTED (correct)",
+  "structural_literal_MT_no_mane_cds_on_contig": "ACCEPTED (correct)"
+ },
+ "date": "2026-11-28",
+ "disposition": "revision 3 is not frozen; revision 4 supersedes it (AMENDMENTS.md A3)",
+ "schema": "gvc.shadow.release-check-failure/1"
+}

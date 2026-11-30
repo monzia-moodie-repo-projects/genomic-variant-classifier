@@ -1,0 +1,30 @@
+{
+ "check": "gvc.f0.active-candidate/1",
+ "f0_sha256": "f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d",
+ "f0_bytes": 8753,
+ "active_archive_sha256": "4d7ada93b940878521710a821841f9a6cc65c5ebb013afe88979d4955600f484",
+ "members_verified": 18,
+ "runner_modules": [
+  "verify_pairs.py",
+  "locus_plan.py",
+  "sensitivity.py",
+  "interaction_oracle.py",
+  "chrm_control.py"
+ ],
+ "revision3_paths": [
+  [
+   "superseded",
+   "GVC_shadow_comparison_v3.zip",
+   "archive_sha256"
+  ]
+ ],
+ "revision4_paths": [
+  [
+   "candidate",
+   "archive_sha256"
+  ]
+ ],
+ "freeze_anchor_sha256": "c82aab2d053b12b40a6506c0910ea2af45ffcd08a5de95012a444204a64ee8ee",
+ "python": "3.12.10",
+ "result": "PASSED"
+}

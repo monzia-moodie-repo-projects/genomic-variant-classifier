@@ -1,0 +1,25 @@
+{
+ "check": "gvc.f0.tsr-independent/1",
+ "manifest_sha256": "73ad951ff4848741c717cbdbcb568e73029b352182ef9504432e473c19e38990",
+ "tsq_sha256": "70043330dc00a069c5c82efdabb0609e7570df7e5960ab3c5ee50ec05fd7040b",
+ "tsr_sha256": "916b92efe63ceb1438b573d3750bd6519d183fac766d6bf999f5ae3b3003a2ce",
+ "root_der_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+ "gen_time_utc": "2026-11-29T12:23:39+00:00",
+ "serial": "0xacfa8ec",
+ "policy": "1.2.3.4.1",
+ "nonce": "0x639c19c8a6b4c787",
+ "accuracy": null,
+ "ordering": true,
+ "signer_subject": "ST=Bayern,C=DE,L=Wuerzburg,1.2.840.113549.1.9.1=busilezas@mailbox.org,CN=www.freetsa.org,2.5.4.13=This certificate digitally signs documents and time stamp requests made using the freetsa.org online services,OU=TSA,O=Free TSA",
+ "signer_serial": "0xc2e986160da8e9cd",
+ "signer_valid": [
+  "2026-02-15T19:44:22+00:00",
+  "2040-02-02T19:44:22+00:00"
+ ],
+ "signer_cert_sha256": "32e841a95cc1164101ffde41298ef2fc75c1c4372ef095e88a6bbd47dfb191fc",
+ "signature_algorithm": "sha512_ecdsa",
+ "digest_algorithm": "sha512",
+ "certificates_in_token": 2,
+ "failures": [],
+ "result": "PASSED"
+}

@@ -1,0 +1,5202 @@
+{
+  "approval": "owner ruling 2026-11-29: publish one score-free evidence family; the two GitHub creation responses hash-only; every object F0 or F1 names gets a disposition; the inventory is post-study",
+  "as_of": "2026-11-30T06:01:17Z",
+  "base_commit": "f34d0a6a5be853c95003714a9cb80e68a62fc348",
+  "chronology": [
+    {
+      "artifact": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/freezes/F0_GVC-SHADOW-RUN15-0606.json",
+      "cites": [],
+      "id": "f0",
+      "lower_evidence": "nothing in F0 quotes a token-bound digest",
+      "lower_kind": "none",
+      "lower_utc": "",
+      "must_not_cite": [],
+      "statement": "F0, the protocol freeze before Stage 1, existed",
+      "upper_evidence": "the F0 token (f0-anchor/F0.tsr), verified offline against f0-anchor/F0.tsq, the F0 bytes and the published root",
+      "upper_kind": "cryptographic",
+      "upper_utc": "2026-11-29T05:46:54Z"
+    },
+    {
+      "artifact": "",
+      "cites": [],
+      "id": "f0_registration",
+      "lower_evidence": "the registration quotes F0's digest, which the F0 token binds at its genTime",
+      "lower_kind": "cryptographic",
+      "lower_utc": "2026-11-29T05:46:54Z",
+      "must_not_cite": [],
+      "statement": "F0's digest registered publicly",
+      "upper_evidence": "GitHub issue #88 created_at, GitHub's record (F1 /f0/github_issue)",
+      "upper_kind": "registration",
+      "upper_utc": "2026-11-29T05:47:22Z"
+    },
+    {
+      "artifact": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/stage1_receipt.json",
+      "cites": [
+        "f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d"
+      ],
+      "id": "stage1",
+      "lower_evidence": "run_start_utc in the receipt, written by the producing program; the receipt quotes F0's manifest digest but NOT the F0 reply's, so it has no cryptographic lower bound",
+      "lower_kind": "self_reported",
+      "lower_utc": "2026-11-29T05:55:43.150121Z",
+      "must_not_cite": [
+        "faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7"
+      ],
+      "statement": "Stage 1 (score-free projection, locus plan, choice ledger) ran",
+      "upper_evidence": "F1 seals the receipt's digest (/stage1/receipt_sha256); the F1 token (f1-anchor/F1.tsr), verified offline against f1-anchor/F1.tsq, the F1 bytes and the published root",
+      "upper_kind": "cryptographic",
+      "upper_utc": "2026-11-29T12:23:39Z"
+    },
+    {
+      "artifact": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/stage2_receipt.json",
+      "cites": [
+        "faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7"
+      ],
+      "id": "stage2",
+      "lower_evidence": "the receipt quotes the F0 reply's digest, so it was written after the F0 token's genTime",
+      "lower_kind": "citation",
+      "lower_utc": "2026-11-29T05:46:54Z",
+      "must_not_cite": [],
+      "statement": "Stage 2 (score-free publisher extract, crosswalk, binding, typed states, A4) ran",
+      "upper_evidence": "F1 seals the receipt's digest (/stage2/receipt_sha256); the F1 token (f1-anchor/F1.tsr), verified offline against f1-anchor/F1.tsq, the F1 bytes and the published root",
+      "upper_kind": "cryptographic",
+      "upper_utc": "2026-11-29T12:23:39Z"
+    },
+    {
+      "artifact": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/freezes/F1_GVC-SHADOW-RUN15-0606.json",
+      "cites": [
+        "faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7",
+        "f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d"
+      ],
+      "id": "f1",
+      "lower_evidence": "F1 quotes the F0 reply's digest",
+      "lower_kind": "citation",
+      "lower_utc": "2026-11-29T05:46:54Z",
+      "must_not_cite": [],
+      "statement": "F1, the freeze after Stages 1 and 2 and before any score-bearing read, existed",
+      "upper_evidence": "the F1 token (f1-anchor/F1.tsr), verified offline against f1-anchor/F1.tsq, the F1 bytes and the published root",
+      "upper_kind": "cryptographic",
+      "upper_utc": "2026-11-29T12:23:39Z"
+    },
+    {
+      "artifact": "",
+      "cites": [],
+      "id": "f1_registration",
+      "lower_evidence": "the registration quotes F1's digest, which the F1 token binds at its genTime",
+      "lower_kind": "cryptographic",
+      "lower_utc": "2026-11-29T12:23:39Z",
+      "must_not_cite": [],
+      "statement": "F1's digest registered publicly",
+      "upper_evidence": "GitHub issue #88 comment 7255786451 created_at, GitHub's record (f1-anchor/github-comment-registration-7255786451.txt)",
+      "upper_kind": "registration",
+      "upper_utc": "2026-11-29T12:24:12Z"
+    },
+    {
+      "artifact": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-pass/attempts.jsonl",
+      "cites": [
+        "916b92efe63ceb1438b573d3750bd6519d183fac766d6bf999f5ae3b3003a2ce",
+        "73ad951ff4848741c717cbdbcb568e73029b352182ef9504432e473c19e38990"
+      ],
+      "id": "first_score_access",
+      "lower_evidence": "the attempts log quotes the F1 reply's digest; its own order (f1_verified 12:30:14Z, first_score_bearing_access 12:30:25Z) is self-reported",
+      "lower_kind": "citation",
+      "lower_utc": "2026-11-29T12:23:39Z",
+      "must_not_cite": [],
+      "statement": "The score pass verified F1, then made its first score-bearing read",
+      "upper_evidence": "the completed event of the same log, written by the producing program",
+      "upper_kind": "self_reported",
+      "upper_utc": "2026-11-29T12:51:57Z"
+    },
+    {
+      "artifact": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-pass/score_pass_receipt.json",
+      "cites": [
+        "916b92efe63ceb1438b573d3750bd6519d183fac766d6bf999f5ae3b3003a2ce",
+        "73ad951ff4848741c717cbdbcb568e73029b352182ef9504432e473c19e38990"
+      ],
+      "id": "score_pass",
+      "lower_evidence": "the receipt quotes the F1 reply's digest",
+      "lower_kind": "citation",
+      "lower_utc": "2026-11-29T12:23:39Z",
+      "must_not_cite": [],
+      "statement": "The score pass completed and wrote its receipt",
+      "upper_evidence": "PR #89 merged (GitHub's record); the merged report quotes the receipt's digest prefix 84d0672d (32 bits, not a cryptographic binding)",
+      "upper_kind": "registration",
+      "upper_utc": "2026-11-30T00:28:43Z"
+    }
+  ],
+  "claims": [
+    {
+      "id": "cohort",
+      "location": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/censuses.json",
+      "phrase": "",
+      "pointers": [
+        "/observations_total"
+      ],
+      "population": "Run 15 June 6 cohort observations",
+      "score_basis": "score_free",
+      "source": "sealed_artifact",
+      "statement": "Observations in the Run 15 June 6 rerun",
+      "unit": "observations",
+      "value": 1490014
+    },
+    {
+      "id": "cohort_train",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage1/population/train"
+      ],
+      "population": "Run 15 June 6 cohort observations, train",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Observations, train split",
+      "unit": "observations",
+      "value": 1038974
+    },
+    {
+      "id": "cohort_val",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage1/population/val"
+      ],
+      "population": "Run 15 June 6 cohort observations, validation",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Observations, validation split",
+      "unit": "observations",
+      "value": 146329
+    },
+    {
+      "id": "cohort_test",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage1/population/test"
+      ],
+      "population": "Run 15 June 6 cohort observations, test",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Observations, test split",
+      "unit": "observations",
+      "value": 304711
+    },
+    {
+      "id": "nuclear",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage1/population/nuclear_denominator"
+      ],
+      "population": "nuclear observations (contig 1-22, X or Y)",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Nuclear observations (the A4 and A2 denominator)",
+      "unit": "observations",
+      "value": 1488282
+    },
+    {
+      "id": "mt",
+      "location": "docs/measurements/MEASUREMENT_2026-11-29_run15-alphamissense-four-arm-shadow.md",
+      "phrase": "The 1,732 literal-`MT` observations are reported separately.",
+      "pointers": [],
+      "population": "literal-MT observations",
+      "score_basis": "score_free",
+      "source": "report",
+      "statement": "Literal-MT observations, reported separately",
+      "unit": "observations",
+      "value": 1732
+    },
+    {
+      "id": "mt_train",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage1/population/literal_MT/0"
+      ],
+      "population": "literal-MT observations, train",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Literal-MT observations, train split",
+      "unit": "observations",
+      "value": 1171
+    },
+    {
+      "id": "mt_val",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage1/population/literal_MT/1"
+      ],
+      "population": "literal-MT observations, validation",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Literal-MT observations, validation split",
+      "unit": "observations",
+      "value": 363
+    },
+    {
+      "id": "mt_test",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage1/population/literal_MT/2"
+      ],
+      "population": "literal-MT observations, test",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Literal-MT observations, test split",
+      "unit": "observations",
+      "value": 198
+    },
+    {
+      "id": "mt_no_mane_cds_on_contig",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/states_by_split/train/01.no_mane_cds_on_contig",
+        "/stage2/pre_value_support_census/states_by_split/val/01.no_mane_cds_on_contig",
+        "/stage2/pre_value_support_census/states_by_split/test/01.no_mane_cds_on_contig"
+      ],
+      "population": "literal-MT observations, no_mane_cds_on_contig",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Literal-MT observations abstaining structurally (no MANE Select CDS on chrM)",
+      "unit": "observations",
+      "value": 1716
+    },
+    {
+      "id": "mt_outside_snv",
+      "location": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/censuses.json",
+      "phrase": "",
+      "pointers": [
+        "/dispositions_by_split_and_contig/train/MT/outside_snv",
+        "/dispositions_by_split_and_contig/val/MT/outside_snv",
+        "/dispositions_by_split_and_contig/test/MT/outside_snv"
+      ],
+      "population": "literal-MT observations, outside_snv",
+      "score_basis": "score_free",
+      "source": "sealed_artifact",
+      "statement": "Literal-MT observations outside the single-nucleotide-variant scope",
+      "unit": "observations",
+      "value": 16
+    },
+    {
+      "id": "supported",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/historically_supported_nuclear"
+      ],
+      "population": "historically supported nuclear observations (arm 00 reached a publisher row)",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Historically supported nuclear observations",
+      "unit": "observations",
+      "value": 189517
+    },
+    {
+      "id": "bound",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/bound"
+      ],
+      "population": "historically supported nuclear observations bound in arm 01",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Bound: one verified physical row supplies the selected value",
+      "unit": "observations",
+      "value": 138188
+    },
+    {
+      "id": "conclusive",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/conclusive_abstentions"
+      ],
+      "population": "historically supported nuclear observations with a conclusive abstention in arm 01",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Conclusive abstentions",
+      "unit": "observations",
+      "value": 51327
+    },
+    {
+      "id": "unresolved",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/unresolved"
+      ],
+      "population": "historically supported nuclear observations left unresolved in arm 01",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Unresolved: the authority could not adjudicate",
+      "unit": "observations",
+      "value": 2
+    },
+    {
+      "id": "supported_train",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/by_split/train/n"
+      ],
+      "population": "historically supported nuclear observations (arm 00 reached a publisher row), train",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Historically supported (train split)",
+      "unit": "observations",
+      "value": 130573
+    },
+    {
+      "id": "bound_train",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/by_split/train/bound"
+      ],
+      "population": "historically supported nuclear observations bound in arm 01, train",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Bound (train split)",
+      "unit": "observations",
+      "value": 94400
+    },
+    {
+      "id": "conclusive_train",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/by_split/train/conclusive_abstentions"
+      ],
+      "population": "historically supported nuclear observations with a conclusive abstention in arm 01, train",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Conclusive (train split)",
+      "unit": "observations",
+      "value": 36171
+    },
+    {
+      "id": "unresolved_train",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/by_split/train/unresolved"
+      ],
+      "population": "historically supported nuclear observations left unresolved in arm 01, train",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Unresolved (train split)",
+      "unit": "observations",
+      "value": 2
+    },
+    {
+      "id": "supported_val",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/by_split/val/n"
+      ],
+      "population": "historically supported nuclear observations (arm 00 reached a publisher row), validation",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Historically supported (validation split)",
+      "unit": "observations",
+      "value": 17284
+    },
+    {
+      "id": "bound_val",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/by_split/val/bound"
+      ],
+      "population": "historically supported nuclear observations bound in arm 01, validation",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Bound (validation split)",
+      "unit": "observations",
+      "value": 12014
+    },
+    {
+      "id": "conclusive_val",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/by_split/val/conclusive_abstentions"
+      ],
+      "population": "historically supported nuclear observations with a conclusive abstention in arm 01, validation",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Conclusive (validation split)",
+      "unit": "observations",
+      "value": 5270
+    },
+    {
+      "id": "unresolved_val",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/by_split/val/unresolved"
+      ],
+      "population": "historically supported nuclear observations left unresolved in arm 01, validation",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Unresolved (validation split)",
+      "unit": "observations",
+      "value": 0
+    },
+    {
+      "id": "supported_test",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/by_split/test/n"
+      ],
+      "population": "historically supported nuclear observations (arm 00 reached a publisher row), test",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Historically supported (test split)",
+      "unit": "observations",
+      "value": 41660
+    },
+    {
+      "id": "bound_test",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/by_split/test/bound"
+      ],
+      "population": "historically supported nuclear observations bound in arm 01, test",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Bound (test split)",
+      "unit": "observations",
+      "value": 31774
+    },
+    {
+      "id": "conclusive_test",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/by_split/test/conclusive_abstentions"
+      ],
+      "population": "historically supported nuclear observations with a conclusive abstention in arm 01, test",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Conclusive (test split)",
+      "unit": "observations",
+      "value": 9886
+    },
+    {
+      "id": "unresolved_test",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/by_split/test/unresolved"
+      ],
+      "population": "historically supported nuclear observations left unresolved in arm 01, test",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Unresolved (test split)",
+      "unit": "observations",
+      "value": 0
+    },
+    {
+      "id": "reason_no_source_row",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/counts_by_disposition_and_reason/conclusive_abstention/no_source_row"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Conclusive: no publisher row for the target transcript at the allele",
+      "unit": "observations",
+      "value": 49183
+    },
+    {
+      "id": "reason_binding_refused",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/counts_by_disposition_and_reason/conclusive_abstention/binding_refused"
+      ],
+      "population": "historically supported nuclear observations with a conclusive abstention in arm 01, binding_refused",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Conclusive: the binding authority refused (crosswalk)",
+      "unit": "observations",
+      "value": 1070
+    },
+    {
+      "id": "reason_no_mane_cds",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/counts_by_disposition_and_reason/conclusive_abstention/no_mane_cds"
+      ],
+      "population": "historically supported nuclear observations with a conclusive abstention in arm 01, no_mane_cds",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Conclusive: no MANE Select coding sequence at the allele",
+      "unit": "observations",
+      "value": 1007
+    },
+    {
+      "id": "reason_ambiguous_mane_cds",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/counts_by_disposition_and_reason/conclusive_abstention/ambiguous_mane_cds"
+      ],
+      "population": "historically supported nuclear observations with a conclusive abstention in arm 01, ambiguous_mane_cds",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Conclusive: two or more MANE Select coding sequences at the allele",
+      "unit": "observations",
+      "value": 67
+    },
+    {
+      "id": "unresolved_binding_refused",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/a4/counts_by_disposition_and_reason/unresolved/binding_refused"
+      ],
+      "population": "historically supported nuclear observations left unresolved in arm 01, binding_refused",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Unresolved: a seal refusal (no unique codon grid)",
+      "unit": "observations",
+      "value": 2
+    },
+    {
+      "id": "lost",
+      "location": "docs/measurements/MEASUREMENT_2026-11-29_run15-alphamissense-four-arm-shadow.md",
+      "phrase": "the 51,329 observations that lose their value",
+      "pointers": [],
+      "population": "historically supported nuclear observations that lose support in arm 01",
+      "score_basis": "score_free",
+      "source": "report",
+      "statement": "Support lost in arm 01 (conclusive abstentions and unresolved)",
+      "unit": "observations",
+      "value": 51329
+    },
+    {
+      "id": "binding_refused_all",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/states_by_split/train/01.binding_refused",
+        "/stage2/pre_value_support_census/states_by_split/val/01.binding_refused",
+        "/stage2/pre_value_support_census/states_by_split/test/01.binding_refused"
+      ],
+      "population": "Run 15 June 6 cohort observations, arm 01 binding_refused",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Arm 01 binding refusals over the whole cohort",
+      "unit": "observations",
+      "value": 1072
+    },
+    {
+      "id": "refused_version_differs",
+      "location": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/censuses.json",
+      "phrase": "",
+      "pointers": [
+        "/selected_reasons/01|binding_refused|crosswalk:AM_VERSION_DIFFERS_NOT_EQUIVALENT"
+      ],
+      "population": "Run 15 June 6 cohort observations, arm 01 binding_refused",
+      "score_basis": "score_free",
+      "source": "sealed_artifact",
+      "statement": "Arm 01 refusals: crosswalk AM_VERSION_DIFFERS_NOT_EQUIVALENT",
+      "unit": "observations",
+      "value": 1065
+    },
+    {
+      "id": "refused_molecule_changed",
+      "location": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/censuses.json",
+      "phrase": "",
+      "pointers": [
+        "/selected_reasons/01|binding_refused|crosswalk:AM_VERSION_EQUAL_MOLECULE_CHANGED"
+      ],
+      "population": "Run 15 June 6 cohort observations, arm 01 binding_refused",
+      "score_basis": "score_free",
+      "source": "sealed_artifact",
+      "statement": "Arm 01 refusals: crosswalk AM_VERSION_EQUAL_MOLECULE_CHANGED",
+      "unit": "observations",
+      "value": 5
+    },
+    {
+      "id": "refused_seal",
+      "location": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/censuses.json",
+      "phrase": "",
+      "pointers": [
+        "/selected_reasons/01|binding_refused|seal:no unique codon grid projects these bases onto this peptide (or the profile defers)"
+      ],
+      "population": "Run 15 June 6 cohort observations, arm 01 binding_refused",
+      "score_basis": "score_free",
+      "source": "sealed_artifact",
+      "statement": "Arm 01 refusals: seal (no unique codon grid)",
+      "unit": "observations",
+      "value": 2
+    },
+    {
+      "id": "alias_train",
+      "location": "F0",
+      "phrase": "",
+      "pointers": [
+        "/controls/alias_changes_by_split/train"
+      ],
+      "population": "Run 15 June 6 cohort observations, train, value changed in arm 10 against arm 00",
+      "score_basis": "prior_known",
+      "source": "freeze",
+      "statement": "Alias control as F0 recorded it: the previously known count of values arm 10 changes against arm 00, train split",
+      "unit": "observations",
+      "value": 618
+    },
+    {
+      "id": "alias_measured_train",
+      "location": "docs/measurements/MEASUREMENT_2026-11-29_run15-alphamissense-four-arm-shadow.md",
+      "phrase": "arm 10 changes 618 / 260 / 109 values against arm 00 (train / validation / test), the 987 F0 froze",
+      "pointers": [],
+      "population": "Run 15 June 6 cohort observations, train, value changed in arm 10 against arm 00",
+      "score_basis": "score_pass",
+      "source": "report",
+      "statement": "Alias control as the score pass measured it: values arm 10 changes against arm 00, train split",
+      "unit": "observations",
+      "value": 618
+    },
+    {
+      "id": "observed_max_10_train",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/states_by_split/train/10.observed_max"
+      ],
+      "population": "Run 15 June 6 cohort observations, train, arm 10 observed_max",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Arm 10 observations reaching a publisher row (state observed_max; no value read), train split",
+      "unit": "observations",
+      "value": 131191
+    },
+    {
+      "id": "observed_max_00_train",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/states_by_split/train/00.observed_max"
+      ],
+      "population": "Run 15 June 6 cohort observations, train, arm 00 observed_max",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Arm 00 observations reaching a publisher row (state observed_max; no value read), train split",
+      "unit": "observations",
+      "value": 130573
+    },
+    {
+      "id": "ambiguous_train",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/states_by_split/train/01.ambiguous_mane_cds"
+      ],
+      "population": "nuclear observations in a MANE Select ambiguity candidate set, train",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Observations in an ambiguity candidate set, train split",
+      "unit": "observations",
+      "value": 58
+    },
+    {
+      "id": "alias_val",
+      "location": "F0",
+      "phrase": "",
+      "pointers": [
+        "/controls/alias_changes_by_split/val"
+      ],
+      "population": "Run 15 June 6 cohort observations, validation, value changed in arm 10 against arm 00",
+      "score_basis": "prior_known",
+      "source": "freeze",
+      "statement": "Alias control as F0 recorded it: the previously known count of values arm 10 changes against arm 00, validation split",
+      "unit": "observations",
+      "value": 260
+    },
+    {
+      "id": "alias_measured_val",
+      "location": "docs/measurements/MEASUREMENT_2026-11-29_run15-alphamissense-four-arm-shadow.md",
+      "phrase": "arm 10 changes 618 / 260 / 109 values against arm 00 (train / validation / test), the 987 F0 froze",
+      "pointers": [],
+      "population": "Run 15 June 6 cohort observations, validation, value changed in arm 10 against arm 00",
+      "score_basis": "score_pass",
+      "source": "report",
+      "statement": "Alias control as the score pass measured it: values arm 10 changes against arm 00, validation split",
+      "unit": "observations",
+      "value": 260
+    },
+    {
+      "id": "observed_max_10_val",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/states_by_split/val/10.observed_max"
+      ],
+      "population": "Run 15 June 6 cohort observations, validation, arm 10 observed_max",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Arm 10 observations reaching a publisher row (state observed_max; no value read), validation split",
+      "unit": "observations",
+      "value": 17544
+    },
+    {
+      "id": "observed_max_00_val",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/states_by_split/val/00.observed_max"
+      ],
+      "population": "Run 15 June 6 cohort observations, validation, arm 00 observed_max",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Arm 00 observations reaching a publisher row (state observed_max; no value read), validation split",
+      "unit": "observations",
+      "value": 17284
+    },
+    {
+      "id": "ambiguous_val",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/states_by_split/val/01.ambiguous_mane_cds"
+      ],
+      "population": "nuclear observations in a MANE Select ambiguity candidate set, validation",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Observations in an ambiguity candidate set, validation split",
+      "unit": "observations",
+      "value": 35
+    },
+    {
+      "id": "alias_test",
+      "location": "F0",
+      "phrase": "",
+      "pointers": [
+        "/controls/alias_changes_by_split/test"
+      ],
+      "population": "Run 15 June 6 cohort observations, test, value changed in arm 10 against arm 00",
+      "score_basis": "prior_known",
+      "source": "freeze",
+      "statement": "Alias control as F0 recorded it: the previously known count of values arm 10 changes against arm 00, test split",
+      "unit": "observations",
+      "value": 109
+    },
+    {
+      "id": "alias_measured_test",
+      "location": "docs/measurements/MEASUREMENT_2026-11-29_run15-alphamissense-four-arm-shadow.md",
+      "phrase": "arm 10 changes 618 / 260 / 109 values against arm 00 (train / validation / test), the 987 F0 froze",
+      "pointers": [],
+      "population": "Run 15 June 6 cohort observations, test, value changed in arm 10 against arm 00",
+      "score_basis": "score_pass",
+      "source": "report",
+      "statement": "Alias control as the score pass measured it: values arm 10 changes against arm 00, test split",
+      "unit": "observations",
+      "value": 109
+    },
+    {
+      "id": "observed_max_10_test",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/states_by_split/test/10.observed_max"
+      ],
+      "population": "Run 15 June 6 cohort observations, test, arm 10 observed_max",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Arm 10 observations reaching a publisher row (state observed_max; no value read), test split",
+      "unit": "observations",
+      "value": 41769
+    },
+    {
+      "id": "observed_max_00_test",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/states_by_split/test/00.observed_max"
+      ],
+      "population": "Run 15 June 6 cohort observations, test, arm 00 observed_max",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Arm 00 observations reaching a publisher row (state observed_max; no value read), test split",
+      "unit": "observations",
+      "value": 41660
+    },
+    {
+      "id": "ambiguous_test",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/stage2/pre_value_support_census/states_by_split/test/01.ambiguous_mane_cds"
+      ],
+      "population": "nuclear observations in a MANE Select ambiguity candidate set, test",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Observations in an ambiguity candidate set, test split",
+      "unit": "observations",
+      "value": 184
+    },
+    {
+      "id": "ambiguous",
+      "location": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/censuses.json",
+      "phrase": "",
+      "pointers": [
+        "/atlas/observations"
+      ],
+      "population": "nuclear observations in a MANE Select ambiguity candidate set",
+      "score_basis": "score_free",
+      "source": "sealed_artifact",
+      "statement": "Observations in an ambiguity candidate set",
+      "unit": "observations",
+      "value": 277
+    },
+    {
+      "id": "candidate_sets",
+      "location": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/censuses.json",
+      "phrase": "",
+      "pointers": [
+        "/atlas/distinct_candidate_sets"
+      ],
+      "population": "MANE Select ambiguity candidate sets",
+      "score_basis": "score_free",
+      "source": "sealed_artifact",
+      "statement": "Distinct ambiguity candidate sets",
+      "unit": "candidate sets",
+      "value": 15
+    },
+    {
+      "id": "largest_set",
+      "location": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/censuses.json",
+      "phrase": "",
+      "pointers": [
+        "/atlas/sets/0/observations/test"
+      ],
+      "population": "nuclear observations in a MANE Select ambiguity candidate set, test",
+      "score_basis": "score_free",
+      "source": "sealed_artifact",
+      "statement": "Observations in the largest candidate set (POLG with ENSG00000291307.1), all in test",
+      "unit": "observations",
+      "value": 179
+    },
+    {
+      "id": "publisher_rows",
+      "location": "F1",
+      "phrase": "",
+      "pointers": [
+        "/inputs/alphamissense/data_rows"
+      ],
+      "population": "AlphaMissense_hg38.tsv.gz data rows",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "Publisher data rows in the canonical AlphaMissense product",
+      "unit": "publisher rows",
+      "value": 71697556
+    },
+    {
+      "id": "publisher_rows_at_cohort_keys",
+      "location": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/censuses.json",
+      "phrase": "",
+      "pointers": [
+        "/am/rows_at_cohort_keys"
+      ],
+      "population": "AlphaMissense_hg38.tsv.gz data rows at a cohort key",
+      "score_basis": "score_free",
+      "source": "sealed_artifact",
+      "statement": "Publisher rows at cohort keys (the only rows the score pass read)",
+      "unit": "publisher rows",
+      "value": 193237
+    },
+    {
+      "id": "bound_or_unresolved",
+      "location": "docs/measurements/MEASUREMENT_2026-11-29_run15-alphamissense-four-arm-shadow.md",
+      "phrase": "138,190 / 189,517]",
+      "pointers": [],
+      "population": "historically supported nuclear observations (arm 00 reached a publisher row), bound or unresolved",
+      "score_basis": "score_free",
+      "source": "report",
+      "statement": "Upper bound of retention compatible with the evidence (bound or unresolved)",
+      "unit": "observations",
+      "value": 138190
+    },
+    {
+      "id": "unique_maximizer",
+      "location": "docs/measurements/MEASUREMENT_2026-11-29_run15-alphamissense-four-arm-shadow.md",
+      "phrase": "the unique maximizer 136,877",
+      "pointers": [],
+      "population": "historically supported nuclear observations bound in arm 01, bound row the unique historical maximizer",
+      "score_basis": "score_pass",
+      "source": "report",
+      "statement": "Bound row is the unique historical maximizer",
+      "unit": "observations",
+      "value": 136877
+    },
+    {
+      "id": "tied_maximizer",
+      "location": "docs/measurements/MEASUREMENT_2026-11-29_run15-alphamissense-four-arm-shadow.md",
+      "phrase": "one of tied maximizers 1,277",
+      "pointers": [],
+      "population": "historically supported nuclear observations bound in arm 01, bound row one of tied historical maximizers",
+      "score_basis": "score_pass",
+      "source": "report",
+      "statement": "Bound row is one of tied historical maximizers",
+      "unit": "observations",
+      "value": 1277
+    },
+    {
+      "id": "lower_row",
+      "location": "docs/measurements/MEASUREMENT_2026-11-29_run15-alphamissense-four-arm-shadow.md",
+      "phrase": "a lower-scoring row 34",
+      "pointers": [],
+      "population": "historically supported nuclear observations bound in arm 01, bound row lower-scoring",
+      "score_basis": "score_pass",
+      "source": "report",
+      "statement": "Bound row is a lower-scoring row",
+      "unit": "observations",
+      "value": 34
+    },
+    {
+      "id": "equal_values",
+      "location": "docs/measurements/MEASUREMENT_2026-11-29_run15-alphamissense-four-arm-shadow.md",
+      "phrase": "138,154 carry identical binary32 values",
+      "pointers": [],
+      "population": "historically supported nuclear observations bound in arm 01, value identical in binary32",
+      "score_basis": "score_pass",
+      "source": "report",
+      "statement": "Bound value identical in binary32 to the historical value",
+      "unit": "observations",
+      "value": 138154
+    },
+    {
+      "id": "lower_values",
+      "location": "docs/measurements/MEASUREMENT_2026-11-29_run15-alphamissense-four-arm-shadow.md",
+      "phrase": "34 a lower one (train 23, validation 2,",
+      "pointers": [],
+      "population": "historically supported nuclear observations bound in arm 01, value lower",
+      "score_basis": "score_pass",
+      "source": "report",
+      "statement": "Bound value lower than the historical value",
+      "unit": "observations",
+      "value": 34
+    }
+  ],
+  "closures": [
+    {
+      "id": "cohort_splits",
+      "left": [
+        "cohort"
+      ],
+      "right": [
+        "cohort_train",
+        "cohort_val",
+        "cohort_test"
+      ],
+      "statement": "The cohort is the three splits"
+    },
+    {
+      "id": "cohort_contigs",
+      "left": [
+        "cohort"
+      ],
+      "right": [
+        "nuclear",
+        "mt"
+      ],
+      "statement": "The cohort is the nuclear observations and the literal-MT observations"
+    },
+    {
+      "id": "mt_splits",
+      "left": [
+        "mt"
+      ],
+      "right": [
+        "mt_train",
+        "mt_val",
+        "mt_test"
+      ],
+      "statement": "Literal-MT observations by split"
+    },
+    {
+      "id": "mt_states",
+      "left": [
+        "mt"
+      ],
+      "right": [
+        "mt_no_mane_cds_on_contig",
+        "mt_outside_snv"
+      ],
+      "statement": "Every literal-MT observation abstains in arm 01: structurally or outside the SNV scope"
+    },
+    {
+      "id": "a4",
+      "left": [
+        "supported"
+      ],
+      "right": [
+        "bound",
+        "conclusive",
+        "unresolved"
+      ],
+      "statement": "Every historically supported observation is bound, conclusively abstained or unresolved"
+    },
+    {
+      "id": "a4_train",
+      "left": [
+        "supported_train"
+      ],
+      "right": [
+        "bound_train",
+        "conclusive_train",
+        "unresolved_train"
+      ],
+      "statement": "The same, train split"
+    },
+    {
+      "id": "a4_val",
+      "left": [
+        "supported_val"
+      ],
+      "right": [
+        "bound_val",
+        "conclusive_val",
+        "unresolved_val"
+      ],
+      "statement": "The same, validation split"
+    },
+    {
+      "id": "a4_test",
+      "left": [
+        "supported_test"
+      ],
+      "right": [
+        "bound_test",
+        "conclusive_test",
+        "unresolved_test"
+      ],
+      "statement": "The same, test split"
+    },
+    {
+      "id": "supported_splits",
+      "left": [
+        "supported"
+      ],
+      "right": [
+        "supported_train",
+        "supported_val",
+        "supported_test"
+      ],
+      "statement": "Historical support by split"
+    },
+    {
+      "id": "bound_splits",
+      "left": [
+        "bound"
+      ],
+      "right": [
+        "bound_train",
+        "bound_val",
+        "bound_test"
+      ],
+      "statement": "Bound by split"
+    },
+    {
+      "id": "conclusive_splits",
+      "left": [
+        "conclusive"
+      ],
+      "right": [
+        "conclusive_train",
+        "conclusive_val",
+        "conclusive_test"
+      ],
+      "statement": "Conclusive abstentions by split"
+    },
+    {
+      "id": "unresolved_splits",
+      "left": [
+        "unresolved"
+      ],
+      "right": [
+        "unresolved_train",
+        "unresolved_val",
+        "unresolved_test"
+      ],
+      "statement": "Unresolved by split"
+    },
+    {
+      "id": "reasons",
+      "left": [
+        "conclusive"
+      ],
+      "right": [
+        "reason_no_source_row",
+        "reason_binding_refused",
+        "reason_no_mane_cds",
+        "reason_ambiguous_mane_cds"
+      ],
+      "statement": "The conclusive abstentions are exactly their reasons"
+    },
+    {
+      "id": "lost",
+      "left": [
+        "lost"
+      ],
+      "right": [
+        "conclusive",
+        "unresolved"
+      ],
+      "statement": "Support lost is the conclusive abstentions and the unresolved"
+    },
+    {
+      "id": "refusals_within_support",
+      "left": [
+        "binding_refused_all"
+      ],
+      "right": [
+        "reason_binding_refused",
+        "unresolved_binding_refused"
+      ],
+      "statement": "Every arm-01 binding refusal in the cohort lies within historical support, so the crosswalk split below describes the supported refusals"
+    },
+    {
+      "id": "refusal_kinds",
+      "left": [
+        "binding_refused_all"
+      ],
+      "right": [
+        "refused_version_differs",
+        "refused_molecule_changed",
+        "refused_seal"
+      ],
+      "statement": "The arm-01 binding refusals by kind"
+    },
+    {
+      "id": "unresolved_is_seal",
+      "left": [
+        "unresolved"
+      ],
+      "right": [
+        "refused_seal"
+      ],
+      "statement": "The unresolved observations are the seal refusals"
+    },
+    {
+      "id": "alias_expectation_train",
+      "left": [
+        "alias_train"
+      ],
+      "right": [
+        "alias_measured_train"
+      ],
+      "statement": "The score pass measured exactly the alias changes F0 recorded as previously known, train"
+    },
+    {
+      "id": "alias_expectation_val",
+      "left": [
+        "alias_val"
+      ],
+      "right": [
+        "alias_measured_val"
+      ],
+      "statement": "The same, validation"
+    },
+    {
+      "id": "alias_expectation_test",
+      "left": [
+        "alias_test"
+      ],
+      "right": [
+        "alias_measured_test"
+      ],
+      "statement": "The same, test"
+    },
+    {
+      "id": "alias_reachability_train",
+      "left": [
+        "observed_max_10_train"
+      ],
+      "right": [
+        "observed_max_00_train",
+        "alias_measured_train"
+      ],
+      "statement": "Every observation the alias newly lets reach a publisher row (F1, score-free) changed value in the score pass, so none newly reached a row whose maximum equals the 0.5 default, train"
+    },
+    {
+      "id": "alias_reachability_val",
+      "left": [
+        "observed_max_10_val"
+      ],
+      "right": [
+        "observed_max_00_val",
+        "alias_measured_val"
+      ],
+      "statement": "The same, validation"
+    },
+    {
+      "id": "alias_reachability_test",
+      "left": [
+        "observed_max_10_test"
+      ],
+      "right": [
+        "observed_max_00_test",
+        "alias_measured_test"
+      ],
+      "statement": "The same, test"
+    },
+    {
+      "id": "historical_support_is_arm00",
+      "left": [
+        "supported"
+      ],
+      "right": [
+        "observed_max_00_train",
+        "observed_max_00_val",
+        "observed_max_00_test"
+      ],
+      "statement": "Historical support is arm 00's observed values (literal MT reaches none)"
+    },
+    {
+      "id": "ambiguous_splits",
+      "left": [
+        "ambiguous"
+      ],
+      "right": [
+        "ambiguous_train",
+        "ambiguous_val",
+        "ambiguous_test"
+      ],
+      "statement": "Ambiguity by split"
+    },
+    {
+      "id": "retention_upper",
+      "left": [
+        "bound_or_unresolved"
+      ],
+      "right": [
+        "bound",
+        "unresolved"
+      ],
+      "statement": "The retention upper bound counts the unresolved as bound"
+    },
+    {
+      "id": "physical_identity",
+      "left": [
+        "bound"
+      ],
+      "right": [
+        "unique_maximizer",
+        "tied_maximizer",
+        "lower_row"
+      ],
+      "statement": "Each bound row is the unique maximizer, a tied maximizer or a lower row"
+    },
+    {
+      "id": "within_support",
+      "left": [
+        "bound"
+      ],
+      "right": [
+        "equal_values",
+        "lower_values"
+      ],
+      "statement": "Each bound value is equal to or lower than the historical value"
+    },
+    {
+      "id": "unchanged_values",
+      "left": [
+        "equal_values"
+      ],
+      "right": [
+        "unique_maximizer",
+        "tied_maximizer"
+      ],
+      "statement": "The unchanged values are exactly the maximizer rows"
+    }
+  ],
+  "decision_sha256": "4a2abac48aa7ec35d2c35cd82a350f09b5853b7a4ba12ad1e3acef0b59a8198c",
+  "freezes": {
+    "F0": {
+      "manifest": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/freezes/F0_GVC-SHADOW-RUN15-0606.json",
+      "tsq": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/F0.tsq",
+      "tsr": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/F0.tsr"
+    },
+    "F1": {
+      "manifest": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/freezes/F1_GVC-SHADOW-RUN15-0606.json",
+      "tsq": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/F1.tsq",
+      "tsr": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/F1.tsr"
+    }
+  },
+  "inventory_preregistered": false,
+  "objects": [
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/config/sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/stage2_config.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "configuration",
+      "route": "repository",
+      "sha256": "010f54e77e302bd16e649c6078916f1b1691e88a4915a080db0d2f8017c14024",
+      "size": 4063
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/openssl-path.txt",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/openssl-path.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "02ef01909606a02fb77d57f30fed6774abf84629c857da94af9828f29782e296",
+      "size": 20
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1verify_pairs.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/verify_pairs.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "03f6be55958d2e1144b3e55c777fe9783b6ecc830a0b538d327c7fa29ecec411",
+      "size": 9788
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/alphamissense/sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the publisher's canonical product; redistribution is the publisher's (Cheng et al., Science 2023)",
+      "reference": "AlphaMissense_hg38.tsv.gz, Zenodo release doi:10.5281/zenodo.10813168 (as cited by the merged report, section 7)",
+      "role": "upstream_product",
+      "route": "upstream",
+      "sha256": "0516cfd71c0767ac8f9c469252d429000e94e02c008b6e3a46d4b4646fcd3475",
+      "size": 642961469
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage1/outputs/choice_plan.jsonl"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "a row-identified Stage 1 stream (choice_plan.jsonl, decompressed); cohort membership, hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "067dfaa36df04111a0f291d3e54a78705816af2440e6062809fc353a8abef41f",
+      "size": 484346639
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/receipt_sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/stage2_receipt.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "09ebd677fc65830d8eb8247f4476281566788a56ec4f398de760f5630834cb5d",
+      "size": 10615
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/amendments/A4/files/mutation_a4.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/a4/mutation_a4.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "0efd29277d766fd1313362fca8cce0deb13051898c8fdbd55663566dab5ce7d9",
+      "size": 1867
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/request-details.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "10992366929023c05429b5cf62cfa9a388dc2bac72901163df1bdf8d382f81ea",
+      "size": 301
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/comment-body.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "1134f8cfd376a3b9f4857d7879676219092fc69eadde8fd6278349d2a2b9b88f",
+      "size": 547
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/freeze-anchor-verify.json"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "113c989f9153289fe4f98d458d06cd4462dda57004709e7907aca036bb25e673",
+      "size": 1248
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/grch38_fasta/fai_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the FASTA index (samtools faidx), CRLF line endings as recorded in F1",
+      "reference": "",
+      "role": "derived_product",
+      "route": "custody",
+      "sha256": "1411003e3a78242551943185c3a4158920270c7564fae336200384e9e411e813",
+      "size": 6600
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/binding_authority_modules/__init__.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/crosswalk/gvc_stage2b_aj/__init__.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "146d400be3318e479067426544613814e5811b5a39a85e3456db2172dc793c83",
+      "size": 308
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/binding_inputs/canonical_witness_rows"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the genome witness rows (genome_witness_rows_canonical.tsv, decompressed); hash reference by default",
+      "reference": "",
+      "role": "derived_product",
+      "route": "custody",
+      "sha256": "14769302e46ee63e3813e0f9becb477efb8b01f5e477ce3948e81f058dd7eba4",
+      "size": 6097251
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1sensitivity.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/sensitivity.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "15280799105d52381a8c8259fe6150841d6e4eec8c68c2b8e218d4a90e450aac",
+      "size": 3815
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/grch38_fasta/bases_receipts/hash_start_f09f.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/genome/hash_start_f09f.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "15f56fb50e0259be83278e588519f1ec06d52ce70ea003bae3036149d3fe6fd7",
+      "size": 677
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/adjudication/gz_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream adjudication.jsonl.gz; hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "163b7fefeda9023de7cd3cdffde651eb2bb8dd262f7dc52792a7789450740465",
+      "size": 3770574
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/trusted-root.pem",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/root-as-used.pem",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/trusted-root.pem"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "trust_anchor",
+      "route": "repository",
+      "sha256": "1863f05c96e2f53a01a80dcdee40dacafe0cd6b6a73b26082cca31fc23a5c835",
+      "size": 2878
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/grch38_fasta/bases_script/positions.tsv"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the cohort positions whose reference bases were extracted; row-identified, hash reference by default",
+      "reference": "",
+      "role": "derived_product",
+      "route": "custody",
+      "sha256": "18d6cd2e4adbdbc0f4414c27c64322c9a1031014bbb3ff1f6547d08d27496bfb",
+      "size": 15147147
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/score_reader/tests/mutation_score.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-reader/mutation_score.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "1973a595d578ce949e8cb2f054cd11267639d414181e0bcc49cd19c41aa126c2",
+      "size": 1713
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "7ad6ea26f711dfb6e96090432d0b60e5ae11809c",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/mane_v1_5/acquire_records/GVC_mane15_acquire_20261119T093129Z.json"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the MANE v1.5 acquisition record of 2026-11-19 holds six file identifiers of the owner's private cloud storage, the locations of his copies of six public NCBI files whose content digests this record publishes; withheld by owner ruling 2026-11-30 (the identifiers add nothing to reproducing the upstream download)",
+      "reference": "",
+      "role": "receipt",
+      "route": "custody",
+      "sha256": "19b92c6e78210de20fee99e0592d24837c294be0a65f1a2dc2bc1767c1a7c209",
+      "size": 20104
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/token-details.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "1be6e80cb6973a23c1c1a1be52361a7124bf35a01f3a02f11ecf8532aac24fb7",
+      "size": 716
+    },
+    {
+      "dated": "2026-11-19",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "a public NCBI file the withheld MANE v1.5 acquisition record of 2026-11-19 acquired (MANE.GRCh38.v1.5.changed_select_accessions.txt.gz; MD5 89df52b1bddf0a17eeaad231282acd17); its address and digests are public, its storage location is not",
+      "reference": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.5/MANE.GRCh38.v1.5.changed_select_accessions.txt.gz",
+      "role": "upstream_product",
+      "route": "upstream",
+      "sha256": "1c922a0c0f43c615fb4d8eca451960b53f6ee517c3a13f05c0c656bb94f2830e",
+      "size": 3645
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/binding_authority_modules/initiators.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/crosswalk/gvc_stage2b_aj/initiators.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "1d90b5df6a51a0f3e02dd80bab74c538bffe79054399f72dc48e656bdf47ec4c",
+      "size": 5488
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1chrm_control.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/chrm_control.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "census",
+      "route": "repository",
+      "sha256": "1de8f59210f3e0a15aabf35ba69576a7902c84905702f8740b85b7438ed9bea8",
+      "size": 369
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/grch38_fasta/sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the Ensembl GRCh38 primary-assembly FASTA (uncompressed); its Ensembl release is not recorded in the file or the freezes (docs/census/QUALIFIED_PREPARATION_1D1c1C.json), so no exact upstream reference is claimed",
+      "reference": "",
+      "role": "upstream_product",
+      "route": "custody",
+      "sha256": "1e74081a49ceb9739cc14c812fbb8b3db978eb80ba8e5350beb80d8ad8dfef3b",
+      "size": 3151425851
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "b83a5e0e273fa3c237b9a2e227db4c664a8adcd5",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the score pass's machine-readable result; the merged report is the public account; kept hash-only by owner ruling 2026-11-30 (a reviewed exact-aggregate projection is a separate, later unit)",
+      "reference": "",
+      "role": "result",
+      "route": "custody",
+      "sha256": "1f49c7b18fe261ba79eacefbd8718b17b7a5280229a64de9e362b8f221917ff4",
+      "size": 12840
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage1/outputs/censuses.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/censuses.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "census",
+      "route": "repository",
+      "sha256": "2072ae583d7a2cf3520de2e2308f8c20f5e5fb1365bc57788e6de44497896676",
+      "size": 11940
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/manifest.sha256"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "20a587788fa47824f9de8e589f4b0e204b7a52913ea22c0bf2609874763a06b6",
+      "size": 65
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/mane_v1_5/acquire_records/GVC_mane15_gtf_acquire_20261129T074734Z.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/mane/GVC_mane15_gtf_acquire_20261129T074734Z.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "2102a9df85cbf35b9e47cc3f6c1d054e5b8dba2cd088a285b626e8f8e300252c",
+      "size": 2428
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1chrm_control.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/chrm_control.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "2111406d24a8c87da2ffccdb8f8e97043dc0b8355b332a8ce235aa70a45648b8",
+      "size": 2179
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/root-as-acquired.pem"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "trust_anchor",
+      "route": "repository",
+      "sha256": "2151b61137ffa86bf664691ba67e7da0b19f98c758e3d228d5d8ebf27e044438",
+      "size": 2833
+    },
+    {
+      "dated": "2026-11-19",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the publisher's release-directory listing page as the withheld acquisition record of 2026-11-19 fetched it (a page; a later fetch may differ in bytes)",
+      "reference": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.5/",
+      "role": "upstream_product",
+      "route": "upstream",
+      "sha256": "2298b93bcc739fa41f78d48a2b9a43fc9e64be228ca67f507ebc8e21a06b29c3",
+      "size": 2421
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/amendments/A4/files/test_adjudication.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/a4/test_adjudication.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "27033b92916f49e3cabefcd59b1ddabeb3e5dd951f8f1eac021ccc60d1c12093",
+      "size": 6576
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/release_receipt/sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/RELEASE_RECEIPT_v4.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "27aa58b7a9cbf432dcf72316d92e6d427e8bb9c2b41da861a57fbdbc2ddc73da",
+      "size": 7880
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the per-row score-pass stream 00.jsonl.gz; carries publisher scores, whose redistribution awaits the owner's decision under the source-rights policy",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "27c05a5c1120fc1e85cc211fbd3feea27dc5dd582c7034a2d2e88f95fc9f7eb1",
+      "size": 16926733
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/binding_authority_modules/coverage.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/crosswalk/gvc_stage2b_aj/coverage.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "2844e56acc7d3fc1126ba7b7ef5e7a05c2a7ec324be3ae9a3c35da70a4bb0aa0",
+      "size": 8076
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/censuses_sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/censuses.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "census",
+      "route": "repository",
+      "sha256": "284db1b873263b0195d2e096a2e821df7fbe30df9aada209c21766145e32db22",
+      "size": 15298
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage1/receipt_sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/stage1_receipt.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "2885c613b99ec06c64f034d948b6d5d5d7e2d2d59d396aef46f0715c00dfd341",
+      "size": 3157
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/arm_01_prescore/gz_sha256",
+        "F1:/stage2/outputs/arm_11_prescore/gz_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream arm_01_prescore.jsonl.gz = arm_11_prescore.jsonl.gz; hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "2a012a28e8256c00829e49066c1ca5eb64e898cce3f14e5ed1e4961303ef3110",
+      "size": 75455362
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/issue-title.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "2a2a8c85c571f2de8ce15fd781601485c34ec97a35b89d23e97487f6f122e798",
+      "size": 49
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/submitted-at-utc.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "2a39fb5028146d5ed89bac227b6c471c879449d0b89536e25bf54c00db737fd3",
+      "size": 21
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "7eb2197eb03fe61bab2db4c6519f7e54cbab95f6",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "a machine-local log (owner ruling: hash reference by default); its facts are in the published Stage 1 receipt",
+      "reference": "",
+      "role": "log",
+      "route": "custody",
+      "sha256": "2c14c20a00606ad145eea3d0cb4152f3bb45fecd795a1f7575fe74eeea03bffc",
+      "size": 381
+    },
+    {
+      "dated": "2026-11-19",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "a public NCBI file the withheld MANE v1.5 acquisition record of 2026-11-19 acquired (MANE.README.txt; MD5 6463d2275f7886feddf6a1c3dd498774); its address and digests are public, its storage location is not",
+      "reference": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/README.txt",
+      "role": "upstream_product",
+      "route": "upstream",
+      "sha256": "2c398a08bf0a0e2fe35b0d447f2bd620c9b4ad2c1b7aee918b7af68677674d62",
+      "size": 8591
+    },
+    {
+      "dated": "2026-11-19",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "a public NCBI file the withheld MANE v1.5 acquisition record of 2026-11-19 acquired (README_versions.txt; MD5 7766911420692bbaf791233342d98a49); its address and digests are public, its storage location is not",
+      "reference": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.5/README_versions.txt",
+      "role": "upstream_product",
+      "route": "upstream",
+      "sha256": "2c9c872e8d1669e4989a0bc97220137e30fcdcd6fb1ea5cda8cde58665d1b3e7",
+      "size": 96
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/review_tools/members/test_freeze.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/review-tools/test_freeze.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "2cfe43da7ec9b5ced55be888571fcef34a6d08635f5329ce5279d89168ca6a74",
+      "size": 3393
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/f1-pre-anchor-check.json"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "2d07848d789a050ba559aad92dbc014a71968dce2ec4454ec4a21441925e4cd8",
+      "size": 423
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1test_revision3.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/test_revision3.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "2d7f7d795ec308154eb75896e991b5ae807bdfa923160cc9ce39c71f796262da",
+      "size": 5965
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "c163bc284d7bb47142cbda7e4f3217da4a4dac69",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "authenticated HTTP transport metadata retained in owner custody (the F1 anchor folder's GitHub comment-creation response; owner ruling 2026-11-29)",
+      "reference": "",
+      "role": "registration_capture",
+      "route": "custody",
+      "sha256": "2dc5064a6a3d3c08087a2f15bdbe55a4e645c61cdc8695b860718b8da087846b",
+      "size": 3937
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage1/code/stage1.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/code/stage1.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "2df8ebd2fb8a5919410172b5bdd80da42572ea3b202160848c4682cbfac377c5",
+      "size": 17729
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-pass/stream_compression.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "3060e279cb64a83545369e58f8fb784ad8a299e92419a3aa4f3b4b1d425d6617",
+      "size": 1223
+    },
+    {
+      "dated": "2026-11-19",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "a public NCBI file the withheld MANE v1.5 acquisition record of 2026-11-19 acquired (MANE.GRCh38.v1.5.protein_coding_genes_not_in_mane.txt.gz; MD5 39f7612f11d2a338f150b234fde81ae7); its address and digests are public, its storage location is not",
+      "reference": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.5/MANE.GRCh38.v1.5.protein_coding_genes_not_in_mane.txt.gz",
+      "role": "upstream_product",
+      "route": "upstream",
+      "sha256": "33cadb40400b63d744e6de1fe8f1d2f67f77a119cd2a58f6fb9ee0c9771af953",
+      "size": 2024
+    },
+    {
+      "dated": "2026-11-28",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision3/verify_pairs.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "33f78d4ebc48b71a0e17ea7248bbdf1674d0a8ea910415be051261f2aef24d5d",
+      "size": 8808
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/binding_inputs/v32_pc_transcripts"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "GENCODE release 32 product gencode.v32.pc_transcripts.fa.gz; the acquisition URL is not recorded in F0 or F1, so no exact upstream reference is claimed",
+      "reference": "",
+      "role": "upstream_product",
+      "route": "custody",
+      "sha256": "34a37d17b102eb3769fe3ce7556c2f1e5d2b1560bbb39eea764f183cc8256b0f",
+      "size": 42943152
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [
+        {
+          "name": "GVC_shadow_comparison_v3/PROTOCOL.md",
+          "sha256": "f510fe5b1ca9a2637344afb90260b9f9ed9b6d67d981c6aee3a948a78d1b67f4",
+          "size": 4796
+        },
+        {
+          "name": "GVC_shadow_comparison_v3/README.md",
+          "sha256": "5596126b6f38d84658be46e02351fa75fc72aaab95c7db17655151018a512bd8",
+          "size": 5729
+        },
+        {
+          "name": "GVC_shadow_comparison_v3/gtf_census.json",
+          "sha256": "9416bc67cd6ab02ab91f7a074e413e63ba7d65c1b048f649e71a3824635d0c57",
+          "size": 1973
+        },
+        {
+          "name": "GVC_shadow_comparison_v3/gtf_census.py",
+          "sha256": "b6134fdd20af55bda127134e97a8a97f2ad25f50202cb23c62464e2edd923299",
+          "size": 3547
+        },
+        {
+          "name": "GVC_shadow_comparison_v3/locus_plan.py",
+          "sha256": "3e02565ff8cdb170b368740488ece12c961a6e9251e3298226813bb708f53efe",
+          "size": 6852
+        },
+        {
+          "name": "GVC_shadow_comparison_v3/mutation_check.py",
+          "sha256": "ac8fed8ddbc11cfb547daf23540dd15df91e9e9f00011f6530e5abc23f330690",
+          "size": 1962
+        },
+        {
+          "name": "GVC_shadow_comparison_v3/operations-register.patch",
+          "sha256": "bc317a1348aac58eed817cdffcbb37c99fe1b358e669c8151a089cddf85f04eb",
+          "size": 2425
+        },
+        {
+          "name": "GVC_shadow_comparison_v3/test_locus_plan.py",
+          "sha256": "cc67ef61714d16164b2679a932f5d4aee722b1d0d619ed96fc2c81f95557d17c",
+          "size": 2929
+        },
+        {
+          "name": "GVC_shadow_comparison_v3/test_revision3.py",
+          "sha256": "e1e69cb5088581565d672cccf79d5de4f9d5365d3a220edbefea48fa0c87400c",
+          "size": 5911
+        },
+        {
+          "name": "GVC_shadow_comparison_v3/test_verifier.py",
+          "sha256": "94344090f2941a53f8b18f4a69d6b666ddc31d3beed366183841f367df7d1bd4",
+          "size": 3787
+        },
+        {
+          "name": "GVC_shadow_comparison_v3/verify_pairs.py",
+          "sha256": "33f78d4ebc48b71a0e17ea7248bbdf1674d0a8ea910415be051261f2aef24d5d",
+          "size": 8808
+        }
+      ],
+      "named_by": [
+        "F0:/superseded/GVC_shadow_comparison_v3.zip/archive_sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision3/GVC_shadow_comparison_v3.zip"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "archive",
+      "route": "repository",
+      "sha256": "3613c666e65189802077f4f3f06cf0c4d3272972e3d23ec505b120a75ea27f27",
+      "size": 21721
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [
+        {
+          "name": "freeze_anchor.py",
+          "sha256": "c82aab2d053b12b40a6506c0910ea2af45ffcd08a5de95012a444204a64ee8ee",
+          "size": 3176
+        },
+        {
+          "name": "interaction_oracle.py",
+          "sha256": "3cf3b531f95bd15ba7668d207e1b07c820800683b4e99d29357083a745703376",
+          "size": 2184
+        },
+        {
+          "name": "test_candidate.py",
+          "sha256": "d0216380b3a87b777a86317b99ee4a982715c4e61383c68d1973e45333a8194a",
+          "size": 780
+        },
+        {
+          "name": "test_freeze.py",
+          "sha256": "2cfe43da7ec9b5ced55be888571fcef34a6d08635f5329ce5279d89168ca6a74",
+          "size": 3393
+        },
+        {
+          "name": "verify_candidate.py",
+          "sha256": "cc93754a5ec1efd3eecc441e44ac32fd64bfc70f9c047baf4b311d905879d113",
+          "size": 1214
+        },
+        {
+          "name": "README.md",
+          "sha256": "b5a245ad4cc56ac29e1d69f0205cb2d11876fa2b412932a0c7d7a535f2a05e88",
+          "size": 3340
+        },
+        {
+          "name": "revision3-pins.json",
+          "sha256": "8497750dea08ed2cd72e3f14a2e537b1be11b4345958624956de9ab86fe1679a",
+          "size": 1363
+        }
+      ],
+      "named_by": [
+        "F0:/review_tools/archive_sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/review-tools/GVC_an_freeze_review.zip"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "archive",
+      "route": "repository",
+      "sha256": "372d4b379f56679206e2494b9b7a37a1443471a96b1fd1506cb4e1398c885786",
+      "size": 7736
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/candidates/decompressed_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream candidates.jsonl (decompressed); hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "39a9caf5f4719e4f1b934a6e7e6f3a327d098e72bb1fa472e87172576d785052",
+      "size": 48655370
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/code/test_recheck.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/tests/test_recheck.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "3a6c45870740e5c60d9b1d675e1a66cfb90335a345da5629dbed8cd6e4bcd78a",
+      "size": 3508
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "1385a4724323251e2569f6ef8b5ce8ecfd337f07",
+      "members": [
+        {
+          "name": "README.md",
+          "sha256": "5596126b6f38d84658be46e02351fa75fc72aaab95c7db17655151018a512bd8",
+          "size": 5729
+        },
+        {
+          "name": "PROTOCOL.md",
+          "sha256": "f510fe5b1ca9a2637344afb90260b9f9ed9b6d67d981c6aee3a948a78d1b67f4",
+          "size": 4796
+        },
+        {
+          "name": "operations-register.patch",
+          "sha256": "81d5bb00e4016497948818cd36862a40c605cf68382fd6e200233fe689ce9b2e",
+          "size": 2089
+        },
+        {
+          "name": "locus_plan.py",
+          "sha256": "93570162b6a75cbe8d509604df44017fe732b191d8ce97ad6d1cb6e21699cc59",
+          "size": 5059
+        },
+        {
+          "name": "test_locus_plan.py",
+          "sha256": "445718afc76abb28e7e9ee8f60c4daa97a30c5a5b51269b09838e2b24cc2ce71",
+          "size": 2709
+        },
+        {
+          "name": "verify_pairs.py",
+          "sha256": "42c6ea3d2db142c3a6e5f2f26b0ca26102e195a4407a86c3c8a8f34f12ddd7e8",
+          "size": 6680
+        },
+        {
+          "name": "test_verifier.py",
+          "sha256": "94344090f2941a53f8b18f4a69d6b666ddc31d3beed366183841f367df7d1bd4",
+          "size": 3787
+        }
+      ],
+      "named_by": [
+        "F0:/superseded/GVC_shadow_comparison_v2.zip/archive_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "superseded revision 2; no claim depends on it; hash reference by default (owner ruling: archives not reviewed member by member are not published)",
+      "reference": "",
+      "role": "archive",
+      "route": "custody",
+      "sha256": "3b115e725bb5016cfc6706608be948754721e897de5ff4b46388f1f7c7d1f53a",
+      "size": 14275
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1interaction_oracle.py",
+        "F0:/review_tools/members/interaction_oracle.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/interaction_oracle.py",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/review-tools/interaction_oracle.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "3cf3b531f95bd15ba7668d207e1b07c820800683b4e99d29357083a745703376",
+      "size": 2184
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/openssl-version.txt",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/openssl-version.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "3dddbb963de0dd1ae91f721d7881270a239dc3c44f44852f533a2ac06998651d",
+      "size": 721
+    },
+    {
+      "dated": "2026-11-28",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision3/locus_plan.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "3e02565ff8cdb170b368740488ece12c961a6e9251e3298226813bb708f53efe",
+      "size": 6852
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/f0/anchor_record/sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/freezes/F0_ANCHOR_RECORD.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "3fcc2ebc0ea3951c49b772e34b88abbe225b20c316b4de45167a8a66ac760006",
+      "size": 3791
+    },
+    {
+      "dated": "2026-11-28",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "799509357fd93f79a62290f57121ca5dd8473932",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "a member of the withheld revision-2 archive (verify_pairs.py)",
+      "reference": "",
+      "role": "code",
+      "route": "custody",
+      "sha256": "42c6ea3d2db142c3a6e5f2f26b0ca26102e195a4407a86c3c8a8f34f12ddd7e8",
+      "size": 6680
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F0:/inputs/run15_june6_metadata/meta_test.parquet/sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the Run 15 June 6 cohort metadata (meta_test.parquet); row-identified, holds the historical score column",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "43fe2694a662935aa94a401375d3886901ff4af743d5461c956843b33c7a7295",
+      "size": 14627756
+    },
+    {
+      "dated": "2026-11-28",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "3febe7384b713a2f1d9efb9304a23e6cf75b3f22",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "a member of the withheld revision-2 archive (test_locus_plan.py)",
+      "reference": "",
+      "role": "test",
+      "route": "custody",
+      "sha256": "445718afc76abb28e7e9ee8f60c4daa97a30c5a5b51269b09838e2b24cc2ce71",
+      "size": 2709
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-pass/attempts.jsonl"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "488399fe39d82f51b7c832839c50c29e66bbdf5cfe9c310f2f45350f89c6fc97",
+      "size": 1250
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [
+        {
+          "name": "GVC_shadow_comparison_v4/AMENDMENTS.md",
+          "sha256": "f76f16ae795b5603ff44d8791989c9e4031badfb9e08d695dd03646e842edc4b",
+          "size": 7108
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/PROTOCOL.md",
+          "sha256": "f510fe5b1ca9a2637344afb90260b9f9ed9b6d67d981c6aee3a948a78d1b67f4",
+          "size": 4796
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/README.md",
+          "sha256": "5596126b6f38d84658be46e02351fa75fc72aaab95c7db17655151018a512bd8",
+          "size": 5729
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/chrm_control.json",
+          "sha256": "1de8f59210f3e0a15aabf35ba69576a7902c84905702f8740b85b7438ed9bea8",
+          "size": 369
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/chrm_control.py",
+          "sha256": "2111406d24a8c87da2ffccdb8f8e97043dc0b8355b332a8ce235aa70a45648b8",
+          "size": 2179
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/gtf_census.json",
+          "sha256": "9416bc67cd6ab02ab91f7a074e413e63ba7d65c1b048f649e71a3824635d0c57",
+          "size": 1973
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/gtf_census.py",
+          "sha256": "b6134fdd20af55bda127134e97a8a97f2ad25f50202cb23c62464e2edd923299",
+          "size": 3547
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/interaction_oracle.py",
+          "sha256": "3cf3b531f95bd15ba7668d207e1b07c820800683b4e99d29357083a745703376",
+          "size": 2184
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/locus_plan.py",
+          "sha256": "5370b9df2eb0f0050a911fa3b31e6c54ec054ee2ec82a5c3159f48915d028b1f",
+          "size": 6909
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/mutation_check.py",
+          "sha256": "c97bb1c43dbc2e28da11790594aa1a5938b1975f5dbe75848840ad0e9e3739d1",
+          "size": 3639
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/operations-register.patch",
+          "sha256": "bc317a1348aac58eed817cdffcbb37c99fe1b358e669c8151a089cddf85f04eb",
+          "size": 2425
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/sensitivity.py",
+          "sha256": "15280799105d52381a8c8259fe6150841d6e4eec8c68c2b8e218d4a90e450aac",
+          "size": 3815
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/test_locus_plan.py",
+          "sha256": "cc67ef61714d16164b2679a932f5d4aee722b1d0d619ed96fc2c81f95557d17c",
+          "size": 2929
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/test_revision3.py",
+          "sha256": "2d7f7d795ec308154eb75896e991b5ae807bdfa923160cc9ce39c71f796262da",
+          "size": 5965
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/test_revision4.py",
+          "sha256": "9c115d833a8ae4029e5bdb1b3bb1c4a698efa1dafd68ef7aa03ca7e35246a69a",
+          "size": 3992
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/test_sensitivity.py",
+          "sha256": "c87155cb6e28e7b10082952b076ec50f6ae5e0e3e614b3b8e7774ba718058a55",
+          "size": 2215
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/test_verifier.py",
+          "sha256": "5c48e20d2399f802d5ffb8a7535c66d6c2c6116ff198f1e724076316a1677e59",
+          "size": 4331
+        },
+        {
+          "name": "GVC_shadow_comparison_v4/verify_pairs.py",
+          "sha256": "03f6be55958d2e1144b3e55c777fe9783b6ecc830a0b538d327c7fa29ecec411",
+          "size": 9788
+        }
+      ],
+      "named_by": [
+        "F0:/candidate/archive_sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/GVC_shadow_comparison_v4.zip"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "archive",
+      "route": "repository",
+      "sha256": "4d7ada93b940878521710a821841f9a6cc65c5ebb013afe88979d4955600f484",
+      "size": 33418
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/release_check_tool/sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/release_check.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "51afc0fe9769549ce780d1423f897d0b174963eeffefab310f91b0860b390dd4",
+      "size": 2207
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage1/outputs/exclusions.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/exclusions.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "528624e29e204f422f344bb928b718329d4cf50cb8740d847a89c4184a9776bb",
+      "size": 28
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/receipt-sha256.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "52d82dc8defc660b05064a4177b7ee8eba1f3faaeff002dcb9f20fd4c558a1cc",
+      "size": 1456
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1locus_plan.py",
+        "F1:/stage1/planner/sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/locus_plan.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "5370b9df2eb0f0050a911fa3b31e6c54ec054ee2ec82a5c3159f48915d028b1f",
+      "size": 6909
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1README.md"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/README.md",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision3/README.md"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "protocol",
+      "route": "repository",
+      "sha256": "5596126b6f38d84658be46e02351fa75fc72aaab95c7db17655151018a512bd8",
+      "size": 5729
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/issue-body.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "573eb198656bed8fc81d98de3fef26435060db7446f454b32dd062f31f6fdd42",
+      "size": 354
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/binding_inputs/canonical_segments"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the per-transcript coding-segment table derived from GENCODE v32 (cds_segments_af.tsv); hash reference by default",
+      "reference": "",
+      "role": "derived_product",
+      "route": "custody",
+      "sha256": "58c5597233a2beaabc50934d1198cd22c6da14a460fb3a8d1a77865a33d5d6f5",
+      "size": 12995207
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the per-row score-pass stream 10.jsonl.gz; carries publisher scores, whose redistribution awaits the owner's decision under the source-rights policy",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "5a2c6807cc913733675557a60fa033b071e7e4aa20d653e1855a8968c5f33659",
+      "size": 16933344
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/binding_authority_modules/codec.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/crosswalk/gvc_stage2b_aj/codec.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "5baa6faa5234ef0b5b9a6804a21b1d2de169c293c02f27086e00e7f880e84180",
+      "size": 4888
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/arm_00_prescore/decompressed_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream arm_00_prescore.jsonl (decompressed); hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "5bca44c97307a006dfa680c7b09acdd1e418941cb3b1a2fc1086d1c94548a729",
+      "size": 224006262
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1test_verifier.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/test_verifier.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "5c48e20d2399f802d5ffb8a7535c66d6c2c6116ff198f1e724076316a1677e59",
+      "size": 4331
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-pass/manifest.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "5fb0836ababa579375136b309fb179c375632509e11b49b23cb0d98754e9997e",
+      "size": 706
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the per-row score-pass stream 01.jsonl.gz = 11.jsonl.gz; carries publisher scores, whose redistribution awaits the owner's decision under the source-rights policy",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "6110638f27cb4112ea44102b9619492d10c4247e891e558d0eb6fad03330aa8f",
+      "size": 76477559
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/code/mutation_stage2.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/mutation_stage2.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "669ae9d8d8e4fe65933d47ea300fb4bbffbe55973a55a06529f9f959c3a7240f",
+      "size": 3039
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/population_prescore/gz_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream population_prescore.jsonl.gz; hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "670e244f436968fad4a22c5d287e017b2752062ebce9cebeed7dfcd80aa044f4",
+      "size": 75484095
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/grch38_fasta/bases_receipts/receipt_1_10_11_12_13_14_15_16_17.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/genome/receipt_1_10_11_12_13_14_15_16_17.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "6c156ab804c98eefbfcf817ca1a1f7ee082a9ac6f71f278285d64a97dad43f2e",
+      "size": 7407
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/amendments/A4/files/A4.md"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/a4/A4.md"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "protocol",
+      "route": "repository",
+      "sha256": "6ce75a4e91eb72e0251445136a86198d1b47352e2d0c02804113ed24dd434544",
+      "size": 4183
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/F1.tsq"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "timestamp_request",
+      "route": "repository",
+      "sha256": "70043330dc00a069c5c82efdabb0609e7570df7e5960ab3c5ee50ec05fd7040b",
+      "size": 69
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-pass/SHA256SUMS"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "711fefb007d5d5b47819432db47e5d68388e45559eb7508ca6421d4d042c4ac2",
+      "size": 1179
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/mane_v1_5/ensembl_genomic_gtf_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "an upstream annotation product",
+      "reference": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.5/MANE.GRCh38.v1.5.ensembl_genomic.gtf.gz",
+      "role": "upstream_product",
+      "route": "upstream",
+      "sha256": "71d4b3c89c9d948683bf0db5d81b00d9ae9f3b943177b74cbd87e68f08e34d66",
+      "size": 8634035
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/freezes/F1_GVC-SHADOW-RUN15-0606.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "freeze",
+      "route": "repository",
+      "sha256": "73ad951ff4848741c717cbdbcb568e73029b352182ef9504432e473c19e38990",
+      "size": 17509
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/f0/tsq_sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/F0.tsq"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "timestamp_request",
+      "route": "repository",
+      "sha256": "73e0797058f6a4969464fd60a76547787f31ce1df3e65c46ed4d504ae561b9ce",
+      "size": 69
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/arm_10_prescore/gz_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream arm_10_prescore.jsonl.gz; hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "7955e65120900f01249ec566b4d3024e92f4f348fa197f651c7b40251ac67406",
+      "size": 15483776
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/grch38_fasta/bases_receipts/hash_start.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/genome/hash_start.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "7e84c8fd341db9ba4744088abaf7213668009a38af1f28844abcb92d5250ae9e",
+      "size": 677
+    },
+    {
+      "dated": "2026-11-28",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "43385745604dddcc03b844b1fcc0b185859fe170",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "a member of the withheld revision-2 archive (operations-register.patch)",
+      "reference": "",
+      "role": "protocol",
+      "route": "custody",
+      "sha256": "81d5bb00e4016497948818cd36862a40c605cf68382fd6e200233fe689ce9b2e",
+      "size": 2089
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/mane_v1_5/crosscheck/mane_crosscheck.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/mane/mane_crosscheck.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "83b5f5e4071d62960b89b8149654524fb7e5a502f45fd1843ba6df44491c818c",
+      "size": 7866
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/am_extract/decompressed_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream am_extract.tsv (decompressed); hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "83ebf53da417884737446d2257dbd2b415a9523a8b25327df93d23296fbb93de",
+      "size": 12705206
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F0:/inputs/gencode_v50_annotation_chr/sha256",
+        "F1:/inputs/gencode_v50_annotation_chr"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "an upstream annotation product",
+      "reference": "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50/gencode.v50.annotation.gtf.gz",
+      "role": "upstream_product",
+      "route": "upstream",
+      "sha256": "83fba3e9b03f0b8c958f3595c6c350adc55f468abf8b0e47b6d5284cfe13a453",
+      "size": 124527720
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/review_tools/members/revision3-pins.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/review-tools/revision3-pins.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "configuration",
+      "route": "repository",
+      "sha256": "8497750dea08ed2cd72e3f14a2e537b1be11b4345958624956de9ab86fe1679a",
+      "size": 1363
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-pass/score_pass_receipt.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "84d0672d3b1e738b373bde7dd78e02c163b13aeed3fff1f4783045192b6c85e1",
+      "size": 2714
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/adjudication/decompressed_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream adjudication.jsonl (decompressed); hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "85872ef91a41408710fac684404a9467512b26833660efa5845997bfe8ce9802",
+      "size": 69872695
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/amendments/A4/files/adjudication.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/a4/adjudication.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "8656599ad3d4878a84c67e3c20280864e5d87643ac5051bb471da8a145b61bc7",
+      "size": 7249
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage1/outputs/observation_manifest.jsonl"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "a row-identified Stage 1 stream (observation_manifest.jsonl, decompressed); cohort membership, hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "88229ae7f9f999e699b58a7b3a10afbc91ba368e8694484e3dae44099827084a",
+      "size": 189236657
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/score_reader/script_sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-reader/score_pass.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "8c35859bf4da16cf3e248b8adf19f6a73c8b1f44c05468857380d4c80e567881",
+      "size": 17672
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/binding_authority_modules/facts_independent.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/crosswalk/gvc_stage2b_aj/facts_independent.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "8d639ce2ed75912a2888bb15e26e8e3b820318809ecd8ffcc9022fe0e15faffc",
+      "size": 11065
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/binding_authority_modules/policy4.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/crosswalk/gvc_stage2b_aj/policy4.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "90675a87f86acfd034c18394bcb056153bdccf4d784ddf65da682b1f54997c82",
+      "size": 28068
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/github-comment-registration-7255786451.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "registration_capture",
+      "route": "repository",
+      "sha256": "9165e197b59fd2f489c9b77e191d1041eadf01c7c6cc431ed715da541c226571",
+      "size": 297
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/F1.tsr"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "timestamp_reply",
+      "route": "repository",
+      "sha256": "916b92efe63ceb1438b573d3750bd6519d183fac766d6bf999f5ae3b3003a2ce",
+      "size": 4642
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/mane_v1_5/crosscheck/crosscheck.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/mane/crosscheck.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "9171e26e61e09c7ae5bdf439c9140eacf617f1317d098c4f9c09f981bb64ff93",
+      "size": 2267
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/f0-active-check.json"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "92ce7ea5cae574d28270ea3779ba2d6f3fb69f08ac965eb3e0ba4dae487211c5",
+      "size": 735
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/independent_recheck/sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/recheck_report.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "9303494c737ef5ad18b9cc8cd5ed82e62b68444004dd13400aaf96efd4563062",
+      "size": 1066
+    },
+    {
+      "dated": "2026-11-28",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "78bdcf88e25850154839d74119b9be33d46910cb",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "a member of the withheld revision-2 archive (locus_plan.py)",
+      "reference": "",
+      "role": "code",
+      "route": "custody",
+      "sha256": "93570162b6a75cbe8d509604df44017fe732b191d8ce97ad6d1cb6e21699cc59",
+      "size": 5059
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/grch38_fasta/bases_receipts/hash_start_v2.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/genome/hash_start_v2.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "937ece4fae955a6d54820a85b83b2e5e582598dfa0eb7330acfd8d2e32135ceb",
+      "size": 677
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage1/code/recheck_stage1.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/code/recheck_stage1.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "939a656c1487cf9dac6cd27d23de044aae20b026c966befd2d048f2bdeb10b9d",
+      "size": 1911
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1gtf_census.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/gtf_census.json",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision3/gtf_census.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "census",
+      "route": "repository",
+      "sha256": "9416bc67cd6ab02ab91f7a074e413e63ba7d65c1b048f649e71a3824635d0c57",
+      "size": 1973
+    },
+    {
+      "dated": "2026-11-28",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision3/test_verifier.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "94344090f2941a53f8b18f4a69d6b666ddc31d3beed366183841f367df7d1bd4",
+      "size": 3787
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/binding_authority_modules/sources.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/crosswalk/gvc_stage2b_aj/sources.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "966197f7efd25d6f17a92b552331002b8d4e642a1251b2b74dd253d30621f4a7",
+      "size": 8086
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/token-details.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "969119e873b41ccff7a148d3af0c851ef952a2063fc9923edd7001fc05141ccf",
+      "size": 716
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/manifest.sha256"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "994bb96256726fea8e76ba9d3ea607cd8460484e48df0f2c5c9275674a616be8",
+      "size": 65
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/evidence/decompressed_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream evidence.jsonl (decompressed); hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "99df0e491c98725d869ce5c57cf7468c4d95eec3988baa32f0f82016cda6614a",
+      "size": 661376722
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1test_revision4.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/test_revision4.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "9c115d833a8ae4029e5bdb1b3bb1c4a698efa1dafd68ef7aa03ca7e35246a69a",
+      "size": 3992
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/binding_authority_modules/context.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/crosswalk/gvc_stage2b_aj/context.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "9f244dafd2936fa073ff71bbfeb6edf426a0c032efc4b7872f1380a9834f0927",
+      "size": 13481
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/binding_authority_modules/translation.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/crosswalk/gvc_stage2b_aj/translation.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "a19851015b443e13f62f578b24e34591eab3add2e78519295294ddf0bbd3ba1b",
+      "size": 3296
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-pass/freeze_anchor_sandbox.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "a4f9dd4f153c90aeddc53867151bb0f32d4dd502ce96bf0def964c52a890b68d",
+      "size": 1205
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/partition_aj.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/crosswalk/partition_aj.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "a5de56e2a8c9b439038d9ddaf1902c046b8c582691a5c5b39f701ff111848f6b",
+      "size": 8794
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/f0/root_der_sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/root.der",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/root.der"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "trust_anchor",
+      "route": "repository",
+      "sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+      "size": 2051
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/am_extract/gz_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream am_extract.tsv.gz; hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "a839d8c9ab1323394e5594be6043674591157718f675843c2371111d89aff74d",
+      "size": 2634875
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/grch38_fasta/bases_receipts/hash_end_v2.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/genome/hash_end_v2.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "a9d33c9eaa2c0248d94a0b8ec64812fa2d9783830c0086e336fa1aa3258861ad",
+      "size": 677
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage1/outputs/planner_input.tsv"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "a row-identified Stage 1 stream (planner_input.tsv, decompressed); cohort membership, hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "aab97a611edea84bb8ab29b0eae117f7522d12e75127b31be462371fe8b7954d",
+      "size": 34718651
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/population_prescore/decompressed_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream population_prescore.jsonl (decompressed); hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "ab052bbed3c7733902c8db7c3286d7b5f8fcfa7ff523545cc08377892b0aac1a",
+      "size": 286331076
+    },
+    {
+      "dated": "2026-11-28",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision3/mutation_check.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "ac8fed8ddbc11cfb547daf23540dd15df91e9e9f00011f6530e5abc23f330690",
+      "size": 1962
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/arm_10_prescore/decompressed_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream arm_10_prescore.jsonl (decompressed); hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "b01d9b2edc150914c7fa72b1a513a23ed9280af08431aed797e438f746fa64ac",
+      "size": 224011197
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/review_tools/members/README.md"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/review-tools/README.md"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "protocol",
+      "route": "repository",
+      "sha256": "b5a245ad4cc56ac29e1d69f0205cb2d11876fa2b412932a0c7d7a535f2a05e88",
+      "size": 3340
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1gtf_census.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/gtf_census.py",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision3/gtf_census.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "b6134fdd20af55bda127134e97a8a97f2ad25f50202cb23c62464e2edd923299",
+      "size": 3547
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/grch38_fasta/bases_receipts/receipt_18_19_2_20_21_22_3_4_5_6_7_8_9_MT_X_Y.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/genome/receipt_18_19_2_20_21_22_3_4_5_6_7_8_9_MT_X_Y.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "bb6450bff5d830f18e9494834cbafaf913d0b359887ee76685af13b7cda339b0",
+      "size": 12506
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1operations-register.patch"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/operations-register.patch",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision3/operations-register.patch"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "protocol",
+      "route": "repository",
+      "sha256": "bc317a1348aac58eed817cdffcbb37c99fe1b358e669c8151a089cddf85f04eb",
+      "size": 2425
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/partition_aj.tsv"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the frozen transcript crosswalk table; hash reference by default (its aggregate receipt partition_aj.json is published)",
+      "reference": "",
+      "role": "derived_product",
+      "route": "custody",
+      "sha256": "bd102f6c14d84567253c06f274cdfe3e9f8ee13222a97d7f56e142b0326a5dbe",
+      "size": 6158178
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/binding_authority_modules/isolation.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/crosswalk/gvc_stage2b_aj/isolation.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "bdc92ba38f7d02b82c20c16c57953d69f9a1555fedfa0aa4e7f2e6cfb7bd11c9",
+      "size": 1966
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-pass/tsr_independent_F1.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "be65d36cf0313838ec1d6d4b305a5d9f4382015a7e2291421b6c18bf0b758fa3",
+      "size": 1148
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage1/outputs/choice_ledger.jsonl"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "a row-identified Stage 1 stream (choice_ledger.jsonl, decompressed); cohort membership, hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "bee611733042067e021cf6735725082e6803460953e1c2dcc1e0034b6ff2c9e7",
+      "size": 304266394
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/freeze-anchor-verify.json"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "bf215e8cfa357d5d86c1433a39a8ca67fd4dd9b868d1203f2121892f8505a6e9",
+      "size": 1248
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/http-status.txt",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/http-status.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "c11e3f4837efde2441e23a7b9da02131f53bf59fddeb7147c4ab81afe400460f",
+      "size": 4
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/SHA256SUMS"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "c6bead3e4034c91e88f1f080a0c776d5f3bd49847f7cd00ab53680c07327b489",
+      "size": 1613
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/review_tools/members/freeze_anchor.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/review-tools/freeze_anchor.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "c82aab2d053b12b40a6506c0910ea2af45ffcd08a5de95012a444204a64ee8ee",
+      "size": 3176
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1test_sensitivity.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/test_sensitivity.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "c87155cb6e28e7b10082952b076ec50f6ae5e0e3e614b3b8e7774ba718058a55",
+      "size": 2215
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1mutation_check.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/mutation_check.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "c97bb1c43dbc2e28da11790594aa1a5938b1975f5dbe75848840ad0e9e3739d1",
+      "size": 3639
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/curl-version.txt",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/curl-version.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "cbb385b1385618d7e105c885f73ce5782bc64b86b9a9b239ae0422397df8e152",
+      "size": 470
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1test_locus_plan.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/test_locus_plan.py",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision3/test_locus_plan.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "cc67ef61714d16164b2679a932f5d4aee722b1d0d619ed96fc2c81f95557d17c",
+      "size": 2929
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/binding_authority_modules/translator.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/crosswalk/gvc_stage2b_aj/translator.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "cc83a02f40ed4cbe125b7b8f56408600490a18fcc133fe670a71628e2f17757a",
+      "size": 5112
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/review_tools/members/verify_candidate.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/review-tools/verify_candidate.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "cc93754a5ec1efd3eecc441e44ac32fd64bfc70f9c047baf4b311d905879d113",
+      "size": 1214
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/binding_inputs/v32_translations"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "GENCODE release 32 product gencode.v32.pc_translations.fa.gz; the acquisition URL is not recorded in F0 or F1, so no exact upstream reference is claimed",
+      "reference": "",
+      "role": "upstream_product",
+      "route": "custody",
+      "sha256": "cfc212cfa28022ec4a31e04e9b4377b04a6d1fc13343afb7fc9f651f82954704",
+      "size": 11643034
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/review_tools/members/test_candidate.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/review-tools/test_candidate.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "d0216380b3a87b777a86317b99ee4a982715c4e61383c68d1973e45333a8194a",
+      "size": 780
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/mane_v1_5/summary_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "an upstream annotation product",
+      "reference": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.5/MANE.GRCh38.v1.5.summary.txt.gz",
+      "role": "upstream_product",
+      "route": "upstream",
+      "sha256": "d10ace2720681a3b2e0eefd9da4f551274a6b4141ac9bfd6a2565dfb6e9ad55c",
+      "size": 1115288
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/code/find_ambiguous.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "d2a9a3622021ad32d8deae6d9a9f95800cc7e1c3bc78a0a487a6ef7c826f0602",
+      "size": 625
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F0:/inputs/run15_june6_metadata/meta_train.parquet/sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the Run 15 June 6 cohort metadata (meta_train.parquet); row-identified, holds the historical score column",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "d2c733940331479d0c92e1ce833c6f2dabe73a4b7239664a8904f82e4aa027a1",
+      "size": 49374531
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/verify-manifest.txt",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/verify-request.txt",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/verify-manifest.txt",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/verify-request.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "d3f8f3445b2b06c195c47c3c133e80ca2be42da7e469562eaa1187f40aa45d67",
+      "size": 92
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/code/recheck_stage2.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/recheck_stage2.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "d48fb4c46f4a8356c586d5d31106ee83582cbd52cdc48f57768ea0dc5266e2e3",
+      "size": 14639
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/code/stage2.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/stage2.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "d7a52d4d41a06c416991ac292823e61e61e42d73673829492fae7f2b52fb0f57",
+      "size": 39210
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/candidates/gz_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream candidates.jsonl.gz; hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "d95ee34c6601f51a42dca4e78c81bb5b07dee3dc17db4b6732b457a1bb4a9f09",
+      "size": 3636907
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/code/fixture.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/tests/fixture.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "da202fe64ce4356009c2fceac0d7030a9cc689d287f1916954fd1862ae73f185",
+      "size": 14581
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/binding_inputs/v32_gtf"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "GENCODE release 32 product gencode.v32.annotation.gtf.gz; the acquisition URL is not recorded in F0 or F1, so no exact upstream reference is claimed",
+      "reference": "",
+      "role": "upstream_product",
+      "route": "custody",
+      "sha256": "da9dc827e9a111c9bde60c55f55b7d37ffebc4649fc01f0745a670240e939ed4",
+      "size": 43097815
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-pass/recheck_score_pass.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "db657995baaa14955ec5741a65df80ac6ced50b5acb28846d4bd746ba6b5d8ab",
+      "size": 4574
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/evidence/gz_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream evidence.jsonl.gz; hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "dd2c31e60067c69c12e56d6c015007464120464e291cf524e6ace3d02e55ac8c",
+      "size": 39685628
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/code/test_stage2.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/tests/test_stage2.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "e076455f41df8e638c31294774d2f7ea7cdaed1bc943730119287a87f96d909f",
+      "size": 13129
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/python-version.txt",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/python-version.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "e0eb4603f9d93305110e89b4e9c46b0d16b76b6c092987e60de2ef9af16c8904",
+      "size": 84
+    },
+    {
+      "dated": "2026-11-28",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision3/test_revision3.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "e1e69cb5088581565d672cccf79d5de4f9d5365d3a220edbefea48fa0c87400c",
+      "size": 5911
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/submitted-at-utc.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "e562e101afb1a5c436882897c12b0be45d4524aca2487a2258b68bc85ccdad6c",
+      "size": 21
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/crosswalk/binding_authority_modules/build4.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/crosswalk/gvc_stage2b_aj/build4.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "e5b74b8c371cb8daea8273760263fd3d1fdbf31f4f6c756779eb4f40864c96c3",
+      "size": 17672
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the per-row score-pass stream population.jsonl.gz; carries publisher scores, whose redistribution awaits the owner's decision under the source-rights policy",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "e676b036e96577709e5985812b9dec658f9f7c16f40a1e4fb917c80c43deeab6",
+      "size": 76694228
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/score_reader/tests/tests~1test_score_pass.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-reader/tests/test_score_pass.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "e7ca95ab0082ba03b03290273211e947d86f21eee3c57bd303011f5f2f5647ea",
+      "size": 12155
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/verify_tsr_independent.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "e939703b7c31d9cceaf31b349be5a8c21da3c7fcacdd555ce72b99dc772bbf6d",
+      "size": 6099
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/arm_00_prescore/gz_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream arm_00_prescore.jsonl.gz; hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "ebba9db627681852ff78bebd155da2a38a41edfa3804d958f9869586897cc652",
+      "size": 15483550
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F1:/stage2/outputs/arm_01_prescore/decompressed_sha256",
+        "F1:/stage2/outputs/arm_11_prescore/decompressed_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the row-identified Stage 2 stream arm_01_prescore.jsonl (decompressed) = arm_11_prescore.jsonl (decompressed); hash reference by default",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "eed5fea8d3a5017e78a8df2ab31db820b0ec90e855e052b0e43b5211787093ad",
+      "size": 331944737
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/stage1/code/test_stage1.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/code/test_stage1.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "efed037cdb83185e05957efdeeca417e81785fdf40e84573860935f9f67d9f47",
+      "size": 7923
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/grch38_fasta/bases_script/gvc_as_genome_bases.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/genome/gvc_as_genome_bases.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "f09f04e3873fcf57e5e0f9ff2c57119e0432fd36d848bbad384b107faad8ac5b",
+      "size": 8939
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/receipt-sha256.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "f1c58ee0354c9909acdea04ccf46d6e774756209fabe7940c8229e117c277d53",
+      "size": 1518
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/f0/manifest_sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/freezes/F0_GVC-SHADOW-RUN15-0606.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "freeze",
+      "route": "repository",
+      "sha256": "f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d",
+      "size": 8753
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "F0:/inputs/run15_june6_metadata/meta_val.parquet/sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the Run 15 June 6 cohort metadata (meta_val.parquet); row-identified, holds the historical score column",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "f385c6e3be5888afe7cf029df6b60e16ed9108cb7620ce6173b4f939207dfa4b",
+      "size": 7281137
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage1/tsr_independent.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "f3db148b77dac3cd10dbc12a2a7fc5c7e807fe2f283116f7df9a2e2d308f8c3f",
+      "size": 1148
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1PROTOCOL.md",
+        "F0:/protocol/PROTOCOL.md"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/PROTOCOL.md",
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision3/PROTOCOL.md"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "protocol",
+      "route": "repository",
+      "sha256": "f510fe5b1ca9a2637344afb90260b9f9ed9b6d67d981c6aee3a948a78d1b67f4",
+      "size": 4796
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/score_reader/config_sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/score-reader/score_config.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "configuration",
+      "route": "repository",
+      "sha256": "f6a3f93a345e33007a696509667ea30cd02dcf7406d2aba9c6e85f166883bb0e",
+      "size": 1549
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/candidate/members/GVC_shadow_comparison_v4~1AMENDMENTS.md",
+        "F0:/protocol/AMENDMENTS.md"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision4/AMENDMENTS.md"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "protocol",
+      "route": "repository",
+      "sha256": "f76f16ae795b5603ff44d8791989c9e4031badfb9e08d695dd03646e842edc4b",
+      "size": 7108
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f1-anchor/request-details.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "f86a6012873a6d356e940cb06720d6d37c26af6e8295ac400c1d2a1b48055c8d",
+      "size": 301
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/github-registration-88.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "registration_capture",
+      "route": "repository",
+      "sha256": "f9351053cc0003a83605d1de2853ea48d11548c02580b286076131cfb3c1ba45",
+      "size": 249
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/inputs/binding_inputs/canonical_witness_json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/genome/genome_witness_rows_canonical.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "fa173287243cf26d4de4d542859863c40143db658c01bb7b249a03f9ea56b51d",
+      "size": 643
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F1:/f0/tsr_sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/F0.tsr"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "timestamp_reply",
+      "route": "repository",
+      "sha256": "faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7",
+      "size": 4643
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "4b3eb1ddef3d1f40950453a8dd0c3c8ff8e2be01",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the independent recheck's machine-readable result (score-derived aggregates); kept hash-only by owner ruling 2026-11-30 (a compact comparison receipt is preferred in a later unit)",
+      "reference": "",
+      "role": "result",
+      "route": "custody",
+      "sha256": "fc09d001f922be300c7bbda15d698e4f62e8f50e80ddadc10e67bbf1d9dc449b",
+      "size": 2714
+    },
+    {
+      "dated": "2026-11-29",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "db8be5d0487311c5582287792ad4295235d8cace",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "authenticated HTTP transport metadata retained in owner custody (the F0 anchor folder's GitHub issue-creation response; owner ruling 2026-11-29)",
+      "reference": "",
+      "role": "registration_capture",
+      "route": "custody",
+      "sha256": "fd4c2f4854a77063c54ae61f0b3f15096bb29014d35b938b8982b6a6bbf312a3",
+      "size": 4800
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "F0:/superseded/GVC_shadow_comparison_v3.zip/receipt/sha256"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/revision3/RELEASE_CHECK_FAILURE_v3.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "fdf7147b675a8dea5d818508259e6de7423e7e27b6be9a50ffc08c003fe6d68c",
+      "size": 1004
+    }
+  ],
+  "ratios": [
+    {
+      "decimals": 3,
+      "denominator": "supported",
+      "denominator_population": "historically supported nuclear observations (arm 00 reached a publisher row)",
+      "display": "72.916%",
+      "id": "retention",
+      "numerator": "bound",
+      "numerator_population": "historically supported nuclear observations bound in arm 01",
+      "statement": "Retention among historically supported nuclear observations"
+    },
+    {
+      "decimals": 3,
+      "denominator": "supported",
+      "denominator_population": "historically supported nuclear observations (arm 00 reached a publisher row)",
+      "display": "72.917%",
+      "id": "retention_upper",
+      "numerator": "bound_or_unresolved",
+      "numerator_population": "historically supported nuclear observations (arm 00 reached a publisher row), bound or unresolved",
+      "statement": "Retention upper bound (unresolved counted as bound)"
+    },
+    {
+      "decimals": 3,
+      "denominator": "nuclear",
+      "denominator_population": "nuclear observations (contig 1-22, X or Y)",
+      "display": "9.285%",
+      "id": "coverage",
+      "numerator": "bound",
+      "numerator_population": "historically supported nuclear observations bound in arm 01",
+      "statement": "Qualified coverage across all nuclear observations"
+    },
+    {
+      "decimals": 3,
+      "denominator": "lost",
+      "denominator_population": "historically supported nuclear observations that lose support in arm 01",
+      "display": "95.819%",
+      "id": "absent_target_share",
+      "numerator": "reason_no_source_row",
+      "numerator_population": "historically supported nuclear observations whose target transcript has no publisher row at the allele",
+      "statement": "Absent target-transcript row among observations losing support"
+    },
+    {
+      "decimals": 4,
+      "denominator": "bound",
+      "denominator_population": "historically supported nuclear observations bound in arm 01",
+      "display": "0.0246%",
+      "id": "lower_value_share",
+      "numerator": "lower_values",
+      "numerator_population": "historically supported nuclear observations bound in arm 01, value lower",
+      "statement": "Lower selected value among bound observations"
+    },
+    {
+      "decimals": 5,
+      "denominator": "supported",
+      "denominator_population": "historically supported nuclear observations (arm 00 reached a publisher row)",
+      "display": "0.00106%",
+      "id": "unresolved_share",
+      "numerator": "unresolved",
+      "numerator_population": "historically supported nuclear observations left unresolved in arm 01",
+      "statement": "Unresolved share of historical support"
+    },
+    {
+      "decimals": 3,
+      "denominator": "ambiguous_test",
+      "denominator_population": "nuclear observations in a MANE Select ambiguity candidate set, test",
+      "display": "97.283%",
+      "id": "test_ambiguity_concentration",
+      "numerator": "largest_set",
+      "numerator_population": "nuclear observations in a MANE Select ambiguity candidate set, test",
+      "statement": "Largest candidate set's share of test-split ambiguity"
+    },
+    {
+      "decimals": 3,
+      "denominator": "ambiguous",
+      "denominator_population": "nuclear observations in a MANE Select ambiguity candidate set",
+      "display": "64.621%",
+      "id": "largest_set_share",
+      "numerator": "largest_set",
+      "numerator_population": "nuclear observations in a MANE Select ambiguity candidate set, test",
+      "statement": "Largest candidate set's share of all ambiguity"
+    }
+  ],
+  "record_id": "REC-61d096aaf39043cda3a450d1a5ee1251",
+  "role": "execution_measurement",
+  "schema": "gvc.preregistered-study-record",
+  "schema_version": 1,
+  "study": "GVC-SHADOW-RUN15-0606",
+  "trust_anchor": {
+    "fingerprint_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+    "root_der": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/root.der",
+    "root_pem": "records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/f0-anchor/trusted-root.pem"
+  }
+}
