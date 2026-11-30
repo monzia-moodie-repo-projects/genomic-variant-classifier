@@ -1,3 +1,41 @@
+## 2026-11-30 (records, code, tests, documentation) -- the evidence record of study GVC-SHADOW-RUN15-0606
+
+Built on main f34d0a6a (pull request #89). Owner rulings of 2026-11-29 (decision file SHA-256 4a2abac4...) and 2026-11-30
+(decision file SHA-256 38190a10...; each claim's score basis, the alias control's stages): publish one
+score-free evidence family; keep the two GitHub creation responses hash-only; give every object F0 or F1 names a disposition;
+add a machine-checkable claims table; guard the Git objects that become public. No model is fitted, no score is read, aa.3
+(score use) stays closed and scientific training stays refused.
+
+- `records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/` (new; EXECUTION_MEASUREMENT, placed by roles.py): 148 artifacts
+  preserved verbatim (`-text`, STUDY-EVIDENCE-PRESERVED-1) -- F0 and F1, both RFC 3161 (Request for Comments 3161) requests
+  and replies, the approved FreeTSA root, the anchor captures, every stage receipt and census, revision 4 (archive and
+  members), revision 3 (archive and members; the failure record), the review tools, amendment A4, the Stage 1, Stage 2,
+  genome, crosswalk and MANE code, the score-pass reader source and its tests, the score-pass receipts -- and manifest.json:
+  186 objects, each with one route (repository, upstream or custody); 56 hash-only with a reason. The inventory is
+  post-study and says so; F0 and F1 are unchanged. Withheld beyond the first ruling's list, and confirmed by the second: the
+  MANE v1.5 acquisition record of 2026-11-19 (it holds six identifiers of the owner's private cloud storage, the locations of
+  his copies of six public NCBI files); the address and digests of each public file it acquired are inventoried.
+- `repository_records/preregistered_study.py` (new): the typed owner -- construction is validation, strict parse and a byte
+  round trip; four verification stages (exact bytes; the inventory against every digest the freezes name and every archive
+  member; the chronology: both tokens, F1's commitments to F0, the digest-citation lattice; every claim read again from its
+  source); claims, closures and ratios with named populations and a score basis (score-free, prior-known, score pass); a
+  closure relating a prior-known count to score-free counts without a score-pass count between them is refused; the reader
+  guide's table rendered from the record.
+- `repository_records/timestamp_token.py` (new): verification of the study's RFC 3161 tokens with the standard library only, for
+  the certificate and signature profile they use (strict DER; RSA PKCS #1 v1.5 and ECDSA P-256/P-384), because the locked
+  train-test environments carry neither `cryptography` nor `asn1crypto`; not a general RFC 3161 or certificate-path validator.
+- `repository_records/publication_guard.py` (new): the owner's `verify_public_tree`, extended -- every commit of a range, the
+  whole object store, every new blob for the withheld captures' header names (plain, lower-cased, base64 at each alignment),
+  for any run of 64 or more bytes shared with their header blocks that was not already public, and for the private storage
+  identifiers, derived at run time; withheld blob ids computed without writing an object. A pass means the declared detectors
+  found nothing; it complements the reading of every published artifact.
+- docs/measurements/MEASUREMENT_2026-11-30_run15-shadow-evidence-family-reader-guide.md (new): the three claims (chronology
+  offline, with the root fingerprint obtained outside the tree; the method and its synthetic behaviour; the cohort replay's
+  controlled inputs) and the claims table. The 2026-11-29 measurement gains a dated addendum; its section 7 is kept as merged.
+- docs/ROADMAP.md: version v13; the 1D-1c.2B row; section 6, the shadow-record delivery's observed times (V1 1:57:42 with
+  3,985 targeted tests passed, measured; the prepared 3,991 superseded); section 10. README.md: the status date and the record.
+- 9,737 -> 9,800 collected (+63 / -0; tests/EXPECTED_SUITE_SIZE).
+
 ## 2026-11-29 (documentation) -- the Run 15 AlphaMissense four-arm feature shadow comparison measured; the operational register
 
 Built on main 4c051db9 (pull request #87). Two commits: the operational register, applied unchanged from the patch the study's
@@ -26,7 +64,8 @@ refused.
   status date and the study.
 - Research code and machine evidence stay outside the repository, cited by SHA-256: the per-row streams carry publisher
   scores, whose redistribution awaits the owner's decision under the source-rights policy. aa.3 (score use) stays closed;
-  Run 15 stays INVALIDATED_EVALUATION.
+  Run 15 stays INVALIDATED_EVALUATION. (Merged 2026-11-30, pull request #89, main f34d0a6a; the score-free evidence was
+  published the same day, entry above.)
 
 ## 2026-11-27 (documentation and one test file) -- the research scope stated; the README's package list complete and checked
 

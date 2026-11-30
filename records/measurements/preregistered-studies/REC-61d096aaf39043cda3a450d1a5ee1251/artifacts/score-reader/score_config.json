@@ -1,0 +1,38 @@
+{
+ "layout": {
+  "alphamissense": "alphamissense/AlphaMissense_hg38.tsv.gz",
+  "freeze_anchor": "tools/freeze_anchor.py",
+  "meta_test": "run15/meta_test.parquet",
+  "meta_train": "run15/meta_train.parquet",
+  "meta_val": "run15/meta_val.parquet",
+  "sensitivity": "tools/sensitivity.py",
+  "stage2_dir": "stage2",
+  "tsa_root": "tsa/trusted-root.pem",
+  "verify_pairs": "tools/verify_pairs.py"
+ },
+ "openssl": "openssl",
+ "pins": {
+  "alias_control": {
+   "test": 109,
+   "train": 618,
+   "val": 260
+  },
+  "alphamissense": "0516cfd71c0767ac8f9c469252d429000e94e02c008b6e3a46d4b4646fcd3475",
+  "am_data_rows": 71697556,
+  "f0_manifest": "f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d",
+  "f0_tsr": "faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7",
+  "freeze_anchor": "c82aab2d053b12b40a6506c0910ea2af45ffcd08a5de95012a444204a64ee8ee",
+  "meta_test": "43fe2694a662935aa94a401375d3886901ff4af743d5461c956843b33c7a7295",
+  "meta_train": "d2c733940331479d0c92e1ce833c6f2dabe73a4b7239664a8904f82e4aa027a1",
+  "meta_val": "f385c6e3be5888afe7cf029df6b60e16ed9108cb7620ce6173b4f939207dfa4b",
+  "observations": {
+   "test": 304711,
+   "train": 1038974,
+   "val": 146329
+  },
+  "sensitivity": "15280799105d52381a8c8259fe6150841d6e4eec8c68c2b8e218d4a90e450aac",
+  "stage2_receipt": "09ebd677fc65830d8eb8247f4476281566788a56ec4f398de760f5630834cb5d",
+  "tsa_root": "1863f05c96e2f53a01a80dcdee40dacafe0cd6b6a73b26082cca31fc23a5c835",
+  "verify_pairs": "03f6be55958d2e1144b3e55c777fe9783b6ecc830a0b538d327c7fa29ecec411"
+ }
+}

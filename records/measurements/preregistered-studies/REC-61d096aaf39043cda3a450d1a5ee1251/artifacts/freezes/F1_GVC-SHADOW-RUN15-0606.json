@@ -1,0 +1,415 @@
+{
+ "amendments": {
+  "A1_A2_A3": "AMENDMENTS.md (in F0, f76f16ae...)",
+  "A4": {
+   "classification": "adjudication.classify / retention_report (WITNESS table in adjudication.py)",
+   "date": "2026-11-28",
+   "files": {
+    "A4.md": "6ce75a4e91eb72e0251445136a86198d1b47352e2d0c02804113ed24dd434544",
+    "adjudication.py": "8656599ad3d4878a84c67e3c20280864e5d87643ac5051bb471da8a145b61bc7",
+    "mutation_a4.py": "0efd29277d766fd1313362fca8cce0deb13051898c8fdbd55663566dab5ce7d9",
+    "test_adjudication.py": "27033b92916f49e3cabefcd59b1ddabeb3e5dd951f8f1eac021ccc60d1c12093"
+   }
+  }
+ },
+ "anchors": {
+  "github": "a new dated comment in issue #88 holding this file's SHA-256 and the F1 reply's SHA-256",
+  "rfc3161": "FreeTSA (same approved root, DER a6379e7c...), a fresh nonce-bearing request over this file's SHA-256, verified with freeze_anchor.py against the request and the exact bytes"
+ },
+ "author": "Monzia Moodie",
+ "f0": {
+  "anchor_record": {
+   "file": "F0_ANCHOR_RECORD.json",
+   "sha256": "3fcc2ebc0ea3951c49b772e34b88abbe225b20c316b4de45167a8a66ac760006"
+  },
+  "gen_time_utc": "2026-11-29T05:46:54Z",
+  "github_issue": {
+   "created_at": "2026-11-29T05:47:22Z",
+   "id": 6675384990,
+   "number": 88
+  },
+  "manifest_bytes": 8753,
+  "manifest_sha256": "f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d",
+  "root_der_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+  "tsq_sha256": "73e0797058f6a4969464fd60a76547787f31ce1df3e65c46ed4d504ae561b9ce",
+  "tsr_sha256": "faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7"
+ },
+ "freeze": "F1",
+ "inputs": {
+  "alphamissense": {
+   "bytes": 642961469,
+   "data_rows": 71697556,
+   "file": "AlphaMissense_hg38.tsv.gz",
+   "ordinal_convention": "custody ordinal = 0-based index among non-'#' lines; physical row = <product SHA-256>:<custody ordinal + 1>",
+   "sha256": "0516cfd71c0767ac8f9c469252d429000e94e02c008b6e3a46d4b4646fcd3475"
+  },
+  "binding_inputs": {
+   "canonical_segments": "58c5597233a2beaabc50934d1198cd22c6da14a460fb3a8d1a77865a33d5d6f5",
+   "canonical_witness_json": "fa173287243cf26d4de4d542859863c40143db658c01bb7b249a03f9ea56b51d",
+   "canonical_witness_rows": "14769302e46ee63e3813e0f9becb477efb8b01f5e477ce3948e81f058dd7eba4",
+   "v32_gtf": "da9dc827e9a111c9bde60c55f55b7d37ffebc4649fc01f0745a670240e939ed4",
+   "v32_pc_transcripts": "34a37d17b102eb3769fe3ce7556c2f1e5d2b1560bbb39eea764f183cc8256b0f",
+   "v32_translations": "cfc212cfa28022ec4a31e04e9b4377b04a6d1fc13343afb7fc9f651f82954704"
+  },
+  "crosswalk": {
+   "binding_authority_modules": {
+    "__init__.py": "146d400be3318e479067426544613814e5811b5a39a85e3456db2172dc793c83",
+    "build4.py": "e5b74b8c371cb8daea8273760263fd3d1fdbf31f4f6c756779eb4f40864c96c3",
+    "codec.py": "5baa6faa5234ef0b5b9a6804a21b1d2de169c293c02f27086e00e7f880e84180",
+    "context.py": "9f244dafd2936fa073ff71bbfeb6edf426a0c032efc4b7872f1380a9834f0927",
+    "coverage.py": "2844e56acc7d3fc1126ba7b7ef5e7a05c2a7ec324be3ae9a3c35da70a4bb0aa0",
+    "facts_independent.py": "8d639ce2ed75912a2888bb15e26e8e3b820318809ecd8ffcc9022fe0e15faffc",
+    "initiators.py": "1d90b5df6a51a0f3e02dd80bab74c538bffe79054399f72dc48e656bdf47ec4c",
+    "isolation.py": "bdc92ba38f7d02b82c20c16c57953d69f9a1555fedfa0aa4e7f2e6cfb7bd11c9",
+    "policy4.py": "90675a87f86acfd034c18394bcb056153bdccf4d784ddf65da682b1f54997c82",
+    "sources.py": "966197f7efd25d6f17a92b552331002b8d4e642a1251b2b74dd253d30621f4a7",
+    "translation.py": "a19851015b443e13f62f578b24e34591eab3add2e78519295294ddf0bbd3ba1b",
+    "translator.py": "cc83a02f40ed4cbe125b7b8f56408600490a18fcc133fe670a71628e2f17757a"
+   },
+   "partition_aj.json": "a5de56e2a8c9b439038d9ddaf1902c046b8c582691a5c5b39f701ff111848f6b",
+   "partition_aj.tsv": "bd102f6c14d84567253c06f274cdfe3e9f8ee13222a97d7f56e142b0326a5dbe"
+  },
+  "gencode_v50_annotation_chr": "83fba3e9b03f0b8c958f3595c6c350adc55f468abf8b0e47b6d5284cfe13a453",
+  "grch38_fasta": {
+   "bases_receipts": {
+    "hash_end_v2.json": "a9d33c9eaa2c0248d94a0b8ec64812fa2d9783830c0086e336fa1aa3258861ad",
+    "hash_start.json": "7e84c8fd341db9ba4744088abaf7213668009a38af1f28844abcb92d5250ae9e",
+    "hash_start_f09f.json": "15f56fb50e0259be83278e588519f1ec06d52ce70ea003bae3036149d3fe6fd7",
+    "hash_start_v2.json": "937ece4fae955a6d54820a85b83b2e5e582598dfa0eb7330acfd8d2e32135ceb",
+    "receipt_18_19_2_20_21_22_3_4_5_6_7_8_9_MT_X_Y.json": "bb6450bff5d830f18e9494834cbafaf913d0b359887ee76685af13b7cda339b0",
+    "receipt_1_10_11_12_13_14_15_16_17.json": "6c156ab804c98eefbfcf817ca1a1f7ee082a9ac6f71f278285d64a97dad43f2e"
+   },
+   "bases_script": {
+    "gvc_as_genome_bases.py": "f09f04e3873fcf57e5e0f9ff2c57119e0432fd36d848bbad384b107faad8ac5b",
+    "positions.tsv": "18d6cd2e4adbdbc0f4414c27c64322c9a1031014bbb3ff1f6547d08d27496bfb"
+   },
+   "bytes": 3151425851,
+   "fai_line_ending": "CRLF",
+   "fai_sha256": "1411003e3a78242551943185c3a4158920270c7564fae336200384e9e411e813",
+   "file": "Homo_sapiens.GRCh38.dna.primary_assembly.fa",
+   "sha256": "1e74081a49ceb9739cc14c812fbb8b3db978eb80ba8e5350beb80d8ad8dfef3b"
+  },
+  "mane_v1_5": {
+   "acquire_records": {
+    "GVC_mane15_acquire_20261119T093129Z.json": "19b92c6e78210de20fee99e0592d24837c294be0a65f1a2dc2bc1767c1a7c209",
+    "GVC_mane15_gtf_acquire_20261129T074734Z.json": "2102a9df85cbf35b9e47cc3f6c1d054e5b8dba2cd088a285b626e8f8e300252c"
+   },
+   "crosscheck": {
+    "crosscheck.json": "9171e26e61e09c7ae5bdf439c9140eacf617f1317d098c4f9c09f981bb64ff93",
+    "mane_crosscheck.py": "83b5f5e4071d62960b89b8149654524fb7e5a502f45fd1843ba6df44491c818c"
+   },
+   "ensembl_genomic_gtf_sha256": "71d4b3c89c9d948683bf0db5d81b00d9ae9f3b943177b74cbd87e68f08e34d66",
+   "result": "all 19,373 primary-contig MANE v1.5 transcripts identical in GENCODE v50; all 16,556 chosen and 70 ambiguous candidates are MANE v1.5 Select with identical CDS",
+   "summary_sha256": "d10ace2720681a3b2e0eefd9da4f551274a6b4141ac9bfd6a2565dfb6e9ad55c"
+  }
+ },
+ "known_before_F1": [
+  "everything listed in F0's known prior results",
+  "the Stage-2 pre-value support census above (counts of typed states; no score)",
+  "2026-11-29: while checking the AM header, the first two publisher data rows were printed with their am_pathogenicity value (chr1:69094 G>T and G>C, OR4F5); no cohort observation lies at that position"
+ ],
+ "schema": "gvc.shadow.freeze/1",
+ "score_reader": {
+  "config": "score_config.json",
+  "config_sha256": "f6a3f93a345e33007a696509667ea30cd02dcf7406d2aba9c6e85f166883bb0e",
+  "invocation": "python3 -I score_pass.py score_config.json F1.json F1_SHA256 F1.tsq F1_TSQ_SHA256 F1.tsr F1_TSR_SHA256 DATA_ROOT OUT_PARENT",
+  "layout_relative_to_data_root": {
+   "alphamissense": "alphamissense/AlphaMissense_hg38.tsv.gz",
+   "freeze_anchor": "tools/freeze_anchor.py",
+   "meta_test": "run15/meta_test.parquet",
+   "meta_train": "run15/meta_train.parquet",
+   "meta_val": "run15/meta_val.parquet",
+   "sensitivity": "tools/sensitivity.py",
+   "stage2_dir": "stage2",
+   "tsa_root": "tsa/trusted-root.pem",
+   "verify_pairs": "tools/verify_pairs.py"
+  },
+  "reads": "after F1 verifies: variant_id and alphamissense_score of the three metadata splits; AM column 9 for the custody ordinals named in Stage 2's candidates and bound cells only",
+  "script": "score_pass.py",
+  "script_sha256": "8c35859bf4da16cf3e248b8adf19f6a73c8b1f44c05468857380d4c80e567881",
+  "tests": {
+   "mutation_score.py": "1973a595d578ce949e8cb2f054cd11267639d414181e0bcc49cd19c41aa126c2",
+   "tests/test_score_pass.py": "e7ca95ab0082ba03b03290273211e947d86f21eee3c57bd303011f5f2f5647ea"
+  }
+ },
+ "stage1": {
+  "code": {
+   "recheck_stage1.py": "939a656c1487cf9dac6cd27d23de044aae20b026c966befd2d048f2bdeb10b9d",
+   "stage1.py": "2df8ebd2fb8a5919410172b5bdd80da42572ea3b202160848c4682cbfac377c5",
+   "test_stage1.py": "efed037cdb83185e05957efdeeca417e81785fdf40e84573860935f9f67d9f47"
+  },
+  "outputs": {
+   "censuses.json": "2072ae583d7a2cf3520de2e2308f8c20f5e5fb1365bc57788e6de44497896676",
+   "choice_ledger.jsonl": "bee611733042067e021cf6735725082e6803460953e1c2dcc1e0034b6ff2c9e7",
+   "choice_plan.jsonl": "067dfaa36df04111a0f291d3e54a78705816af2440e6062809fc353a8abef41f",
+   "exclusions.json": "528624e29e204f422f344bb928b718329d4cf50cb8740d847a89c4184a9776bb",
+   "observation_manifest.jsonl": "88229ae7f9f999e699b58a7b3a10afbc91ba368e8694484e3dae44099827084a",
+   "planner_input.tsv": "aab97a611edea84bb8ab29b0eae117f7522d12e75127b31be462371fe8b7954d"
+  },
+  "planner": {
+   "file": "GVC_shadow_comparison_v4/locus_plan.py",
+   "policy": "gvc.shadow.locus-mane-select-cds/3",
+   "sha256": "5370b9df2eb0f0050a911fa3b31e6c54ec054ee2ec82a5c3159f48915d028b1f"
+  },
+  "population": {
+   "exclusions": 0,
+   "literal_MT": [
+    1171,
+    363,
+    198
+   ],
+   "nuclear_denominator": 1488282,
+   "test": 304711,
+   "train": 1038974,
+   "val": 146329
+  },
+  "receipt_sha256": "2885c613b99ec06c64f034d948b6d5d5d7e2d2d59d396aef46f0715c00dfd341"
+ },
+ "stage2": {
+  "admitted_crosswalk_states": [
+   "AM_VERSION_EXACT",
+   "AM_SEQUENCE_CERTIFIED_EQUIVALENT"
+  ],
+  "censuses_sha256": "284db1b873263b0195d2e096a2e821df7fbe30df9aada209c21766145e32db22",
+  "code": {
+   "fixture.py": "da202fe64ce4356009c2fceac0d7030a9cc689d287f1916954fd1862ae73f185",
+   "mutation_stage2.py": "669ae9d8d8e4fe65933d47ea300fb4bbffbe55973a55a06529f9f959c3a7240f",
+   "recheck_stage2.py": "d48fb4c46f4a8356c586d5d31106ee83582cbd52cdc48f57768ea0dc5266e2e3",
+   "stage2.py": "d7a52d4d41a06c416991ac292823e61e61e42d73673829492fae7f2b52fb0f57",
+   "test_recheck.py": "3a6c45870740e5c60d9b1d675e1a66cfb90335a345da5629dbed8cd6e4bcd78a",
+   "test_stage2.py": "e076455f41df8e638c31294774d2f7ea7cdaed1bc943730119287a87f96d909f"
+  },
+  "config": {
+   "file": "stage2_config.json",
+   "sha256": "010f54e77e302bd16e649c6078916f1b1691e88a4915a080db0d2f8017c14024"
+  },
+  "contradiction_witness_rule": {
+   "bind:INITIATION_CODON": false,
+   "bind:LETTER_MISMATCH": true,
+   "bind:NOT_MISSENSE": true,
+   "bind:OUTSIDE_CDS": true,
+   "bind:PARTIAL_CODON": false,
+   "bind:REF_BASE_MISMATCH": true,
+   "bind:RESIDUE_OFFSET": true,
+   "bind:TERMINATOR_CODON": true,
+   "crosswalk:AM_INCOMPLETE_CDS_UNRESOLVED": false,
+   "crosswalk:AM_PROVENANCE_UNRESOLVED": false,
+   "crosswalk:AM_VERSION_DIFFERS_NOT_EQUIVALENT": true,
+   "crosswalk:AM_VERSION_EQUAL_MOLECULE_CHANGED": true
+  },
+  "historical_rule": "00: rows at the allele whose publisher CHROM is literally 'MT' exactly when the cohort chrom is literally 'MT' (publisher spells chrM, so literal-MT cohort alleles reach none); 10: all rows at the allele; value = maximum over float32-rounded publisher scores, else 0.5 (score pass)",
+  "independent_recheck": {
+   "disagreements": 0,
+   "file": "recheck_report.json",
+   "passed": true,
+   "sha256": "9303494c737ef5ad18b9cc8cd5ed82e62b68444004dd13400aaf96efd4563062"
+  },
+  "outputs": {
+   "adjudication": {
+    "decompressed_bytes": 69872695,
+    "decompressed_sha256": "85872ef91a41408710fac684404a9467512b26833660efa5845997bfe8ce9802",
+    "file": "adjudication.jsonl.gz",
+    "gz_bytes": 3770574,
+    "gz_sha256": "163b7fefeda9023de7cd3cdffde651eb2bb8dd262f7dc52792a7789450740465",
+    "lines": 189517
+   },
+   "am_extract": {
+    "decompressed_bytes": 12705206,
+    "decompressed_sha256": "83ebf53da417884737446d2257dbd2b415a9523a8b25327df93d23296fbb93de",
+    "file": "am_extract.tsv.gz",
+    "gz_bytes": 2634875,
+    "gz_sha256": "a839d8c9ab1323394e5594be6043674591157718f675843c2371111d89aff74d",
+    "lines": 193238
+   },
+   "arm_00_prescore": {
+    "decompressed_bytes": 224006262,
+    "decompressed_sha256": "5bca44c97307a006dfa680c7b09acdd1e418941cb3b1a2fc1086d1c94548a729",
+    "file": "arm_00_prescore.jsonl.gz",
+    "gz_bytes": 15483550,
+    "gz_sha256": "ebba9db627681852ff78bebd155da2a38a41edfa3804d958f9869586897cc652",
+    "lines": 1490014
+   },
+   "arm_01_prescore": {
+    "decompressed_bytes": 331944737,
+    "decompressed_sha256": "eed5fea8d3a5017e78a8df2ab31db820b0ec90e855e052b0e43b5211787093ad",
+    "file": "arm_01_prescore.jsonl.gz",
+    "gz_bytes": 75455362,
+    "gz_sha256": "2a012a28e8256c00829e49066c1ca5eb64e898cce3f14e5ed1e4961303ef3110",
+    "lines": 1490014
+   },
+   "arm_10_prescore": {
+    "decompressed_bytes": 224011197,
+    "decompressed_sha256": "b01d9b2edc150914c7fa72b1a513a23ed9280af08431aed797e438f746fa64ac",
+    "file": "arm_10_prescore.jsonl.gz",
+    "gz_bytes": 15483776,
+    "gz_sha256": "7955e65120900f01249ec566b4d3024e92f4f348fa197f651c7b40251ac67406",
+    "lines": 1490014
+   },
+   "arm_11_prescore": {
+    "decompressed_bytes": 331944737,
+    "decompressed_sha256": "eed5fea8d3a5017e78a8df2ab31db820b0ec90e855e052b0e43b5211787093ad",
+    "file": "arm_11_prescore.jsonl.gz",
+    "gz_bytes": 75455362,
+    "gz_sha256": "2a012a28e8256c00829e49066c1ca5eb64e898cce3f14e5ed1e4961303ef3110",
+    "lines": 1490014
+   },
+   "candidates": {
+    "decompressed_bytes": 48655370,
+    "decompressed_sha256": "39a9caf5f4719e4f1b934a6e7e6f3a327d098e72bb1fa472e87172576d785052",
+    "file": "candidates.jsonl.gz",
+    "gz_bytes": 3636907,
+    "gz_sha256": "d95ee34c6601f51a42dca4e78c81bb5b07dee3dc17db4b6732b457a1bb4a9f09",
+    "lines": 190504
+   },
+   "evidence": {
+    "decompressed_bytes": 661376722,
+    "decompressed_sha256": "99df0e491c98725d869ce5c57cf7468c4d95eec3988baa32f0f82016cda6614a",
+    "file": "evidence.jsonl.gz",
+    "gz_bytes": 39685628,
+    "gz_sha256": "dd2c31e60067c69c12e56d6c015007464120464e291cf524e6ace3d02e55ac8c",
+    "lines": 919486
+   },
+   "population_prescore": {
+    "decompressed_bytes": 286331076,
+    "decompressed_sha256": "ab052bbed3c7733902c8db7c3286d7b5f8fcfa7ff523545cc08377892b0aac1a",
+    "file": "population_prescore.jsonl.gz",
+    "gz_bytes": 75484095,
+    "gz_sha256": "670e244f436968fad4a22c5d287e017b2752062ebce9cebeed7dfcd80aa044f4",
+    "lines": 1490014
+   }
+  },
+  "pre_value_support_census": {
+   "a4": {
+    "bound": 138188,
+    "by_split": {
+     "test": {
+      "bound": 31774,
+      "conclusive_abstentions": 9886,
+      "n": 41660,
+      "unresolved": 0
+     },
+     "train": {
+      "bound": 94400,
+      "conclusive_abstentions": 36171,
+      "n": 130573,
+      "unresolved": 2
+     },
+     "val": {
+      "bound": 12014,
+      "conclusive_abstentions": 5270,
+      "n": 17284,
+      "unresolved": 0
+     }
+    },
+    "conclusive_abstentions": 51327,
+    "counts_by_disposition_and_reason": {
+     "bound": {
+      "bound": 138188
+     },
+     "conclusive_abstention": {
+      "ambiguous_mane_cds": 67,
+      "binding_refused": 1070,
+      "no_mane_cds": 1007,
+      "no_source_row": 49183
+     },
+     "unresolved": {
+      "binding_refused": 2
+     }
+    },
+    "historically_supported_nuclear": 189517,
+    "operational_retention": "138188/189517",
+    "retention_lower": "138188/189517",
+    "retention_upper": "138190/189517",
+    "unresolved": 2,
+    "unresolved_fraction": "2/189517"
+   },
+   "states_by_split": {
+    "test": {
+     "00.default": 263051,
+     "00.observed_max": 41660,
+     "01.ambiguous_mane_cds": 184,
+     "01.binding_refused": 315,
+     "01.bound": 31774,
+     "01.no_mane_cds": 102329,
+     "01.no_mane_cds_on_contig": 197,
+     "01.no_source_row": 155218,
+     "01.outside_snv": 14694,
+     "10.default": 262942,
+     "10.observed_max": 41769,
+     "11.ambiguous_mane_cds": 184,
+     "11.binding_refused": 315,
+     "11.bound": 31774,
+     "11.no_mane_cds": 102329,
+     "11.no_mane_cds_on_contig": 197,
+     "11.no_source_row": 155218,
+     "11.outside_snv": 14694
+    },
+    "train": {
+     "00.default": 908401,
+     "00.observed_max": 130573,
+     "01.ambiguous_mane_cds": 58,
+     "01.binding_refused": 649,
+     "01.bound": 94400,
+     "01.no_mane_cds": 341307,
+     "01.no_mane_cds_on_contig": 1162,
+     "01.no_source_row": 548758,
+     "01.outside_snv": 52640,
+     "10.default": 907783,
+     "10.observed_max": 131191,
+     "11.ambiguous_mane_cds": 58,
+     "11.binding_refused": 649,
+     "11.bound": 94400,
+     "11.no_mane_cds": 341307,
+     "11.no_mane_cds_on_contig": 1162,
+     "11.no_source_row": 548758,
+     "11.outside_snv": 52640
+    },
+    "val": {
+     "00.default": 129045,
+     "00.observed_max": 17284,
+     "01.ambiguous_mane_cds": 35,
+     "01.binding_refused": 108,
+     "01.bound": 12014,
+     "01.no_mane_cds": 50183,
+     "01.no_mane_cds_on_contig": 357,
+     "01.no_source_row": 76250,
+     "01.outside_snv": 7382,
+     "10.default": 128785,
+     "10.observed_max": 17544,
+     "11.ambiguous_mane_cds": 35,
+     "11.binding_refused": 108,
+     "11.bound": 12014,
+     "11.no_mane_cds": 50183,
+     "11.no_mane_cds_on_contig": 357,
+     "11.no_source_row": 76250,
+     "11.outside_snv": 7382
+    }
+   }
+  },
+  "receipt_sha256": "09ebd677fc65830d8eb8247f4476281566788a56ec4f398de760f5630834cb5d",
+  "reference_check": "cohort REF against the pinned GRCh38 FASTA base at POS, before any publisher lookup (F0 precedence: reference_missing, reference_mismatch)",
+  "run": "stage2_20261129T083020Z",
+  "state_precedence": [
+   "assembly_out_of_scope",
+   "contig_out_of_scope",
+   "outside_snv",
+   "no_mane_cds_on_contig",
+   "no_mane_cds",
+   "ambiguous_mane_cds",
+   "reference_missing",
+   "reference_mismatch",
+   "unreachable",
+   "no_source_row",
+   "ambiguous_source_rows",
+   "binding_refused",
+   "bound"
+  ],
+  "unresolved_refusal_prefixes": [
+   "row:",
+   "seal:"
+  ]
+ },
+ "stop_rules": "F0's, unchanged",
+ "study": "GVC-SHADOW-RUN15-0606",
+ "title": "Run 15 (June 6 rerun) AlphaMissense four-arm feature shadow comparison: freeze after Stages 1 and 2, before any score-bearing value is opened"
+}

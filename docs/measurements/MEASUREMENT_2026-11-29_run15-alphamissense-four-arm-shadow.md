@@ -146,3 +146,14 @@ This record does not establish pathogenicity, model performance, clinical validi
 admission rule. It measures how often a historical AlphaMissense value can be defended by one physical publisher row for the
 declared transcript (138,188 of 189,517, 72.92%), how often the frozen rule demonstrably excludes it (51,327, 27.08%; 49,183 of
 them, 95.8%, have no publisher row for the target transcript), and how often the evidence is insufficient to decide (2).
+
+## Addendum 2026-11-30 -- the evidence record
+
+Under the owner ruling of 2026-11-29 the score-free part of the machine evidence is now committed verbatim:
+`records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/` holds both freezes, both RFC 3161 requests and
+replies, the approved root, the anchor captures, every stage receipt and census, and the frozen protocol, code and tests,
+with a disposition for every object the freezes name. The per-row streams, the score-pass results, the 2026-11-19 MANE
+acquisition record and the two GitHub creation responses stay in the owner's custody, and the upstream products are cited by
+publisher reference; each is listed there with its SHA-256 and size. Section 7 is kept as merged;
+it described the state before this addendum. How to check the chronology, the method and the counts:
+[the reader guide](MEASUREMENT_2026-11-30_run15-shadow-evidence-family-reader-guide.md).

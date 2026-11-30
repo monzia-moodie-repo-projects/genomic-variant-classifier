@@ -1,0 +1,99 @@
+{
+ "gencode_select_without_cds": {
+  "count": 70,
+  "examples": [
+   "ENST00000362477.2",
+   "ENST00000362512.1",
+   "ENST00000362698.2",
+   "ENST00000363046.2",
+   "ENST00000363286.2",
+   "ENST00000363299.2",
+   "ENST00000363593.2",
+   "ENST00000363925.2",
+   "ENST00000364784.1",
+   "ENST00000365467.1"
+  ],
+  "gencode_types": {
+   "lncRNA": 45,
+   "ribozyme": 1,
+   "snRNA": 23,
+   "snoRNA": 1
+  },
+  "in_mane": 70,
+  "in_mane_with_cds": 0
+ },
+ "gencode_v50": {
+  "by_tag": {
+   "MANE_Plus_Clinical": 74,
+   "MANE_Select": 19299
+  },
+  "off_primary_contigs": 0,
+  "on_primary_contigs": 19373,
+  "transcripts": 19373,
+  "with_cds": 19303,
+  "without_cds": 70
+ },
+ "gencode_v50_vs_mane_v1_5_primary": {
+  "common_versioned_ids": 19373,
+  "difference_examples": {},
+  "field_comparison": {
+   "cds_equal": 19373,
+   "contig_equal": 19373,
+   "exons_equal": 19373,
+   "gene_equal": 19373,
+   "span_equal": 19373,
+   "strand_equal": 19373,
+   "tags_equal": 19373,
+   "type_equal": 19373
+  },
+  "only_gencode": 0,
+  "only_gencode_examples": [],
+  "only_mane_examples": [],
+  "only_mane_primary": 0,
+  "same_accession_other_version": [],
+  "same_accession_other_version_count": 0
+ },
+ "mane_gtf_vs_summary": {
+  "ids_equal": true,
+  "only_in_gtf": [],
+  "only_in_summary": [],
+  "status_disagreements": []
+ },
+ "mane_v1_5": {
+  "by_tag": {
+   "MANE_Plus_Clinical": 74,
+   "MANE_Select": 19363
+  },
+  "off_primary_contigs": 64,
+  "on_primary_contigs": 19373,
+  "transcripts": 19437,
+  "with_cds": 19367,
+  "without_cds": 70
+ },
+ "pins": {
+  "gencode": "83fba3e9b03f0b8c958f3595c6c350adc55f468abf8b0e47b6d5284cfe13a453",
+  "mane_gtf": "71d4b3c89c9d948683bf0db5d81b00d9ae9f3b943177b74cbd87e68f08e34d66",
+  "plan": "067dfaa36df04111a0f291d3e54a78705816af2440e6062809fc353a8abef41f",
+  "summary": "d10ace2720681a3b2e0eefd9da4f551274a6b4141ac9bfd6a2565dfb6e9ad55c"
+ },
+ "plan_transcripts": {
+  "ambiguous": {
+   "select_identical_cds": 70
+  },
+  "ambiguous_candidate_distinct": 70,
+  "ambiguous_problem_examples": [],
+  "chosen": {
+   "select_identical_cds": 16556
+  },
+  "chosen_distinct": 16556,
+  "chosen_observations": 919486,
+  "chosen_problem_examples": []
+ },
+ "summary": {
+  "by_status": {
+   "MANE Plus Clinical": 74,
+   "MANE Select": 19363
+  },
+  "rows": 19437
+ }
+}

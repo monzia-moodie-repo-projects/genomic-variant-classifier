@@ -1,0 +1,347 @@
+{
+ "author": "Monzia Moodie",
+ "contigs": [
+  {
+   "alphabet_counts": {
+    "A": 67070277,
+    "C": 48055043,
+    "G": 48111528,
+    "N": 18475410,
+    "T": 67244164,
+    "a": 0,
+    "c": 0,
+    "g": 0,
+    "n": 0,
+    "t": 0
+   },
+   "base_census": {
+    "A": 19591,
+    "C": 39119,
+    "G": 38239,
+    "T": 19509
+   },
+   "beyond_end": 0,
+   "bytes_read": 253105696,
+   "contig": "1",
+   "fai": {
+    "length": 248956422,
+    "line_bases": 60,
+    "line_width": 61,
+    "offset": 56
+   },
+   "followed_by": ">",
+   "header_line": ">1 dna:chromosome chromosome:GRCh38:1:1:248956422:1 REF",
+   "other_symbols": 0,
+   "output": "bases_1.tsv",
+   "output_sha256": "9f6abfc7c21850441840b491953f18aa022e203a4a9b1db8a3dede73071b4330",
+   "positions": 116458,
+   "seconds": 4.879
+  },
+  {
+   "alphabet_counts": {
+    "A": 38875926,
+    "C": 27639505,
+    "G": 27719976,
+    "N": 534460,
+    "T": 39027555,
+    "a": 0,
+    "c": 0,
+    "g": 0,
+    "n": 0,
+    "t": 0
+   },
+   "base_census": {
+    "A": 8556,
+    "C": 15848,
+    "G": 15111,
+    "T": 8463
+   },
+   "beyond_end": 0,
+   "bytes_read": 136027380,
+   "contig": "10",
+   "fai": {
+    "length": 133797422,
+    "line_bases": 60,
+    "line_width": 61,
+    "offset": 253105810
+   },
+   "followed_by": ">",
+   "header_line": ">10 dna:chromosome chromosome:GRCh38:10:1:133797422:1 REF",
+   "other_symbols": 0,
+   "output": "bases_10.tsv",
+   "output_sha256": "04d9a6b3a3e5a1fd94edf06d569396fae632247c3b67cac0e9d5ee96e17472d8",
+   "positions": 47978,
+   "seconds": 2.249
+  },
+  {
+   "alphabet_counts": {
+    "A": 39286730,
+    "C": 27903257,
+    "G": 27981801,
+    "N": 552880,
+    "T": 39361954,
+    "a": 0,
+    "c": 0,
+    "g": 0,
+    "n": 0,
+    "t": 0
+   },
+   "base_census": {
+    "A": 11448,
+    "C": 24896,
+    "G": 25033,
+    "T": 11880
+   },
+   "beyond_end": 0,
+   "bytes_read": 137338066,
+   "contig": "11",
+   "fai": {
+    "length": 135086622,
+    "line_bases": 60,
+    "line_width": 61,
+    "offset": 389133248
+   },
+   "followed_by": ">",
+   "header_line": ">11 dna:chromosome chromosome:GRCh38:11:1:135086622:1 REF",
+   "other_symbols": 0,
+   "output": "bases_11.tsv",
+   "output_sha256": "ecc012b5a166399bd344a5a09bb1d1ff487bfcf81b0e8d2963114cfe82feda0e",
+   "positions": 73257,
+   "seconds": 2.304
+  },
+  {
+   "alphabet_counts": {
+    "A": 39370109,
+    "C": 27092804,
+    "G": 27182678,
+    "N": 137493,
+    "T": 39492225,
+    "a": 0,
+    "c": 0,
+    "g": 0,
+    "n": 0,
+    "t": 0
+   },
+   "base_census": {
+    "A": 10341,
+    "C": 18812,
+    "G": 18609,
+    "T": 9875
+   },
+   "beyond_end": 0,
+   "bytes_read": 135496565,
+   "contig": "12",
+   "fai": {
+    "length": 133275309,
+    "line_bases": 60,
+    "line_width": 61,
+    "offset": 526471372
+   },
+   "followed_by": ">",
+   "header_line": ">12 dna:chromosome chromosome:GRCh38:12:1:133275309:1 REF",
+   "other_symbols": 0,
+   "output": "bases_12.tsv",
+   "output_sha256": "642b98735c4492b60d8345f64d975e106bb1c0ee06bf83962ab5f602e0f67d14",
+   "positions": 57637,
+   "seconds": 2.272
+  },
+  {
+   "alphabet_counts": {
+    "A": 30047611,
+    "C": 18839192,
+    "G": 18933605,
+    "N": 16381203,
+    "T": 30162717,
+    "a": 0,
+    "c": 0,
+    "g": 0,
+    "n": 0,
+    "t": 0
+   },
+   "base_census": {
+    "A": 5427,
+    "C": 6601,
+    "G": 6439,
+    "T": 5556
+   },
+   "beyond_end": 0,
+   "bytes_read": 116270401,
+   "contig": "13",
+   "fai": {
+    "length": 114364328,
+    "line_bases": 60,
+    "line_width": 61,
+    "offset": 661967995
+   },
+   "followed_by": ">",
+   "header_line": ">13 dna:chromosome chromosome:GRCh38:13:1:114364328:1 REF",
+   "other_symbols": 0,
+   "output": "bases_13.tsv",
+   "output_sha256": "f004a02d63dc7f5513db5456be5bb1c68db07dfb2c94874ae84ab5e6245e80bf",
+   "positions": 24023,
+   "seconds": 2.375
+  },
+  {
+   "alphabet_counts": {
+    "A": 26673415,
+    "C": 18423758,
+    "G": 18559033,
+    "N": 16475569,
+    "T": 26911943,
+    "a": 0,
+    "c": 0,
+    "g": 0,
+    "n": 0,
+    "t": 0
+   },
+   "base_census": {
+    "A": 7319,
+    "C": 13509,
+    "G": 13807,
+    "T": 7310
+   },
+   "beyond_end": 0,
+   "bytes_read": 108827780,
+   "contig": "14",
+   "fai": {
+    "length": 107043718,
+    "line_bases": 60,
+    "line_width": 61,
+    "offset": 778238454
+   },
+   "followed_by": ">",
+   "header_line": ">14 dna:chromosome chromosome:GRCh38:14:1:107043718:1 REF",
+   "other_symbols": 0,
+   "output": "bases_14.tsv",
+   "output_sha256": "7884734f8f065ab0e22f96fbe188703d68aac740e5d477c389fa3d20f2dab3ef",
+   "positions": 41945,
+   "seconds": 2.49
+  },
+  {
+   "alphabet_counts": {
+    "A": 24508669,
+    "C": 17752941,
+    "G": 17825903,
+    "N": 17349864,
+    "T": 24553812,
+    "a": 0,
+    "c": 0,
+    "g": 0,
+    "n": 0,
+    "t": 0
+   },
+   "base_census": {
+    "A": 8466,
+    "C": 14913,
+    "G": 15154,
+    "T": 8214
+   },
+   "beyond_end": 0,
+   "bytes_read": 103691043,
+   "contig": "15",
+   "fai": {
+    "length": 101991189,
+    "line_bases": 60,
+    "line_width": 61,
+    "offset": 887066292
+   },
+   "followed_by": ">",
+   "header_line": ">15 dna:chromosome chromosome:GRCh38:15:1:101991189:1 REF",
+   "other_symbols": 0,
+   "output": "bases_15.tsv",
+   "output_sha256": "9f4a94b648c58ab5b3f4d828c7d0d3916e8708a9cafdb2b4e143716f52ace048",
+   "positions": 46747,
+   "seconds": 2.145
+  },
+  {
+   "alphabet_counts": {
+    "A": 22558319,
+    "C": 18172742,
+    "G": 18299976,
+    "N": 8532402,
+    "T": 22774906,
+    "a": 0,
+    "c": 0,
+    "g": 0,
+    "n": 0,
+    "t": 0
+   },
+   "base_census": {
+    "A": 8392,
+    "C": 25415,
+    "G": 24801,
+    "T": 8407
+   },
+   "beyond_end": 0,
+   "bytes_read": 91843985,
+   "contig": "16",
+   "fai": {
+    "length": 90338345,
+    "line_bases": 60,
+    "line_width": 61,
+    "offset": 990757392
+   },
+   "followed_by": ">",
+   "header_line": ">16 dna:chromosome chromosome:GRCh38:16:1:90338345:1 REF",
+   "other_symbols": 0,
+   "output": "bases_16.tsv",
+   "output_sha256": "2321c6c42791f3e833c2f60d759ed7c27e16768ffc4b176149e75f4feb1dfc3c",
+   "positions": 67015,
+   "seconds": 1.84
+  },
+  {
+   "alphabet_counts": {
+    "A": 22639499,
+    "C": 18723944,
+    "G": 18851500,
+    "N": 337237,
+    "T": 22705261,
+    "a": 0,
+    "c": 0,
+    "g": 0,
+    "n": 0,
+    "t": 0
+   },
+   "base_census": {
+    "A": 10934,
+    "C": 26390,
+    "G": 26395,
+    "T": 10989
+   },
+   "beyond_end": 0,
+   "bytes_read": 84645066,
+   "contig": "17",
+   "fai": {
+    "length": 83257441,
+    "line_bases": 60,
+    "line_width": 61,
+    "offset": 1082601434
+   },
+   "followed_by": ">",
+   "header_line": ">17 dna:chromosome chromosome:GRCh38:17:1:83257441:1 REF",
+   "other_symbols": 0,
+   "output": "bases_17.tsv",
+   "output_sha256": "ef681bb9dbf42eaa8eb2982a42b4b31af6cec24e68dfa11cd0d474ad2758b8fe",
+   "positions": 74708,
+   "seconds": 1.786
+  }
+ ],
+ "fai_line_ending": "CRLF",
+ "fai_sha256": "1411003e3a78242551943185c3a4158920270c7564fae336200384e9e411e813",
+ "fasta": "Homo_sapiens.GRCh38.dna.primary_assembly.fa",
+ "fasta_stat_end": {
+  "bytes": 3151425851,
+  "mtime_ns": 1783559474969244400
+ },
+ "fasta_stat_start": {
+  "bytes": 3151425851,
+  "mtime_ns": 1783559474969244400
+ },
+ "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+ "positions_sha256": "18d6cd2e4adbdbc0f4414c27c64322c9a1031014bbb3ff1f6547d08d27496bfb",
+ "python": "3.10.12",
+ "schema": "gvc.as.genome-bases-receipt/1",
+ "script_sha256": "f09f04e3873fcf57e5e0f9ff2c57119e0432fd36d848bbad384b107faad8ac5b",
+ "seconds": 23.577,
+ "utc_end": "2026-11-29T08:14:12Z"
+}

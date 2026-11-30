@@ -1,0 +1,60 @@
+{
+ "f0_manifest_sha256": "f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d",
+ "f0_tsr_sha256": "faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7",
+ "paths": {
+  "adjudication": "/tmp/claude-0/s1x/an/a4/adjudication.py",
+  "aj_package_dir": "/tmp/claude-0/s1x/aj/pkg",
+  "alphamissense": "/tmp/claude-0/s1x/as/data/AlphaMissense_hg38.tsv.gz",
+  "canonical_segments": "/mnt/user-data/outputs/af/device/cds_segments_af.tsv",
+  "canonical_witness_json": "/tmp/claude-0/s1x/ah/data/wit/genome_witness_rows_canonical.json",
+  "canonical_witness_rows": "/tmp/claude-0/s1x/ah/data/wit/genome_witness_rows_canonical.tsv",
+  "choice_ledger": "/tmp/claude-0/s1x/aq/stage1/out_20261129T055543Z/choice_ledger.jsonl",
+  "choice_plan": "/tmp/claude-0/s1x/aq/stage1/out_20261129T055543Z/choice_plan.jsonl",
+  "crosswalk": "/tmp/claude-0/s1x/aj/out/build/partition_aj.tsv",
+  "genome_bases_dir": "/tmp/claude-0/s1x/as/genome/bases_device",
+  "observation_manifest": "/tmp/claude-0/s1x/aq/stage1/out_20261129T055543Z/observation_manifest.jsonl",
+  "positions": "/tmp/claude-0/s1x/as/genome/positions.tsv",
+  "v32_gtf": "/mnt/user-data/uploads/Downloads/gencode.v32.annotation.gtf.gz",
+  "v32_pc_transcripts": "/mnt/user-data/uploads/Downloads/gencode.v32.pc_transcripts.fa.gz",
+  "v32_translations": "/tmp/claude-0/s1x/ah/data/gencode.v32.pc_translations.fa.gz"
+ },
+ "pins": {
+  "adjudication": "8656599ad3d4878a84c67e3c20280864e5d87643ac5051bb471da8a145b61bc7",
+  "aj_modules": {
+   "__init__.py": "146d400be3318e479067426544613814e5811b5a39a85e3456db2172dc793c83",
+   "build4.py": "e5b74b8c371cb8daea8273760263fd3d1fdbf31f4f6c756779eb4f40864c96c3",
+   "codec.py": "5baa6faa5234ef0b5b9a6804a21b1d2de169c293c02f27086e00e7f880e84180",
+   "context.py": "9f244dafd2936fa073ff71bbfeb6edf426a0c032efc4b7872f1380a9834f0927",
+   "coverage.py": "2844e56acc7d3fc1126ba7b7ef5e7a05c2a7ec324be3ae9a3c35da70a4bb0aa0",
+   "facts_independent.py": "8d639ce2ed75912a2888bb15e26e8e3b820318809ecd8ffcc9022fe0e15faffc",
+   "initiators.py": "1d90b5df6a51a0f3e02dd80bab74c538bffe79054399f72dc48e656bdf47ec4c",
+   "isolation.py": "bdc92ba38f7d02b82c20c16c57953d69f9a1555fedfa0aa4e7f2e6cfb7bd11c9",
+   "policy4.py": "90675a87f86acfd034c18394bcb056153bdccf4d784ddf65da682b1f54997c82",
+   "sources.py": "966197f7efd25d6f17a92b552331002b8d4e642a1251b2b74dd253d30621f4a7",
+   "translation.py": "a19851015b443e13f62f578b24e34591eab3add2e78519295294ddf0bbd3ba1b",
+   "translator.py": "cc83a02f40ed4cbe125b7b8f56408600490a18fcc133fe670a71628e2f17757a"
+  },
+  "alphamissense": "0516cfd71c0767ac8f9c469252d429000e94e02c008b6e3a46d4b4646fcd3475",
+  "am_data_rows": 71697556,
+  "canonical_segments": "58c5597233a2beaabc50934d1198cd22c6da14a460fb3a8d1a77865a33d5d6f5",
+  "canonical_witness_json": "fa173287243cf26d4de4d542859863c40143db658c01bb7b249a03f9ea56b51d",
+  "canonical_witness_rows": "14769302e46ee63e3813e0f9becb477efb8b01f5e477ce3948e81f058dd7eba4",
+  "choice_ledger": "bee611733042067e021cf6735725082e6803460953e1c2dcc1e0034b6ff2c9e7",
+  "choice_plan": "067dfaa36df04111a0f291d3e54a78705816af2440e6062809fc353a8abef41f",
+  "crosswalk": "bd102f6c14d84567253c06f274cdfe3e9f8ee13222a97d7f56e142b0326a5dbe",
+  "fai": "1411003e3a78242551943185c3a4158920270c7564fae336200384e9e411e813",
+  "fasta": "1e74081a49ceb9739cc14c812fbb8b3db978eb80ba8e5350beb80d8ad8dfef3b",
+  "genome_bases_script": "f09f04e3873fcf57e5e0f9ff2c57119e0432fd36d848bbad384b107faad8ac5b",
+  "observation_manifest": "88229ae7f9f999e699b58a7b3a10afbc91ba368e8694484e3dae44099827084a",
+  "observations": {
+   "test": 304711,
+   "train": 1038974,
+   "val": 146329
+  },
+  "positions": "18d6cd2e4adbdbc0f4414c27c64322c9a1031014bbb3ff1f6547d08d27496bfb",
+  "v32_gtf": "da9dc827e9a111c9bde60c55f55b7d37ffebc4649fc01f0745a670240e939ed4",
+  "v32_pc_transcripts": "34a37d17b102eb3769fe3ce7556c2f1e5d2b1560bbb39eea764f183cc8256b0f",
+  "v32_translations": "cfc212cfa28022ec4a31e04e9b4377b04a6d1fc13343afb7fc9f651f82954704"
+ },
+ "stage1_receipt_sha256": "2885c613b99ec06c64f034d948b6d5d5d7e2d2d59d396aef46f0715c00dfd341"
+}

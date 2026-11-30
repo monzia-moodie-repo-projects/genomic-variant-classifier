@@ -1,0 +1,25 @@
+{
+ "product": "0516cfd71c0767ac8f9c469252d429000e94e02c008b6e3a46d4b4646fcd3475",
+ "streams": {
+  "00": {
+   "path": "00.jsonl",
+   "sha256": "40c5aa3788a4dbf7e2f1c6d8d8252b5c65b6b5173f3df38816412085a9bf6bca"
+  },
+  "01": {
+   "path": "01.jsonl",
+   "sha256": "703cbb9c787a70136516c325aff2db3fa8a339282ae2405239e05c0678d15d88"
+  },
+  "10": {
+   "path": "10.jsonl",
+   "sha256": "6e3122c523551e4affef78e401252668a937cc09cfbab294992b44fe3521db77"
+  },
+  "11": {
+   "path": "11.jsonl",
+   "sha256": "703cbb9c787a70136516c325aff2db3fa8a339282ae2405239e05c0678d15d88"
+  },
+  "population": {
+   "path": "population.jsonl",
+   "sha256": "8afafe9e0859709cbb5eed46c221544888be2c2c4521f15750fb3e82cbb48867"
+  }
+ }
+}

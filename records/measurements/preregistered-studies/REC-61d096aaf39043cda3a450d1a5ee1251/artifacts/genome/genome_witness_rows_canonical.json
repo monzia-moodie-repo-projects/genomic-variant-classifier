@@ -1,0 +1,13 @@
+{
+ "author": "Monzia Moodie",
+ "compares_expected_digest": false,
+ "genome_sha256": "1e74081a49ceb9739cc14c812fbb8b3db978eb80ba8e5350beb80d8ad8dfef3b",
+ "index_json_sha256": "cd6191709de9492e327c40a83ab52f0aa632be7fc7d259c498b9247dc1ba70e6",
+ "label": "canonical",
+ "producer_sha256": "46ba0c2f773639e94598c8286ff2d6d483d9feccff79ea07527ed4a81a914b86",
+ "rows": 37118,
+ "rows_tsv": "genome_witness_rows_canonical.tsv",
+ "rows_tsv_sha256": "14769302e46ee63e3813e0f9becb477efb8b01f5e477ce3948e81f058dd7eba4",
+ "schema": "gvc.ah.genome-witness-rows/1",
+ "segments_tsv_sha256": "58c5597233a2beaabc50934d1198cd22c6da14a460fb3a8d1a77865a33d5d6f5"
+}

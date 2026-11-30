@@ -1,0 +1,2 @@
+Using configuration from C:\Users\monzi\Downloads\gvc_anchor_openssl.cnf
+Verification: OK

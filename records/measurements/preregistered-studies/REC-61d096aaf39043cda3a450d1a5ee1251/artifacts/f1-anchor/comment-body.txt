@@ -1,0 +1,4 @@
+F1 manifest SHA-256: 73ad951ff4848741c717cbdbcb568e73029b352182ef9504432e473c19e38990
+FreeTSA RFC 3161 reply SHA-256 for F1 (verified against the request and the manifest): 916b92efe63ceb1438b573d3750bd6519d183fac766d6bf999f5ae3b3003a2ce
+F1 commits to F0 f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d and to its reply faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7.
+F1 request submitted (UTC): 2026-11-29T12:23:38Z. Stage 1 and Stage 2 are sealed; no score-bearing value has been opened by the study's reader.

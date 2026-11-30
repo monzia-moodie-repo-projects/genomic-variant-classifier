@@ -1,0 +1,82 @@
+{
+ "record": "gvc.shadow.F0-anchor-record/1",
+ "study": "GVC-SHADOW-RUN15-0606",
+ "author": "Monzia Moodie",
+ "f0_manifest": {
+  "file": "F0_GVC-SHADOW-RUN15-0606.json",
+  "bytes": 8753,
+  "sha256": "f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d"
+ },
+ "root": {
+  "source": "https://freetsa.org/files/cacert.pem",
+  "acquired_at_utc": "2026-11-29T05:32:57Z (acquired-at-utc.txt, read on the device)",
+  "acquired_file_sha256": "2151b61137ffa86bf664691ba67e7da0b19f98c758e3d228d5d8ebf27e044438",
+  "der_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+  "subject": "O=Free TSA, OU=Root CA, CN=www.freetsa.org, L=Wuerzburg, ST=Bayern, C=DE",
+  "valid": [
+   "2016-03-13T01:52:13Z",
+   "2041-03-07T01:52:13Z"
+  ],
+  "approved_by_owner": "typed 'approve root' in block 2 revision C, 2026-11-29"
+ },
+ "request": {
+  "tsq_sha256": "73e0797058f6a4969464fd60a76547787f31ce1df3e65c46ed4d504ae561b9ce",
+  "submitted_at_utc": "2026-11-29T05:46:52Z",
+  "nonce": "0x1935ada337fcba73",
+  "cert_requested": true,
+  "endpoint": "https://freetsa.org/tsr",
+  "http_status": 200
+ },
+ "reply": {
+  "f0_tsr_sha256": "faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7",
+  "gen_time_utc": "2026-11-29T05:46:54+00:00",
+  "serial": "0xacc6ecd",
+  "policy_oid": "1.2.3.4.1",
+  "accuracy": "unspecified",
+  "ordering": true,
+  "signer_subject_cn": "www.freetsa.org (OU=TSA)",
+  "signer_cert_sha256": "32e841a95cc1164101ffde41298ef2fc75c1c4372ef095e88a6bbd47dfb191fc",
+  "signer_valid": [
+   "2026-02-15T19:44:22+00:00",
+   "2040-02-02T19:44:22+00:00"
+  ],
+  "signature": "sha512_ecdsa over sha512 signed attributes"
+ },
+ "verifications": {
+  "owner_machine": {
+   "openssl": "OpenSSL 3.5.9 (/ucrt64/bin/openssl, Git for Windows)",
+   "against_request": "Verification: OK",
+   "against_manifest_bytes": "Verification: OK",
+   "freeze_anchor_py": "freeze-anchor-verify.json 113c989f9153289fe4f98d458d06cd4462dda57004709e7907aca036bb25e673",
+   "active_candidate_check": "f0-active-check.json 92ce7ea5cae574d28270ea3779ba2d6f3fb69f08ac965eb3e0ba4dae487211c5"
+  },
+  "here_openssl_3_0_13": {
+   "against_manifest_bytes": "OK",
+   "against_request": "OK",
+   "against_digest": "OK",
+   "negative_control_AMENDMENTS.md": "FAILED (as required)"
+  },
+  "here_independent_asn1crypto_cryptography": {
+   "result": "PASSED",
+   "checks": "status granted; id-ct-TSTInfo; imprint == SHA-256(F0); request imprint == SHA-256(F0); nonce == request; cert requested; one signer; signer certificate in token; valid at genTime; EKU critical timeStamping only; issued by and verifying under the approved root; root self-signed; content-type and message-digest attributes; CMS signature; ESS signing-certificate binding",
+   "negative_control": "FAILED on other bytes (as required)"
+  },
+  "receipts": "receipt-sha256.txt: all 18 entries OK on the device (2026-11-29)"
+ },
+ "github": {
+  "issue": 88,
+  "id": 6675384990,
+  "url": "https://github.com/monzia-moodie-repo-projects/genomic-variant-classifier/issues/88",
+  "created_at": "2026-11-29T05:47:22Z",
+  "updated_at_at_read": "2026-11-29T05:47:22Z",
+  "creation_response": "github-issue-create-response.http fd4c2f4854a77063c54ae61f0b3f15096bb29014d35b938b8982b6a6bbf312a3 (HTTP/2.0 201 Created; kept, as F0 states)",
+  "read_back_2026-11-29T05:49:58Z": "GVC_aq_issue88_read_20261129T054957Z.json d45412b3892aedf164e230289f57bbf5f7d78bddc5edd207c7f596464d60dccf",
+  "body_equal_creation_vs_read": true,
+  "unedited_at_read": true,
+  "author": "monzia-moodie"
+ },
+ "order": "request 05:46:52Z < genTime 05:46:54Z < issue created 05:47:22Z",
+ "attempts": {
+  "GVC_F0_anchor_20261129T053336Z": "stopped before the request existed (machine-wide OPENSSL_CONF named a missing file); no F0.tsq; nothing sent; kept unchanged"
+ }
+}

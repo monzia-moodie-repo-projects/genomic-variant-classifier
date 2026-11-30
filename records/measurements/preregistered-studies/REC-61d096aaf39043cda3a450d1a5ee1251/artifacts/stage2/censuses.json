@@ -1,0 +1,673 @@
+{
+ "adjudication_a4": {
+  "bound": 138188,
+  "by_split": {
+   "test": {
+    "bound": 31774,
+    "conclusive_abstentions": 9886,
+    "n": 41660,
+    "unresolved": 0
+   },
+   "train": {
+    "bound": 94400,
+    "conclusive_abstentions": 36171,
+    "n": 130573,
+    "unresolved": 2
+   },
+   "val": {
+    "bound": 12014,
+    "conclusive_abstentions": 5270,
+    "n": 17284,
+    "unresolved": 0
+   }
+  },
+  "conclusive_abstentions": 51327,
+  "counts_by_disposition_and_reason": {
+   "bound": {
+    "bound": 138188
+   },
+   "conclusive_abstention": {
+    "ambiguous_mane_cds": 67,
+    "binding_refused": 1070,
+    "no_mane_cds": 1007,
+    "no_source_row": 49183
+   },
+   "unresolved": {
+    "binding_refused": 2
+   }
+  },
+  "historically_supported_nuclear": 189517,
+  "operational_retention": "138188/189517",
+  "retention_lower": "138188/189517",
+  "retention_upper": "138190/189517",
+  "unresolved": 2,
+  "unresolved_fraction": "2/189517"
+ },
+ "am": {
+  "chrom_spellings": {
+   "chr1": 7183937,
+   "chr10": 2841060,
+   "chr11": 4283912,
+   "chr12": 3621312,
+   "chr13": 1294470,
+   "chr14": 2280519,
+   "chr15": 2541231,
+   "chr16": 2981894,
+   "chr17": 4141311,
+   "chr18": 1134674,
+   "chr19": 4643344,
+   "chr2": 5406244,
+   "chr20": 1698005,
+   "chr21": 698557,
+   "chr22": 1481489,
+   "chr3": 4088163,
+   "chr4": 2843848,
+   "chr5": 3369171,
+   "chr6": 3545615,
+   "chr7": 3441848,
+   "chr8": 2405467,
+   "chr9": 2887436,
+   "chrM": 24074,
+   "chrX": 2684967,
+   "chrY": 175008
+  },
+  "cohort_keys": 1415298,
+  "cohort_keys_with_rows": 190504,
+  "compressed_bytes": 642961469,
+  "data_rows": 71697556,
+  "header_lines": 4,
+  "row_parse_refusals": 0,
+  "rows_at_cohort_keys": 193237
+ },
+ "author": "Monzia Moodie",
+ "binder": {
+  "products_sealed": 10935,
+  "seal_refusal_reasons": {
+   "no unique codon grid projects these bases onto this peptide (or the profile defers)": 1
+  },
+  "seal_refusals": 1,
+  "sense_rules": {
+   "v32|range_equals_cds": 1,
+   "v32|trailing_annotated_stop": 10935
+  },
+  "witness_rows_used": 10936
+ },
+ "genome": {
+  "contigs": {
+   "1": {
+    "base_census": {
+     "A": 19591,
+     "C": 39119,
+     "G": 38239,
+     "T": 19509
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 248956422,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 56
+    },
+    "followed_by": ">",
+    "header_line": ">1 dna:chromosome chromosome:GRCh38:1:1:248956422:1 REF",
+    "other_symbols": 0
+   },
+   "10": {
+    "base_census": {
+     "A": 8556,
+     "C": 15848,
+     "G": 15111,
+     "T": 8463
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 133797422,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 253105810
+    },
+    "followed_by": ">",
+    "header_line": ">10 dna:chromosome chromosome:GRCh38:10:1:133797422:1 REF",
+    "other_symbols": 0
+   },
+   "11": {
+    "base_census": {
+     "A": 11448,
+     "C": 24896,
+     "G": 25033,
+     "T": 11880
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 135086622,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 389133248
+    },
+    "followed_by": ">",
+    "header_line": ">11 dna:chromosome chromosome:GRCh38:11:1:135086622:1 REF",
+    "other_symbols": 0
+   },
+   "12": {
+    "base_census": {
+     "A": 10341,
+     "C": 18812,
+     "G": 18609,
+     "T": 9875
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 133275309,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 526471372
+    },
+    "followed_by": ">",
+    "header_line": ">12 dna:chromosome chromosome:GRCh38:12:1:133275309:1 REF",
+    "other_symbols": 0
+   },
+   "13": {
+    "base_census": {
+     "A": 5427,
+     "C": 6601,
+     "G": 6439,
+     "T": 5556
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 114364328,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 661967995
+    },
+    "followed_by": ">",
+    "header_line": ">13 dna:chromosome chromosome:GRCh38:13:1:114364328:1 REF",
+    "other_symbols": 0
+   },
+   "14": {
+    "base_census": {
+     "A": 7319,
+     "C": 13509,
+     "G": 13807,
+     "T": 7310
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 107043718,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 778238454
+    },
+    "followed_by": ">",
+    "header_line": ">14 dna:chromosome chromosome:GRCh38:14:1:107043718:1 REF",
+    "other_symbols": 0
+   },
+   "15": {
+    "base_census": {
+     "A": 8466,
+     "C": 14913,
+     "G": 15154,
+     "T": 8214
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 101991189,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 887066292
+    },
+    "followed_by": ">",
+    "header_line": ">15 dna:chromosome chromosome:GRCh38:15:1:101991189:1 REF",
+    "other_symbols": 0
+   },
+   "16": {
+    "base_census": {
+     "A": 8392,
+     "C": 25415,
+     "G": 24801,
+     "T": 8407
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 90338345,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 990757392
+    },
+    "followed_by": ">",
+    "header_line": ">16 dna:chromosome chromosome:GRCh38:16:1:90338345:1 REF",
+    "other_symbols": 0
+   },
+   "17": {
+    "base_census": {
+     "A": 10934,
+     "C": 26390,
+     "G": 26395,
+     "T": 10989
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 83257441,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 1082601434
+    },
+    "followed_by": ">",
+    "header_line": ">17 dna:chromosome chromosome:GRCh38:17:1:83257441:1 REF",
+    "other_symbols": 0
+   },
+   "18": {
+    "base_census": {
+     "A": 4957,
+     "C": 7010,
+     "G": 7514,
+     "T": 4647
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 80373285,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 1167246557
+    },
+    "followed_by": ">",
+    "header_line": ">18 dna:chromosome chromosome:GRCh38:18:1:80373285:1 REF",
+    "other_symbols": 0
+   },
+   "19": {
+    "base_census": {
+     "A": 6805,
+     "C": 27465,
+     "G": 26617,
+     "T": 6678
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 58617616,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 1248959454
+    },
+    "followed_by": ">",
+    "header_line": ">19 dna:chromosome chromosome:GRCh38:19:1:58617616:1 REF",
+    "other_symbols": 0
+   },
+   "2": {
+    "base_census": {
+     "A": 26309,
+     "C": 35837,
+     "G": 38641,
+     "T": 24645
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 242193529,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 1308554087
+    },
+    "followed_by": ">",
+    "header_line": ">2 dna:chromosome chromosome:GRCh38:2:1:242193529:1 REF",
+    "other_symbols": 0
+   },
+   "20": {
+    "base_census": {
+     "A": 3654,
+     "C": 10497,
+     "G": 10274,
+     "T": 3738
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 64444167,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 1554784232
+    },
+    "followed_by": ">",
+    "header_line": ">20 dna:chromosome chromosome:GRCh38:20:1:64444167:1 REF",
+    "other_symbols": 0
+   },
+   "21": {
+    "base_census": {
+     "A": 2321,
+     "C": 5842,
+     "G": 5909,
+     "T": 2300
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 46709983,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 1620302526
+    },
+    "followed_by": ">",
+    "header_line": ">21 dna:chromosome chromosome:GRCh38:21:1:46709983:1 REF",
+    "other_symbols": 0
+   },
+   "22": {
+    "base_census": {
+     "A": 3512,
+     "C": 10359,
+     "G": 10605,
+     "T": 3524
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 50818468,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 1667791066
+    },
+    "followed_by": ">",
+    "header_line": ">22 dna:chromosome chromosome:GRCh38:22:1:50818468:1 REF",
+    "other_symbols": 0
+   },
+   "3": {
+    "base_census": {
+     "A": 12632,
+     "C": 22315,
+     "G": 22090,
+     "T": 12523
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 198295559,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 1719456565
+    },
+    "followed_by": ">",
+    "header_line": ">3 dna:chromosome chromosome:GRCh38:3:1:198295559:1 REF",
+    "other_symbols": 0
+   },
+   "4": {
+    "base_census": {
+     "A": 8463,
+     "C": 14147,
+     "G": 12786,
+     "T": 9022
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 190214555,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 1921057106
+    },
+    "followed_by": ">",
+    "header_line": ">4 dna:chromosome chromosome:GRCh38:4:1:190214555:1 REF",
+    "other_symbols": 0
+   },
+   "5": {
+    "base_census": {
+     "A": 13062,
+     "C": 18276,
+     "G": 18399,
+     "T": 12574
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 181538259,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 2114441960
+    },
+    "followed_by": ">",
+    "header_line": ">5 dna:chromosome chromosome:GRCh38:5:1:181538259:1 REF",
+    "other_symbols": 0
+   },
+   "6": {
+    "base_census": {
+     "A": 11252,
+     "C": 17439,
+     "G": 17948,
+     "T": 11037
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 170805979,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 2299005913
+    },
+    "followed_by": ">",
+    "header_line": ">6 dna:chromosome chromosome:GRCh38:6:1:170805979:1 REF",
+    "other_symbols": 0
+   },
+   "7": {
+    "base_census": {
+     "A": 11579,
+     "C": 20079,
+     "G": 20274,
+     "T": 11662
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 159345973,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 2472658715
+    },
+    "followed_by": ">",
+    "header_line": ">7 dna:chromosome chromosome:GRCh38:7:1:159345973:1 REF",
+    "other_symbols": 0
+   },
+   "8": {
+    "base_census": {
+     "A": 7314,
+     "C": 13798,
+     "G": 14323,
+     "T": 7576
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 145138636,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 2634660511
+    },
+    "followed_by": ">",
+    "header_line": ">8 dna:chromosome chromosome:GRCh38:8:1:145138636:1 REF",
+    "other_symbols": 0
+   },
+   "9": {
+    "base_census": {
+     "A": 9863,
+     "C": 21769,
+     "G": 20712,
+     "T": 9735
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 138394717,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 2782218181
+    },
+    "followed_by": ">",
+    "header_line": ">9 dna:chromosome chromosome:GRCh38:9:1:138394717:1 REF",
+    "other_symbols": 0
+   },
+   "MT": {
+    "base_census": {
+     "A": 542,
+     "C": 331,
+     "G": 331,
+     "T": 451
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 16569,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 2922919531
+    },
+    "followed_by": ">",
+    "header_line": ">MT dna:chromosome chromosome:GRCh38:MT:1:16569:1 REF",
+    "other_symbols": 0
+   },
+   "X": {
+    "base_census": {
+     "A": 9380,
+     "C": 17642,
+     "G": 18424,
+     "T": 9919
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 156040895,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 2922936433
+    },
+    "followed_by": ">",
+    "header_line": ">X dna:chromosome chromosome:GRCh38:X:1:156040895:1 REF",
+    "other_symbols": 0
+   },
+   "Y": {
+    "base_census": {
+     "A": 4,
+     "C": 14,
+     "G": 17,
+     "T": 6
+    },
+    "beyond_end": 0,
+    "fai": {
+     "length": 57227415,
+     "line_bases": 60,
+     "line_width": 61,
+     "offset": 3081578065
+    },
+    "followed_by": ">",
+    "header_line": ">Y dna:chromosome chromosome:GRCh38:Y:1:57227415:1 REF",
+    "other_symbols": 0
+   }
+  },
+  "hash_runs": [
+   {
+    "fasta_stat": {
+     "bytes": 3151425851,
+     "mtime_ns": 1783559474969244400
+    },
+    "file": "hash_end_v2.json",
+    "utc_end": "2026-11-29T08:15:28Z"
+   },
+   {
+    "fasta_stat": {
+     "bytes": 3151425851,
+     "mtime_ns": 1783559474969244400
+    },
+    "file": "hash_start_v2.json",
+    "utc_end": "2026-11-29T08:13:48Z"
+   }
+  ],
+  "ignored_hash_runs": [
+   {
+    "fasta_sha256": "1e74081a49ceb9739cc14c812fbb8b3db978eb80ba8e5350beb80d8ad8dfef3b",
+    "file": "hash_start.json",
+    "script_sha256": "a4744d68dfee9e32ec43a75e0df8e7cceaf5f1546c8def3b0ecbe8669d833022"
+   },
+   {
+    "fasta_sha256": "1e74081a49ceb9739cc14c812fbb8b3db978eb80ba8e5350beb80d8ad8dfef3b",
+    "file": "hash_start_f09f.json",
+    "script_sha256": "a4744d68dfee9e32ec43a75e0df8e7cceaf5f1546c8def3b0ecbe8669d833022"
+   }
+  ],
+  "receipts": [
+   "receipt_18_19_2_20_21_22_3_4_5_6_7_8_9_MT_X_Y.json",
+   "receipt_1_10_11_12_13_14_15_16_17.json"
+  ]
+ },
+ "historically_supported_nuclear": 189517,
+ "reference": {
+  "ambiguous_mane_cds|match": 277,
+  "chosen_target|match": 919486,
+  "no_mane_cds_on_contig|match": 1716,
+  "no_mane_cds|match": 493819
+ },
+ "schema": "gvc.shadow.stage2-censuses/1",
+ "selected_reasons": {
+  "01|ambiguous_mane_cds|ambiguous_mane_cds": 277,
+  "01|binding_refused|crosswalk:AM_VERSION_DIFFERS_NOT_EQUIVALENT": 1065,
+  "01|binding_refused|crosswalk:AM_VERSION_EQUAL_MOLECULE_CHANGED": 5,
+  "01|binding_refused|seal:no unique codon grid projects these bases onto this peptide (or the profile defers)": 2,
+  "01|bound|bound": 138188,
+  "01|no_mane_cds_on_contig|no_mane_cds_on_contig": 1716,
+  "01|no_mane_cds|no_mane_cds": 493819,
+  "01|no_source_row|no_source_row": 780226,
+  "01|outside_snv|outside_snv": 74716,
+  "11|ambiguous_mane_cds|ambiguous_mane_cds": 277,
+  "11|binding_refused|crosswalk:AM_VERSION_DIFFERS_NOT_EQUIVALENT": 1065,
+  "11|binding_refused|crosswalk:AM_VERSION_EQUAL_MOLECULE_CHANGED": 5,
+  "11|binding_refused|seal:no unique codon grid projects these bases onto this peptide (or the profile defers)": 2,
+  "11|bound|bound": 138188,
+  "11|no_mane_cds_on_contig|no_mane_cds_on_contig": 1716,
+  "11|no_mane_cds|no_mane_cds": 493819,
+  "11|no_source_row|no_source_row": 780226,
+  "11|outside_snv|outside_snv": 74716
+ },
+ "states_by_split": {
+  "test": {
+   "00.default": 263051,
+   "00.observed_max": 41660,
+   "01.ambiguous_mane_cds": 184,
+   "01.binding_refused": 315,
+   "01.bound": 31774,
+   "01.no_mane_cds": 102329,
+   "01.no_mane_cds_on_contig": 197,
+   "01.no_source_row": 155218,
+   "01.outside_snv": 14694,
+   "10.default": 262942,
+   "10.observed_max": 41769,
+   "11.ambiguous_mane_cds": 184,
+   "11.binding_refused": 315,
+   "11.bound": 31774,
+   "11.no_mane_cds": 102329,
+   "11.no_mane_cds_on_contig": 197,
+   "11.no_source_row": 155218,
+   "11.outside_snv": 14694
+  },
+  "train": {
+   "00.default": 908401,
+   "00.observed_max": 130573,
+   "01.ambiguous_mane_cds": 58,
+   "01.binding_refused": 649,
+   "01.bound": 94400,
+   "01.no_mane_cds": 341307,
+   "01.no_mane_cds_on_contig": 1162,
+   "01.no_source_row": 548758,
+   "01.outside_snv": 52640,
+   "10.default": 907783,
+   "10.observed_max": 131191,
+   "11.ambiguous_mane_cds": 58,
+   "11.binding_refused": 649,
+   "11.bound": 94400,
+   "11.no_mane_cds": 341307,
+   "11.no_mane_cds_on_contig": 1162,
+   "11.no_source_row": 548758,
+   "11.outside_snv": 52640
+  },
+  "val": {
+   "00.default": 129045,
+   "00.observed_max": 17284,
+   "01.ambiguous_mane_cds": 35,
+   "01.binding_refused": 108,
+   "01.bound": 12014,
+   "01.no_mane_cds": 50183,
+   "01.no_mane_cds_on_contig": 357,
+   "01.no_source_row": 76250,
+   "01.outside_snv": 7382,
+   "10.default": 128785,
+   "10.observed_max": 17544,
+   "11.ambiguous_mane_cds": 35,
+   "11.binding_refused": 108,
+   "11.bound": 12014,
+   "11.no_mane_cds": 50183,
+   "11.no_mane_cds_on_contig": 357,
+   "11.no_source_row": 76250,
+   "11.outside_snv": 7382
+  }
+ }
+}

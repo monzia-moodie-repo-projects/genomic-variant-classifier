@@ -8564,4 +8564,21 @@
 #   package directories, the top-level modules and the directories without __init__.py; every path it names exists;
 #   every relative README link resolves). On b7983ab6's README the package test fails, naming information_sources.
 #   (tests_drift/: unchanged, 22.)
-9737
+# 2026-11-30  THE STUDY EVIDENCE RECORD (study GVC-SHADOW-RUN15-0606; the owner rulings of 2026-11-29 and -30) -- +63 / -0 by node
+#   identity (collected against main f34d0a6a). New files: +26 tests/unit/test_preregistered_study_record.py (the pinned record
+#   and its four verification stages from the repository alone; every named digest inventoried with one route; the two GitHub
+#   creation responses withheld with digest, size and reason; the MANE acquisition record withheld and its public facts
+#   inventoried; no header marker or private key published; the path budget;
+#   nothing ignored; the citation lattice; F1 verified before the first score-bearing read; revision 4's frozen tests, revision
+#   3's verifier accepting exactly the two counterexamples, the 0.5 distinction and the A4 tests, each as a subprocess from a
+#   temporary copy; the owner's two negative controls for the claims table; a claim that disagrees with its source; the
+#   alias control's facts assigned to F0, F1 and the score pass, a direct F0-to-F1 closure refused; the reader guide's table equal to the record's rendering; the withholding rules as refusals), +19
+#   tests/unit/test_publication_guard.py (planted offenders: a withheld blob committed then deleted, renamed, unreachable; an
+#   unapproved path, changed bytes, an executable, a symbolic link; an incomplete head and an empty range; the header markers
+#   plainly, lower-cased and in base64 at every alignment; a 64-byte fragment found from any of several originals and a 63-byte
+#   one not; a run already public in the base tree exempt, an exact withheld value found; the guard's own source; this
+#   repository's HEAD), +13 tests/unit/test_timestamp_token.py (both committed tokens; PEM to DER; changed data,
+#   swapped requests, a changed root, trailing bytes, a non-minimal length, a PEM with extra text; strided bit flips across
+#   both replies outside the untrusted root copy; every bit of the request; OpenSSL agreement where installed).
+#   tests/unit/test_gitattributes_contract.py: +5 (STUDY-EVIDENCE-PRESERVED-1). (tests_drift/: unchanged, 22.)
+9800
