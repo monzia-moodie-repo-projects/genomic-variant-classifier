@@ -368,8 +368,8 @@ jobs:
           echo "pip check: no broken requirements."
 
       - name: Verify release approvals (append-only history, pinned evidence)
-        # Change A (2026-09-26, owner rulings). The checkout is shallow, so the base
-        # commit and the approval's evidence commit(s) are fetched EXPLICITLY; the
+        # Change A (2026-09-26, owner rulings). The checkout is shallow, so the base commit and the evidence commits of
+        # EVERY approval record (superseded too, since 2026-12-01: CI-EVIDENCE-FETCH-1) are fetched EXPLICITLY; the
         # check then reads only Git objects and refuses missing or altered evidence
         # -- never falling back to the working tree. It requires Git 2.45+
         # (--no-lazy-fetch), so `git --version` is logged. Runs before the suite so

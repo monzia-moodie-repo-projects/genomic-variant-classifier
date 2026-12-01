@@ -459,6 +459,54 @@ def test_a_falsified_reference_is_refused_by_real_git():
         ra.verify_git_evidence(_ref(path=_EVIDENCE["path"].replace(".md", "X.md")), git)
 
 
+def _listed_evidence_commits():
+    import contextlib
+    import io
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        assert _script().main(["--repo", str(_ROOT), "--list-evidence-commits"]) == 0
+    return out.getvalue().split()
+
+
+@_needs_git
+def test_the_evidence_list_names_every_records_evidence_commit_active_and_superseded():
+    """CI-EVIDENCE-FETCH-1 (2026-12-01): the list CI fetches from is the union over EVERY record in docs/approvals, not the
+    active approvals only. Before set ay's repair, superseding 4.1.1 dropped its evidence commit from this list, CI's shallow
+    checkout never fetched it, and two real-Git tests fail on that checkout (pull request #92's pytest jobs failed) while
+    every full-history clone passes."""
+    records = sorted((_ROOT / "docs/approvals").glob("*.json"))
+    union = sorted({e.commit for p in records for e in ra.parse_approval(p.read_bytes()).evidence})
+    assert _listed_evidence_commits() == union == sorted({_EVIDENCE["commit"], _EVIDENCE_412["commit"]})
+
+
+@_needs_git
+def test_every_evidence_commit_a_test_reads_from_real_git_is_one_ci_fetches():
+    """The class guard: a test in this module that reads a commit from real Git may read only a commit the CI step fetches
+    (the base commit aside). The two evidence descriptors are the only commits read here."""
+    assert {_EVIDENCE["commit"], _EVIDENCE_412["commit"]} <= set(_listed_evidence_commits())
+
+
+def test_a_superseded_records_evidence_is_verified_and_a_falsified_one_refused(tmp_path):
+    """The checker verifies the evidence of every record that is NOT active, from Git objects (a temporary repository)."""
+    git, _ = _repo(tmp_path)
+    (tmp_path / "docs/approvals/A.json").unlink()
+    evidence = b"the decision\n"
+    (tmp_path / "docs/measurements").mkdir(parents=True)
+    (tmp_path / "docs/measurements/D.md").write_bytes(evidence)
+    head = _commit(git, tmp_path, "evidence")
+    good = dict(_EVIDENCE, commit=head, path="docs/measurements/D.md", bytes=len(evidence),
+                sha256=hashlib.sha256(evidence).hexdigest(),
+                git_blob_oid=git("rev-parse", head + ":docs/measurements/D.md").strip().decode())
+    old, bad = ra.parse_approval(record(evidence=[good])), ra.parse_approval(record(evidence=[dict(good, sha256="0" * 64)]))
+    s, reader = _script(), ra.git_reader(tmp_path)
+    lines = s._verify_superseded(reader, {"docs/approvals/OLD.json": old}, set())
+    assert lines == [f"VERIFIED  docs/approvals/OLD.json (superseded): release 4.1.1, record {old.record_sha256}, "
+                     "1 evidence item(s) verified"]
+    assert s._verify_superseded(reader, {"docs/approvals/OLD.json": old}, {old.record_sha256}) == []   # active: skipped here
+    with pytest.raises(ra.PolicyError, match="^evidence SHA-256 differs$"):
+        s._verify_superseded(reader, {"docs/approvals/BAD.json": bad}, set())
+
+
 @pytest.mark.skipif(os.name == "nt", reason="creating symlinks needs elevated rights on Windows")
 def test_the_worktree_reader_refuses_a_symlinked_record(tmp_path):
     (tmp_path / "docs/approvals").mkdir(parents=True)
