@@ -1,3 +1,25 @@
+## 2026-12-01 (code, tests, documentation) -- set ay: gnomAD 4.1.2 as the release-monitoring baseline; release/lr/ a known namespace
+
+Built on main 7a46bbd1 (pull request #91). Owner rulings of 2026-12-01 (decision file SHA-256 4354bec0...). Approval is not
+adoption: no information source, feature, admission, cache or production input changes; production gnomAD stays v4.1.
+
+- Commit 1 (evidence): docs/measurements/DECISION_2026-12-01_gnomad-4.1.2-monitoring-baseline.md -- the ruling quoted, its
+  basis (publisher notice of 2026-09-28: rank and bin fields corrected relative to 4.1.1, values unchanged; the verifier
+  decision on issue #27; no identified scientific consumer of the corrected fields; the owner-reported A1BG witness, whose
+  reproduction is pending), what does not change, and the release/lr/ disposition.
+- Commit 2 (activation): docs/approvals/APPROVAL_2026-12-01_gnomad-4.1.2.json (SHA-256 a9e41932..., granted
+  2026-12-01T02:52:25Z, evidence = commit 1's blob, supersedes b4396470...); the manifest pointer and gnomad note, the
+  interpretation policy's approved_baseline and the verifier's APPROVED_BASELINE / APPROVED_RECORD_SHA256 move together.
+  request_verifier.qualify and _plan_fingerprint take the replayed plan's baseline, and report_verifier.replay_handler
+  replays each authenticated run under its own canonical baseline: before this, advancing the approval made every earlier
+  report an "unsupported replay". The 4.1.1-era policy file is frozen as a test fixture. The owner's connector control is
+  added (bins changed, missing and rows reversed: five features identical; LOEUF 0.72 -> 0.81 detected).
+- Commit 3 (release/lr/): interpretation semantics gnomad-release-listing-v2 (v1 frozen) with known_namespaces naming exactly
+  release/lr/ (product gnomad-long-read; publisher README 15,513 bytes, SHA-256 4d51dcca...). The adapter and the verifier
+  declare it independently; under v2 it is reported with its disposition, is neither a witness nor an unsupported name and
+  blocks no absence claim; under v1 historical documents reproduce exactly; any other unfamiliar name still reviews.
+- 9,876 -> 9,890 collected (+18 / -4 by node identity). docs/ROADMAP.md v15, README.md badge, tests/EXPECTED_SUITE_SIZE.
+
 ## 2026-11-30 (code, tests, documentation) -- set ax: the evaluation-interface defects registered, then all 19 repaired
 
 Built on main 764baeab (pull request #90). Owner rulings of 2026-11-30 (integrated ruling, file SHA-256 410b9765...; decision

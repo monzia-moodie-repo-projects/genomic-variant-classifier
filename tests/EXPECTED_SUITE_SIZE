@@ -8634,4 +8634,15 @@
 #   policy), -1 (calibration used the shared default). +1 tests/unit/test_conformal_reliability_1r.py (no frame bypasses the
 #   measured rows), -1 (a frame that bypassed the gate said so). tests/unit/test_registered_defect_witnesses_ax.py: -3 (the
 #   three calibration witnesses, with their registrations; the register is empty). (tests_drift/: unchanged, 22.)
-9876
+# 2026-12-01  SET AY: gnomAD 4.1.2 AS THE RELEASE-MONITORING BASELINE, release/lr/ AS A KNOWN NAMESPACE -- +18 / -4 by node
+#   identity (collected against main 7a46bbd, 9,876). Owner rulings of 2026-12-01 (decision file 4354bec0...). Added:
+#   tests/unit/test_release_approval.py +2 (the manifest selects the 4.1.2 successor with exact facts; the superseded 4.1.1
+#   record survives byte for byte and is its predecessor), -1 (the manifest selected the 4.1.1 record). test_monitoring.py
+#   +9 (the live shape of run #21 has no review item and reports lr with its disposition; the acceptance table on one fixed
+#   capture x3; new releases and unfamiliar names still review under the final policy x5; the three declarations of the known
+#   namespace agree), the newer-release case 4.1.2 -> 4.1.3 (+1 / -1, renamed). test_report_verifier.py +3 (a historical
+#   baseline is replayed as the run's OWN baseline; a different endpoint or query stays unsupported x2), -1 (a 4.1.2-baseline
+#   policy was refused). test_interpretation_contract.py: the outside-the-contract case now names semantics v2 (+1 / -1,
+#   renamed). test_connector_gnomad_constraint.py +1 (a bin change is invisible to the five emitted features; a LOEUF change
+#   is detected). (tests_drift/: unchanged, 22.)
+9890
