@@ -8645,4 +8645,9 @@
 #   policy was refused). test_interpretation_contract.py: the outside-the-contract case now names semantics v2 (+1 / -1,
 #   renamed). test_connector_gnomad_constraint.py +1 (a bin change is invisible to the five emitted features; a LOEUF change
 #   is detected). (tests_drift/: unchanged, 22.)
-9890
+# 2026-12-01  SET AY, COMMIT 5 (CI-EVIDENCE-FETCH-1) -- +3 (collected against 9,890). Pull request #92's pytest jobs failed: the
+#   superseded 4.1.1 record's evidence commit was no longer listed for CI's shallow checkout to fetch. Added:
+#   tests/unit/test_release_approval.py +3 (the evidence list is the union over every record; every evidence commit a test
+#   here reads from real Git is one CI fetches; a superseded record's evidence is verified and a falsified one refused).
+#   (tests_drift/: unchanged, 22.)
+9893

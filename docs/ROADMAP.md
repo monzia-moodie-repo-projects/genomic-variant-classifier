@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **9,890 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **9,893 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -146,7 +146,7 @@ mixed, unfiltered, ClinVar-ascertained extract; strict admission does not certif
 |---|---|
 | Reliability set 1R -- family-weighted class coverage with explicit support states; exact fixed-quota predicted-class deferral and truth-class routing (descriptive, not risk control); the Clopper-Pearson text corrected and a graded risk refused; four silent coercions in the coverage and calibration inputs removed | MERGED 2026-11-24 (pull request #85, main b7983ab6) |
 | Set ax -- the evaluation-interface repairs (owner rulings 410b9765 and 3bebb5f6): risk control, the analysis contract's independence relationships, calibration and the conformal estimators. 19 defects registered with executable witnesses (`docs/census/EVALUATION_INTERFACE_DEFECTS_ax.json`); each repair removes its witness and registration and adds the inverted test | REGISTERED (commit 1); risk control REPAIRED (commit 2: typed evidence per grid point, certified and pointwise masks, non-monotonicity recorded); independence REPAIRED (commit 3: the contract records relationships between declared inputs, the claims authority's upstream rule decides); the estimator boundary REPAIRED (commit 4: probabilities, labels, the class axis and strata validated; per-class threshold provenance under a declared small-group rule); calibration REPAIRED (commit 5: bound completed-run values only, AUROC descriptive, declared split role and purpose with an exposure record for a final claim, unbound files refused and inspected only forensically, threshold provenance in the public report); all 19 repaired |
-| Set ay -- source monitor (owner rulings of 2026-12-01, decision file 4354bec0): gnomAD (Genome Aggregation Database) 4.1.2 approved as the RELEASE-MONITORING BASELINE only (successor record `docs/approvals/APPROVAL_2026-12-01_gnomad-4.1.2.json`, supersedes the 4.1.1 record); `release/lr/` recognised exactly as the separately versioned gnomAD long-read product (interpretation semantics v2) | BUILT, awaiting validation and merge: evidence commit, activation commit (manifest, policy, verifier pins; every historical run now replays under its OWN baseline and semantics), long-read commit. Production stays on v4.1; issue #21 (4.1.2 constraint qualification) and #22 (cohort-v2 adoption) stay open; issue #27 closes only from an authenticated run with an empty reconciled review set |
+| Set ay -- source monitor (owner rulings of 2026-12-01, decision file 4354bec0): gnomAD (Genome Aggregation Database) 4.1.2 approved as the RELEASE-MONITORING BASELINE only (successor record `docs/approvals/APPROVAL_2026-12-01_gnomad-4.1.2.json`, supersedes the 4.1.1 record); `release/lr/` recognised exactly as the separately versioned gnomAD long-read product (interpretation semantics v2) | BUILT, awaiting validation and merge: evidence commit, activation commit (manifest, policy, verifier pins; every historical run now replays under its OWN baseline and semantics), long-read commit; then CI-EVIDENCE-FETCH-1 (pull request #92's pytest jobs failed: the release-approval check now lists and verifies the evidence of every record, superseded ones included) and the owner-run A1BG release witness recorded. Production stays on v4.1; issue #21 (4.1.2 constraint qualification) and #22 (cohort-v2 adoption) stay open; issue #27 closes only from an authenticated run with an empty reconciled review set |
 | Shortcut and ascertainment audit (annotation-availability-only negative control; length, family and curation matching beside the declared estimand) | AFTER 1D-1d (needs canonical identities) |
 | Family-level coverage claims on real predictions | AFTER 1D-1d and a qualified protein-family manifest; synthetic qualification only until then |
 
@@ -416,7 +416,12 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   stays v4.1) and recognised `release/lr/` as the gnomAD long-read product, whose child releases are outside this monitor.
   Found while building it: the replay handler admitted only TODAY's baseline, so advancing the approval would have made every
   historical report an "unsupported replay"; each authenticated run is now replayed under its own baseline and semantics
-  (run 8 keeps its 4.1.2 witness and fingerprint). 9,876 -> 9,890 collected (+18 / -4).
+  (run 8 keeps its 4.1.2 witness and fingerprint). Then, on the pull request (#92), both pytest jobs failed: superseding 4.1.1
+  had dropped its record's evidence commit from the list CI's shallow checkout fetches, so two real-Git tests could not read it,
+  while every full-history clone passed (CI-EVIDENCE-FETCH-1). The check now lists and verifies the evidence of every record,
+  superseded ones included, and a CI-shaped shallow rehearsal joins every validation. The owner's A1BG witness is reproduced
+  and recorded (`docs/measurements/MEASUREMENT_2026-12-01_gnomad-4.1.2-release-witness.md`). 9,876 -> 9,893 collected
+  (+21 / -4).
 - **2026-11-30 -- set ax opened: the evaluation-interface defect register (owner rulings 410b9765 and 3bebb5f6).** 19 defects in
   risk control (the pointwise `controls` mask, a non-finite grid or tolerance, a caller-supplied denominator, graded losses
   bounded as binary events, probabilities read as set membership, an impossible abstention, the Hoeffding-Bentkus inversion's

@@ -19,6 +19,14 @@ adoption: no information source, feature, admission, cache or production input c
   declare it independently; under v2 it is reported with its disposition, is neither a witness nor an unsupported name and
   blocks no absence claim; under v1 historical documents reproduce exactly; any other unfamiliar name still reviews.
 - 9,876 -> 9,890 collected (+18 / -4 by node identity). docs/ROADMAP.md v15, README.md badge, tests/EXPECTED_SUITE_SIZE.
+- Commit 5 (CI-EVIDENCE-FETCH-1): pull request #92's pytest jobs failed on Python 3.11 and 3.12. scripts/check_release_approvals.py
+  listed and verified the evidence of the ACTIVE approvals only, so superseding 4.1.1 dropped its record's evidence commit
+  (38987f54) from the list CI's shallow checkout fetches; on that checkout two real-Git tests in test_release_approval.py fail,
+  while every full-history clone passes. It now lists and verifies the evidence of every record in docs/approvals; +3 tests
+  (all three fail against the previous script). The CI step's comment says what it fetches.
+- Commit 6 (documents): docs/measurements/MEASUREMENT_2026-12-01_gnomad-4.1.2-release-witness.md -- the owner-run A1BG release
+  witness the decision record left pending (113 columns, 17 matched rows, 1 changed row, the three bin fields only). 9,890 ->
+  9,893 collected (+3). docs/ROADMAP.md, README.md badge, tests/EXPECTED_SUITE_SIZE.
 
 ## 2026-11-30 (code, tests, documentation) -- set ax: the evaluation-interface defects registered, then all 19 repaired
 
