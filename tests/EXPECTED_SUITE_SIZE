@@ -8581,4 +8581,57 @@
 #   swapped requests, a changed root, trailing bytes, a non-minimal length, a PEM with extra text; strided bit flips across
 #   both replies outside the untrusted root copy; every bit of the request; OpenSSL agreement where installed).
 #   tests/unit/test_gitattributes_contract.py: +5 (STUDY-EVIDENCE-PRESERVED-1). (tests_drift/: unchanged, 22.)
-9800
+# 2026-11-30  SET AX, COMMIT 1: THE EVALUATION-INTERFACE DEFECT REGISTER (owner rulings 410b9765 and 3bebb5f6) -- +23 / -0 by node
+#   identity (collected against main 764baeab). New file: +23 tests/unit/test_registered_defect_witnesses_ax.py -- 2 integrity
+#   tests (the register's schema, 19 unique identifiers, each with exactly {id, statement, affects}, every affected entry point
+#   found in its file's syntax tree; exactly one witness per registered defect and no orphan witness) and 21 witnesses for the 19
+#   defects of docs/census/EVALUATION_INTERFACE_DEFECTS_ax.json (MONDRIAN-STRATA-TRUNCATION-1 over the two stratum modes and
+#   CONFORMAL-CLASS-UNIVERSE-1 over the split and Mondrian estimators). Each witness PASSES while its defect exists, through the
+#   entry point it names; each repair of set ax removes its witness and registration and adds the inverted test.
+#   (tests_drift/: unchanged, 22.)
+# 2026-11-30  SET AX, COMMIT 2: THE RISK-CONTROL REPAIR -- +32 / -13 by node identity (collected against commit 1, 7d248639). New
+#   file: +26 tests/unit/test_risk_control_ax.py (a pointwise pass beyond a stopping failure is not certified; the ruling's
+#   [0.04, 0.14, 0.03] example; the fixed-sequence proof obligation through control_risk over 87,380 configurations; equality
+#   with alpha is not a pass; a non-finite lambda refused, three ways; no tolerance and no free denominator remain; the
+#   false-negative denominator is the eligible positives, 9,990 ineligible negatives leave it invariant and a covered positive
+#   adds one trial; identities and an empty endpoint refused; graded losses whose sum is whole refused by Clopper-Pearson; unit
+#   losses validated, five ways; probabilities are not prediction sets; a non-integral label refused; integer 0/1 membership
+#   kept; an impossible abstention refused, three ways; the max-form documentation; a non-monotone curve certified and its
+#   increase recorded; the certificate's recorded identities). tests/unit/test_risk_control.py: -4 (the monotonicity refusal,
+#   its tolerance, its error class, a non-finite risk -- now refused when its evidence is built), +5 (a non-monotone curve
+#   recorded; typed and aligned evidence; three more refused arguments: NaN alpha, NaN delta, a blank unit).
+#   tests/unit/test_conformal_reliability_1r.py: one test renamed (-1 / +1: a count is bounded as a count).
+#   tests/unit/test_registered_defect_witnesses_ax.py: -8 (the risk-control witnesses, with their registrations).
+#   (tests_drift/: unchanged, 22.)
+# 2026-11-30  SET AX, COMMIT 3: THE INDEPENDENCE REPAIR -- +16 / -8 by node identity (collected against commit 2, 0673a09). New file:
+#   +12 tests/unit/test_analysis_contract_ax.py (an undeclared party, an exact duplicate, the same symmetric pair reversed and a
+#   contradiction each fail at the contract boundary; several citations for one assertion kept, malformed bases refused; a
+#   directed relationship keeps both directions; an unresolved relationship seals; the boolean retired, schema version 2; through
+#   the claims authority: one A-B record withholds an A-B-C claim, every pair disjoint supports, a documented overlap violates, a
+#   directed claim needs both directions, another relationship and another scope support nothing, malformed requests refused).
+#   tests/unit/test_inference_analysis_contract.py: -4 (the contract's own independence verdict), +4 (every state recorded and
+#   the contract seals, three ways; relationship kinds are distinct assertions). tests/unit/test_registered_defect_witnesses_ax.py:
+#   -4 (the contract witnesses, with their registrations). (tests_drift/: unchanged, 22.)
+# 2026-11-30  SET AX, COMMIT 4: THE ESTIMATOR BOUNDARY -- +17 / -6 by node identity (collected against commit 3, 36b0b90). New file:
+#   +17 tests/unit/test_conformal_estimators_ax.py (every class of the fitted axis carries its threshold source, absent classes
+#   included, at 0, 1, 49 and 50 rare-class rows; the classwise rule's finite rank 45 below the operational floor and an absent
+#   class always included; the finite rank itself; small-group rules and floors validated; strata that do not account for every
+#   observation, missing strata and misaligned prediction strata refused, two ways; an unseen stratum follows the declared rule
+#   and is counted; the class universe at fit and predict, split and Mondrian; integral float labels kept; a non-finite
+#   probability refused at every score, three ways; a non-numeric matrix refused). tests/unit/test_registered_defect_witnesses_ax.py:
+#   -6 (the four estimator witnesses, two of them parametrized, with their registrations). (tests_drift/: unchanged, 22.)
+# 2026-11-30  SET AX, COMMIT 5: CALIBRATION -- +21 / -6 by node identity (collected against commit 4, 65c0067). New file:
+#   +18 tests/unit/test_conformal_calibration_ax.py (on real completed runs: a correctly bound constant predictor calibrated with
+#   AUROC 0.5; the ruling's writer-to-reader oracle and the observations digest on the honest run; a within-class permutation
+#   keeps AUROC and counts but fails reconciliation; a wrong group binding refused or visible in its digest; a changed class
+#   axis refused; out-of-range, infinite and textual scores and impossible labels refused, never clipped; missing values counted;
+#   no default split role or purpose; unauthorized split use refused, ten ways; a final claim with an unexposed record; every
+#   class's threshold source, kind and rank through the normal caller; an absent class tagged; an unbound file refused at the
+#   scientific entry and inspectable forensically; the scientific reader refuses forensic, old, unbound and NaN documents; the
+#   command's console, JSON and Markdown agree; the command refuses undeclared use and unbound input and writes nothing; the
+#   forensic command writes only forensic files). +1 tests/conformal/test_calibrate.py (a permuted join is not gated by AUROC),
+#   -1 (the broken join aborted by the gate). +1 tests/unit/test_alignment_policy.py (calibration holds no copy of the
+#   policy), -1 (calibration used the shared default). +1 tests/unit/test_conformal_reliability_1r.py (no frame bypasses the
+#   measured rows), -1 (a frame that bypassed the gate said so). tests/unit/test_registered_defect_witnesses_ax.py: -3 (the
+#   three calibration witnesses, with their registrations; the register is empty). (tests_drift/: unchanged, 22.)
+9876

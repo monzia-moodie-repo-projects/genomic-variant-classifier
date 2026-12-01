@@ -1,144 +1,138 @@
 #!/usr/bin/env python
-"""run_conformal_calibration.py -- CLI for conformal calibration on a verified substrate.
+"""run_conformal_calibration.py -- conformal calibration of a completed run, or a forensic inspection of a legacy file.
 
-Runs the non-bypassable alignment gate, gene-disjoint calibration, and coverage diagnostics, then
-writes a JSON + markdown report. All outputs are labeled 'pre-correction, methodological only'.
+Set ax (2026-11-30, owner rulings 410b9765 and 3bebb5f6). Two separate requests, two separate outputs:
 
-Package 1, set 1c (2026-11-08): the default score is `selected_score` (the stored convex blend a completed run writes);
-`--run-dir` reads a completed run's BOUND split predictions and the report names the predictor, run, file and rows.
-`--substrate` remains for a pre-1b file, whose score column (`ensemble_prob`) must then be named, and the report says
-the substrate is unbound.
+* `--run-dir` calibrates a COMPLETED run's bound split predictions (the selected score). The split role and the purpose
+  are declared, with no default: `--purpose historical_replay --replay-of <result>` (any role), `method_development`
+  (the val split) or `final_heldout_claim --exposure-record <json>` (test or holdout, unexposed). Writes
+  conformal_calibration_summary.json and conformal_calibration_report.md through the scientific writer.
+* `--inspect-unbound` inspects a legacy UNBOUND parquet file whose columns are named, under a declared `--scope`.
+  Writes conformal_forensic_inspection.json and .md through the forensic writer; never a calibration summary.
+* `--substrate` (the pre-ax spelling that sent an unbound file to the scientific path) is refused.
+
+AUROC is printed as descriptive; it is not a gate. The Markdown is rendered from the JSON text written, and the console
+lines are printed from that same written JSON, so the console, the JSON and the Markdown report the same numbers.
 
 Examples:
+  python scripts/run_conformal_calibration.py --run-dir outputs/run16/full --role val \
+      --purpose method_development --alpha 0.1 --cal-frac 0.5 --seed 42 --outdir outputs/conformal_run16_val
+
   python scripts/run_conformal_calibration.py --run-dir outputs/run16/full --role test \
-      --alpha 0.1 --cal-frac 0.5 --seed 42 --outdir outputs/conformal_run16
+      --purpose historical_replay --replay-of "conformal demo 2026-05" --outdir outputs/conformal_run16_replay
 
   python scripts/run_conformal_calibration.py \
-      --substrate outputs/ablation_run15/full/test_predictions.parquet \
-      --score-col ensemble_prob --label-col label --group-col gene_symbol \
-      --stratum-col consequence --alpha 0.1 --cal-frac 0.5 --seed 42 \
-      --outdir outputs/conformal_demo
+      --inspect-unbound outputs/ablation_run15/full/test_predictions.parquet \
+      --score-col ensemble_prob --label-col label --group-col gene_symbol --stratum-col consequence \
+      --scope "reproduce the 2026-05 methods demonstration's threshold" --outdir outputs/conformal_forensic_run15
 """
 from __future__ import annotations
 
 import argparse
 import json
-from dataclasses import asdict
+import sys
 from pathlib import Path
 
 # Support both package and direct-script execution.
 try:
-    from genomic_variant_classifier.conformal.calibrate import (
-        CalibrationConfig, calibrate, calibrate_completed_run, AlignmentError, DISCLAIMER)
-    from genomic_variant_classifier.evaluation.alignment import (
-        DEFAULT_SCORE_LABEL_ALIGNMENT_POLICY, ScoreLabelAlignmentPolicy)
+    from genomic_variant_classifier.conformal import calibrate as CAL
     from genomic_variant_classifier.evaluation.prediction_artifacts import IncompleteRunError
+    from genomic_variant_classifier.evaluation.split_identity import SPLIT_ROLES
+    from genomic_variant_classifier.prediction_contract import ContractError
 except ImportError:
-    import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-    from genomic_variant_classifier.conformal.calibrate import (
-        CalibrationConfig, calibrate, calibrate_completed_run, AlignmentError, DISCLAIMER)
-    from genomic_variant_classifier.evaluation.alignment import (
-        DEFAULT_SCORE_LABEL_ALIGNMENT_POLICY, ScoreLabelAlignmentPolicy)
+    from genomic_variant_classifier.conformal import calibrate as CAL
     from genomic_variant_classifier.evaluation.prediction_artifacts import IncompleteRunError
+    from genomic_variant_classifier.evaluation.split_identity import SPLIT_ROLES
+    from genomic_variant_classifier.prediction_contract import ContractError
+
+SCIENTIFIC_ONLY = ("role", "purpose", "replay_of", "exposure_record")
+FORENSIC_ONLY = ("score_col", "label_col", "group_col", "stratum_col", "scope")
 
 
-def _md_report(res, args) -> str:
-    c = res.coverage
-    lines = [
-        "# Conformal calibration report",
-        "",
-        f"**Disclaimer:** {DISCLAIMER}.",
-        "",
-        f"- Substrate: `{args.substrate or args.run_dir}`"
-        + (f" (bound: run `{res.substrate['run_id']}/{res.substrate['ablation']}`, {res.substrate['role']} "
-           f"predictions sha256 `{res.substrate['predictions_sha256']}`, predictor "
-           f"`{res.substrate['combiner_sha256']}`)" if res.substrate.get("bound")
-           else f" (UNBOUND file, sha256 `{res.substrate.get('sha256')}`)"),
-        f"- Score column: `{args.score_col}`  Label: `{args.label_col}`  "
-        f"Group: `{args.group_col}`  Stratum: `{args.stratum_col}`",
-        f"- alpha = {args.alpha} (target coverage {1 - args.alpha:.2f})",
-        f"- Rows: {res.n_total:,} total; {res.n_cal:,} calibration / {res.n_eval:,} evaluation "
-        f"(gene-disjoint)",
-        f"- Substrate AUROC (gate): {res.auroc:.4f}",
-        f"- LAC threshold q_hat: {res.q_hat_lac:.4f}",
-        "",
-        "## Coverage (evaluation split, held-out genes)",
-        f"- Marginal coverage: {c['marginal_coverage']:.4f} "
-        f"(target {c['target']:.2f}, within tolerance: {c['marginal_ok']})",
-        f"- Per-class coverage: {c['per_class_coverage']}",
-        f"- Mean set size: {c['set_size']['mean']:.3f}",
-        f"- Abstention (empty-set) rate: {c['abstention']['empty_rate']:.4f}",
-    ]
-    if "per_stratum_coverage" in c:
-        lines.append("")
-        lines.append("## Per-stratum coverage (by consequence)")
-        for k, v in c["per_stratum_coverage"].items():
-            lines.append(f"- {k}: n={v['n']:,} coverage={v['coverage']:.4f}")
-    if "group_coverage_any" in c:
-        lines.append("")
-        lines.append(f"## Gene-level coverage: any={c['group_coverage_any']:.4f} "
-                     f"all={c['group_coverage_all']:.4f}")
-    lines.append("")
-    lines.append("## Mondrian (class-conditional) comparison")
-    lines.append(f"- Marginal: {res.mondrian_coverage['marginal']:.4f}")
-    lines.append(f"- Per-class: {res.mondrian_coverage['per_class']}")
-    return "\n".join(lines)
-
-
-def main():
-    ap = argparse.ArgumentParser(description="Conformal calibration on a verified substrate.")
+def _parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(description="Conformal calibration of a completed run, or a forensic inspection.")
     source = ap.add_mutually_exclusive_group(required=True)
     source.add_argument("--run-dir", help="a COMPLETED run directory: its bound split predictions are calibrated")
-    source.add_argument("--substrate", help="an unbound predictions parquet (pre-1b files: name --score-col)")
-    ap.add_argument("--role", default="test", help="with --run-dir: the split whose predictions are used")
-    ap.add_argument("--score-col", default="selected_score")
-    ap.add_argument("--label-col", default="label")
-    ap.add_argument("--group-col", default="gene_symbol")
-    ap.add_argument("--stratum-col", default="consequence")
+    source.add_argument("--inspect-unbound", metavar="PARQUET", help="a legacy unbound file, inspected forensically")
+    source.add_argument("--substrate", help="refused: an unbound file is not scientific input (use --inspect-unbound)")
+    ap.add_argument("--role", choices=sorted(SPLIT_ROLES), help="with --run-dir: the split (required)")
+    ap.add_argument("--purpose", choices=sorted(CAL.PURPOSES), help="with --run-dir: the declared purpose (required)")
+    ap.add_argument("--replay-of", help="with --purpose historical_replay: the result being reproduced")
+    ap.add_argument("--exposure-record", help="with --purpose final_heldout_claim: a split exposure record (JSON)")
+    ap.add_argument("--score-col", help="with --inspect-unbound: the score column (required)")
+    ap.add_argument("--label-col", help="with --inspect-unbound: the label column (required)")
+    ap.add_argument("--group-col", help="with --inspect-unbound: the gene column (required)")
+    ap.add_argument("--stratum-col", help="with --inspect-unbound: an optional stratum column")
+    ap.add_argument("--scope", help="with --inspect-unbound: the methodological scope (required)")
     ap.add_argument("--alpha", type=float, default=0.1)
     ap.add_argument("--cal-frac", type=float, default=0.5)
     ap.add_argument("--seed", type=int, default=42)
-    # ALIGNMENT-1. The old spelling is kept as an ALIAS because external
-    # callers may exist; the destination and the default now come from
-    # the shared policy, so there is one number, not three.
-    ap.add_argument("--alignment-sanity-floor", "--auroc-floor",
-                    dest="alignment_sanity_floor", type=float,
-                    default=DEFAULT_SCORE_LABEL_ALIGNMENT_POLICY.minimum_auroc)
-    ap.add_argument("--outdir", default="outputs/conformal_demo")
-    a = ap.parse_args()
+    ap.add_argument("--small-group-rule", choices=("pooled_fallback", "classwise"), default="pooled_fallback")
+    ap.add_argument("--min-group", type=int, default=50)
+    ap.add_argument("--outdir", required=True)
+    return ap
 
-    cfg = CalibrationConfig(
-        score_col=a.score_col, label_col=a.label_col, group_col=a.group_col,
-        stratum_col=a.stratum_col, alpha=a.alpha, cal_frac=a.cal_frac,
-        seed=a.seed,
-        score_label_alignment_policy=ScoreLabelAlignmentPolicy(
-            minimum_auroc=a.alignment_sanity_floor))
 
-    print(f"Calibrating on {a.substrate or a.run_dir} "
-          f"(score<->label alignment minimum AUROC "
-          f"{a.alignment_sanity_floor}) ...")
+def _console(doc: dict) -> None:
+    split = doc["split_conformal"]
+    c = split["coverage"]
+    print(f"AUROC (descriptive): {CAL._f(doc['auroc'])} -- {doc['auroc_use']}")
+    print(f"Split conformal: threshold {CAL._f(split['threshold'])} ({split['state']}); marginal coverage "
+          f"{CAL._f(c['marginal_coverage'])} (target {CAL._f(c['target'])})")
+    for r in doc["mondrian"]["per_class"]:
+        print(f"Mondrian class {r['target_class']}: {r['threshold_kind']} (source {r['threshold_source']}, "
+              f"{r['eligible_calibration_units']} calibration units); coverage {CAL._f(r['observed_coverage'])} "
+              f"on {r['evaluation_support']}")
+    print(f"{doc['disclaimer']}.")
+
+
+def main(argv=None) -> int:
+    a = _parser().parse_args(argv)
+    if a.substrate:
+        print(f"REFUSED: unbound_scientific_input: {a.substrate} is not scientific input; a forensic inspection is "
+              "requested explicitly with --inspect-unbound and --scope")
+        return 2
+    misplaced = [n for n in (FORENSIC_ONLY if a.run_dir else SCIENTIFIC_ONLY) if getattr(a, n) is not None]
+    if misplaced:
+        print(f"REFUSED: argument_not_applicable: {['--' + n.replace('_', '-') for n in misplaced]} do not apply to "
+              f"{'--run-dir' if a.run_dir else '--inspect-unbound'}")
+        return 2
+    if a.run_dir and (a.role is None or a.purpose is None):
+        print("REFUSED: split_use_undeclared: --run-dir requires --role and --purpose (there is no default split)")
+        return 2
     try:
-        res = (calibrate_completed_run(a.run_dir, a.role, cfg) if a.run_dir else calibrate(a.substrate, cfg))
-    except AlignmentError as e:
-        print(f"ABORT: {e}")
-        return 1
+        method = CAL.CalibrationMethod(alpha=a.alpha, cal_frac=a.cal_frac, seed=a.seed,
+                                       small_group_rule=a.small_group_rule, min_group=a.min_group)
+        if a.run_dir:
+            exposure = (None if a.exposure_record is None
+                        else CAL.SplitExposureRecord.from_json_bytes(Path(a.exposure_record).read_bytes()))
+            print(f"Calibrating the {a.role} split of {a.run_dir} for {a.purpose} ...")
+            res = CAL.calibrate_completed_run(a.run_dir, role=a.role, purpose=a.purpose, replay_of=a.replay_of,
+                                              exposure=exposure, method=method)
+            json_path, md_path = CAL.write_calibration_result(res, a.outdir)
+        else:
+            if None in (a.score_col, a.label_col, a.group_col):
+                print("REFUSED: invalid_columns: --inspect-unbound names --score-col, --label-col and --group-col")
+                return 2
+            columns = CAL.ForensicColumns(score=a.score_col, label=a.label_col, group=a.group_col,
+                                          stratum=a.stratum_col)
+            print(f"Forensic inspection of the unbound file {a.inspect_unbound} (not calibrated evidence) ...")
+            res = CAL.inspect_unbound_substrate(a.inspect_unbound, columns=columns, scope=a.scope or "",
+                                                method=method)
+            json_path, md_path = CAL.write_forensic_inspection(res, a.outdir)
     except IncompleteRunError as e:
         print(f"NOT A VERIFIED COMPLETED RUN: {e}")
         return 2
-    except (ValueError, RuntimeError) as e:
+    except CAL.CalibrationRefused as e:
+        print(f"REFUSED: {e}")
+        return 2
+    except (ContractError, ValueError, RuntimeError, OSError) as e:
         print(f"ERROR: {e}")
         return 2
-
-    outdir = Path(a.outdir)
-    outdir.mkdir(parents=True, exist_ok=True)
-    (outdir / "conformal_calibration_summary.json").write_text(
-        json.dumps(asdict(res), indent=2, default=str))
-    (outdir / "conformal_calibration_report.md").write_text(_md_report(res, a))
-    print(f"WROTE: {outdir}/conformal_calibration_summary.json")
-    print(f"WROTE: {outdir}/conformal_calibration_report.md")
-    print(f"Marginal coverage {res.coverage['marginal_coverage']:.4f} "
-          f"(target {1 - a.alpha:.2f}); {DISCLAIMER}.")
+    print(f"WROTE: {json_path}")
+    print(f"WROTE: {md_path}")
+    _console(json.loads(json_path.read_text(encoding="utf-8")))
     return 0
 
 

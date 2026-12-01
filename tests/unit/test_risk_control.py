@@ -10,9 +10,12 @@ can honestly be checked: BY SIMULATION. Draw from a known risk, compute the
 bound, and count how often it falls below the truth. That rate must not exceed
 delta. A bound that merely "looks right" is not a bound.
 
-The whole procedure is then checked end to end: a known monotone risk curve, a
-noisy calibration estimate of it, a chosen lambda, and the question of whether
-the TRUE risk at that lambda exceeds alpha more than delta of the time.
+The whole procedure is then checked end to end: a known risk curve, a noisy
+calibration estimate of it, a certified suffix, and the question of whether the
+TRUE risk at the chosen lambda exceeds alpha more than delta of the time. Since
+2026-11-30 (set ax) the certificate is computed from typed evidence per grid
+point (BinaryEvents, BoundedLosses), and empirical non-monotonicity is a recorded
+diagnostic, not a refusal.
 """
 from __future__ import annotations
 
@@ -23,7 +26,8 @@ import numpy as np
 import pytest
 
 from genomic_variant_classifier.conformal.risk_control import (
-    NonMonotoneRiskError,
+    BinaryEvents,
+    BoundedLosses,
     RiskControlError,
     abstention_rate,
     binomial_cdf,
@@ -207,97 +211,96 @@ def test_a_length_mismatch_is_refused():
 # --------------------------------------------------------------------------- #
 # The search
 # --------------------------------------------------------------------------- #
-def test_a_non_monotone_risk_curve_is_refused_not_approximated():
-    """THE GATE. The guarantee assumes a nested family, whose risk is
-    non-increasing. Where that fails the guarantee is VOID rather than
-    approximate, so this refuses in the same spirit as calibrate.py's alignment
-    gate."""
-    lam = np.linspace(0, 0.5, 6)
-    risks = np.array([0.40, 0.02, 0.30, 0.03, 0.02, 0.01])
-    with pytest.raises(NonMonotoneRiskError, match="MONOTONICITY GATE FAILED"):
-        control_risk(lam, risks, n=1000, alpha=0.10, delta=0.05)
+def _events(rates, n):
+    return [BinaryEvents(int(round(r * n)), n) for r in rates]
 
 
-def test_the_monotone_tolerance_is_declared_not_hidden():
-    """A risk curve estimated by Monte Carlo wobbles. The allowance for that is a
-    parameter the caller sets, not a constant buried in the module."""
+def test_a_non_monotone_empirical_curve_is_recorded_not_refused():
+    """The fixed-sequence argument needs no monotonicity (set ax, owner rulings 410b9765 and 3bebb5f6): the curve
+    rises twice, the certificate is the suffix of bounds below alpha, and the increases are recorded."""
     lam = np.linspace(0, 0.5, 6)
-    risks = np.array([0.40, 0.25, 0.2501, 0.12, 0.06, 0.01])
-    with pytest.raises(NonMonotoneRiskError):
-        control_risk(lam, risks, n=1000, alpha=0.10, delta=0.05)
-    out = control_risk(lam, risks, n=1000, alpha=0.10, delta=0.05,
-                       monotone_tolerance=1e-3)
-    assert out["lambda_hat"] is not None
+    out = control_risk(lam, _events([0.40, 0.02, 0.30, 0.03, 0.02, 0.01], 1000), alpha=0.10, delta=0.05,
+                       unit="variant")
+    assert out["index_hat"] == 3 and out["stopping_failure"] == 2
+    assert out["empirical_risk_increases"] == {"count": 1, "largest": pytest.approx(0.28)}
+    assert out["upper_bound_increases"]["count"] == 1
 
 
 def test_lambda_hat_is_the_smallest_index_whose_whole_suffix_controls():
     """Not the first index that dips below alpha. The distinction is what makes
     the guarantee uniform rather than pointwise."""
     lam = np.linspace(0, 0.5, 6)
-    risks = np.array([0.40, 0.25, 0.12, 0.06, 0.03, 0.01])
-    out = control_risk(lam, risks, n=2000, alpha=0.10, delta=0.05)
+    out = control_risk(lam, _events([0.40, 0.25, 0.12, 0.06, 0.03, 0.01], 2000), alpha=0.10, delta=0.05,
+                       unit="variant")
     i = out["index_hat"]
     assert i is not None
-    assert bool(out["controls"][i:].all())
-    assert not bool(out["controls"][i - 1]) if i > 0 else True
+    assert bool(out["certified_mask"][i:].all()) and not bool(out["certified_mask"][:i].any())
+    assert not bool(out["pointwise_pass"][i - 1]) if i > 0 else True
+    assert "controls" not in out
 
 
 def test_no_controlling_lambda_is_an_answer_not_an_error():
     lam = np.linspace(0, 0.5, 6)
-    out = control_risk(lam, np.full(6, 0.9), n=100, alpha=0.05, delta=0.05)
+    out = control_risk(lam, _events(np.full(6, 0.9), 100), alpha=0.05, delta=0.05, unit="variant")
     assert out["lambda_hat"] is None
-    assert out["index_hat"] is None
-    assert out["guarantee"] == "no lambda controls the risk"
+    assert out["index_hat"] is None and out["stopping_failure"] == 5
+    assert out["guarantee"] == "no grid point is certified"
 
 
 @pytest.mark.parametrize("bound", BOUNDS)
 def test_the_chosen_lambda_controls_the_true_risk(bound):
-    """END TO END. A known monotone risk curve, a noisy calibration estimate of
-    it, a chosen lambda -- and the true risk at that lambda must exceed alpha no
-    more than delta of the time."""
+    """END TO END. A known decreasing risk curve, a noisy calibration estimate of
+    it (NOT forced monotone: the certificate does not need it), a certified suffix --
+    and the true risk at the chosen lambda must exceed alpha no more than delta of
+    the time."""
     lam = np.linspace(0.0, 1.0, 21)
     true_risk = 0.5 * np.exp(-3.0 * lam)
     alpha, delta, n, trials = 0.10, 0.10, 400, 400
     rng = np.random.default_rng(11)
     violations = considered = 0
     for _ in range(trials):
-        hat = np.minimum.accumulate(
-            np.array([rng.binomial(n, p) / n for p in true_risk], dtype=float))
-        out = control_risk(lam, hat, n=n, alpha=alpha, delta=delta, bound=bound)
+        ev = [BinaryEvents(int(rng.binomial(n, p)), n) for p in true_risk]
+        out = control_risk(lam, ev, alpha=alpha, delta=delta, bound=bound, unit="variant")
         if out["lambda_hat"] is None:
             continue
         considered += 1
-        if true_risk[out["index_hat"]] > alpha:
+        if np.any(true_risk[out["certified_mask"]] > alpha):
             violations += 1
     assert considered > 0
     rate = violations / considered
     assert rate <= delta + 0.05, (
-        f"{bound}: the true risk exceeded alpha in {rate:.4f} of trials against "
+        f"{bound}: a certified point exceeded alpha in {rate:.4f} of trials against "
         f"a nominal delta of {delta}")
 
 
 @pytest.mark.parametrize("bad", [
-    {"alpha": 0.0}, {"alpha": 1.0}, {"alpha": -0.1}, {"bound": "nonesuch"},
+    {"alpha": 0.0}, {"alpha": 1.0}, {"alpha": -0.1}, {"alpha": float("nan")}, {"delta": float("nan")},
+    {"bound": "nonesuch"}, {"unit": " "},
 ])
 def test_impossible_search_arguments_are_refused(bad):
     lam = np.linspace(0, 0.5, 6)
-    risks = np.linspace(0.4, 0.01, 6)
-    kwargs = {"n": 500, "alpha": 0.1, "delta": 0.05}
+    kwargs = {"alpha": 0.1, "delta": 0.05, "unit": "variant"}
     kwargs.update(bad)
     with pytest.raises(ValueError):
-        control_risk(lam, risks, **kwargs)
+        control_risk(lam, _events(np.linspace(0.4, 0.01, 6), 500), **kwargs)
 
 
 def test_descending_lambdas_are_refused():
     with pytest.raises(ValueError, match="ascending"):
-        control_risk(np.array([0.5, 0.4, 0.3]), np.array([0.1, 0.2, 0.3]),
-                     n=500, alpha=0.1, delta=0.05)
+        control_risk(np.array([0.5, 0.4, 0.3]), _events([0.1, 0.2, 0.3], 500), alpha=0.1, delta=0.05, unit="variant")
 
 
-def test_a_non_finite_risk_is_refused():
-    with pytest.raises(ValueError, match="non-finite"):
-        control_risk(np.array([0.1, 0.2, 0.3]), np.array([0.3, np.nan, 0.1]),
-                     n=500, alpha=0.1, delta=0.05)
+def test_evidence_must_be_typed_and_aligned():
+    with pytest.raises(ValueError, match="BinaryEvents or BoundedLosses"):
+        control_risk([0.1, 0.2], [0.3, 0.1], alpha=0.1, delta=0.05, unit="variant")
+    with pytest.raises(ValueError, match="length mismatch"):
+        control_risk([0.1, 0.2], _events([0.3], 100), alpha=0.1, delta=0.05, unit="variant")
+    for bad in ((3, 2), (-1, 5), (1, 0), (True, 5), (1.0, 5)):
+        with pytest.raises(ValueError):
+            BinaryEvents(*bad)
+    for bad in ((1.5, 10), (float("nan"), 10), (0.5, 0), (0.5, 2.0)):
+        with pytest.raises(ValueError):
+            BoundedLosses(*bad)
 
 
 def test_risk_curve_evaluates_in_order():
@@ -318,8 +321,7 @@ def test_the_report_says_so_when_abstention_is_missing():
     that cannot tell which happened must say that rather than imply the good
     case."""
     lam = np.linspace(0, 0.5, 6)
-    out = risk_control_report(lam, np.linspace(0.4, 0.01, 6), n=2000,
-                              alpha=0.10, delta=0.05)
+    out = risk_control_report(lam, _events(np.linspace(0.4, 0.01, 6), 2000), alpha=0.10, delta=0.05, unit="variant")
     assert out["abstention"] is None
     assert "not supplied" in out["abstention_note"]
 
@@ -327,8 +329,8 @@ def test_the_report_says_so_when_abstention_is_missing():
 def test_the_report_carries_abstention_at_the_chosen_lambda():
     lam = np.linspace(0, 0.5, 6)
     abst = np.linspace(0.0, 0.6, 6)
-    out = risk_control_report(lam, np.linspace(0.4, 0.01, 6), n=2000,
-                              alpha=0.10, delta=0.05, abstentions=abst)
+    out = risk_control_report(lam, _events(np.linspace(0.4, 0.01, 6), 2000), alpha=0.10, delta=0.05, unit="variant",
+                              abstentions=abst)
     assert out["abstention_note"] is None
     assert out["abstention_at_lambda_hat"] == pytest.approx(
         abst[out["index_hat"]])
@@ -337,10 +339,5 @@ def test_the_report_carries_abstention_at_the_chosen_lambda():
 def test_a_mismatched_abstention_vector_is_refused():
     lam = np.linspace(0, 0.5, 6)
     with pytest.raises(ValueError, match="shape"):
-        risk_control_report(lam, np.linspace(0.4, 0.01, 6), n=2000, alpha=0.10,
-                            delta=0.05, abstentions=np.zeros(3))
-
-
-def test_non_monotone_risk_error_is_a_risk_control_error():
-    """So a caller can catch the family without enumerating its members."""
-    assert issubclass(NonMonotoneRiskError, RiskControlError)
+        risk_control_report(lam, _events(np.linspace(0.4, 0.01, 6), 2000), alpha=0.10, delta=0.05, unit="variant",
+                            abstentions=np.zeros(3))

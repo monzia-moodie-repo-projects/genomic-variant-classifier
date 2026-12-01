@@ -306,60 +306,72 @@ def test_clopper_pearson_exact_coverage_is_conservative(n):
 
 
 def test_a_graded_risk_is_refused_by_clopper_pearson():
-    """Measured on main 2b55f06f: r_hat 0.105 at n 10 (1.05 events) was bounded as 1 event."""
-    with pytest.raises(RC.NonBinaryRiskError, match="not an integer"):
-        RC.control_risk([0.0, 1.0], [0.105, 0.105], 10, 0.5, 0.1, bound="clopper_pearson")
+    """Measured on main 2b55f06f: r_hat 0.105 at n 10 (1.05 events) was bounded as 1 event. Since set ax the bound
+    takes integer events only, so a graded loss is refused whatever its sum (two losses of 0.5 included)."""
+    with pytest.raises(RC.NonBinaryRiskError, match="integer binary events"):
+        RC.control_risk([0.0, 1.0], [RC.BoundedLosses(0.105, 10)] * 2, 0.5, 0.1, unit="variant", bound="clopper_pearson")
+    with pytest.raises(RC.NonBinaryRiskError):
+        RC.control_risk([0.0], [RC.bounded_unit_losses([0.5, 0.5])], 0.5, 0.1, unit="family", bound="clopper_pearson")
     assert issubclass(RC.NonBinaryRiskError, ValueError)
     assert issubclass(RC.NonBinaryRiskError, RC.RiskControlError)
 
 
-def test_a_count_in_floating_point_is_still_a_count():
+def test_a_count_is_bounded_as_a_count():
     k = [int(v) for v in np.random.default_rng(4).integers(0, 400, 50)]
-    risks = sorted((v / 400 for v in k), reverse=True)
-    out = RC.control_risk(np.linspace(0, 1, 50), risks, 400, 0.9, 0.1, bound="clopper_pearson")
+    ev = [RC.BinaryEvents(v, 400) for v in sorted(k, reverse=True)]
+    out = RC.control_risk(np.linspace(0, 1, 50), ev, 0.9, 0.1, unit="variant", bound="clopper_pearson")
     assert out["upper_bounds"][0] == pytest.approx(
         RC.clopper_pearson_upper_bound(max(k), 400, 0.1))
 
 
 def test_the_other_bounds_still_take_a_graded_risk():
-    out = RC.control_risk([0.0, 1.0], [0.105, 0.105], 10, 0.9, 0.1, bound="hoeffding_bentkus")
+    out = RC.control_risk([0.0, 1.0], [RC.BoundedLosses(0.105, 10)] * 2, 0.9, 0.1, unit="variant",
+                          bound="hoeffding_bentkus")
     assert out["upper_bounds"][0] > 0.105
 
 
 # --------------------------------------------------------------------------- #
-# calibrate: CALIBRATE-NULL-GENE-POOL-1 and CALIBRATE-SILENT-ROW-DROP-1
+# calibrate: CALIBRATE-NULL-GENE-POOL-1 and CALIBRATE-SILENT-ROW-DROP-1, through the
+# forensic inspection since set ax (2026-11-30): _verify_frame and _calibrate_frame are
+# gone, and no frame can reach the procedure without its rows being measured.
 # --------------------------------------------------------------------------- #
+COLUMNS = CAL.ForensicColumns(score="selected_score", label="label", group="gene_symbol", stratum="consequence")
+
+
 def _substrate(n=400, seed=5):
     rng = np.random.default_rng(seed)
     y = rng.integers(0, 2, n)
-    p = np.clip(y * 0.8 + rng.normal(0, 0.1, n), 0, 1)
+    p = np.clip(y * 0.8 + rng.normal(0, 0.1, n), 0, 1)        # the fixture is in range by construction
     genes = np.array([f"G{i % 40}" for i in range(n)], dtype=object)
     return pd.DataFrame({"selected_score": p, "label": y.astype(float), "gene_symbol": genes,
                          "consequence": "missense"})
 
 
+def _inspect(df, tmp_path):
+    path = tmp_path / "substrate.parquet"
+    df.to_parquet(path, index=False)
+    return CAL.inspect_unbound_substrate(path, columns=COLUMNS, scope="reliability 1R")
+
+
 @pytest.mark.parametrize("bad", [None, np.nan, "", "   "])
-def test_a_missing_gene_is_refused_not_pooled(bad):
+def test_a_missing_gene_is_refused_not_pooled(bad, tmp_path):
     df = _substrate()
     df["gene_symbol"] = df["gene_symbol"].astype(object)
     df.loc[:59, "gene_symbol"] = bad
     with pytest.raises(ValueError, match="no gene identity"):
-        CAL._verify_frame(df, CAL.CalibrationConfig())
+        _inspect(df, tmp_path)
 
 
-def test_dropped_rows_are_counted_in_the_result():
+def test_dropped_rows_are_counted_in_the_result(tmp_path):
     df = _substrate()
     df.loc[60:69, "label"] = np.nan
     df.loc[70:74, "selected_score"] = np.nan
-    cfg = CAL.CalibrationConfig()
-    res = CAL._calibrate_frame(CAL._verify_frame(df, cfg), cfg, {"bound": False})
-    assert res.rows == {"input": 400, "dropped_missing_label": 10,
-                        "dropped_missing_score_only": 5, "usable": 385}
-    assert res.n_total == 385
+    res = _inspect(df, tmp_path)
+    assert {k: res.rows[k] for k in ("input", "excluded_missing_label", "excluded_missing_score_only", "used")} == {
+        "input": 400, "excluded_missing_label": 10, "excluded_missing_score_only": 5, "used": 385}
+    assert res.rows["n_cal"] + res.rows["n_eval"] == 385
 
 
-def test_a_frame_that_bypassed_the_gate_says_so():
-    df = _substrate()
-    cfg = CAL.CalibrationConfig()
-    res = CAL._calibrate_frame(df, cfg, {"bound": False})
-    assert res.rows is None
+def test_no_frame_can_bypass_the_measured_rows():
+    for retired in ("_verify_frame", "_calibrate_frame", "load_and_verify", "CalibrationConfig"):
+        assert not hasattr(CAL, retired)

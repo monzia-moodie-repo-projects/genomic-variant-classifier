@@ -1,3 +1,74 @@
+## 2026-11-30 (code, tests, documentation) -- set ax: the evaluation-interface defects registered, then all 19 repaired
+
+Built on main 764baeab (pull request #90). Owner rulings of 2026-11-30 (integrated ruling, file SHA-256 410b9765...; decision
+file 3bebb5f6...): register the evaluation-interface defects with executable witnesses before any repair, then repair each,
+removing its witness and registration in the same change. No information source, feature, admission or count other than
+the suite size changes; no model is fitted and scientific training stays refused.
+
+- docs/census/EVALUATION_INTERFACE_DEFECTS_ax.json (new; schema gvc.evaluation-interface-defects/1): 19 defects -- eight in
+  `conformal/risk_control.py` (RISK-CONTROLS-POINTWISE-MASK-1, RISK-NONFINITE-GRID-TOLERANCE-1, RISK-DENOMINATOR-UNBOUND-1,
+  RISK-GRADED-AS-BINARY-1, RISK-SET-MEMBERSHIP-COERCION-1, RISK-ABSTENTION-RANGE-1, RISK-HB-INVERSION-DOCSTRING-1,
+  RISK-MONOTONE-GATE-REFUSES-VALID-1), four in `inference/analysis_contract.py` (CONTRACT-INDEPENDENCE-BOOLEAN-AUTHORITY-1,
+  CONTRACT-RELATIONSHIP-UNDECLARED-PARTY-1, CONTRACT-RELATIONSHIP-CONFLICT-1, CONTRACT-RELATIONSHIP-DUPLICATE-1), three in
+  calibration (CALIBRATION-ALIGNMENT-AUROC-GATE-1, CALIBRATION-SCORE-DOMAIN-COERCION-1, CALIBRATION-SPLIT-PURPOSE-UNDECLARED-1)
+  and four in the conformal estimators (MONDRIAN-FALLBACK-PROVENANCE-1, MONDRIAN-STRATA-TRUNCATION-1, CONFORMAL-CLASS-UNIVERSE-1,
+  CONFORMAL-PROBABILITY-NAN-1). AUROC is the area under the receiver operating characteristic curve. Each `affects` names the entry
+  point the witness exercises (`path::qualified name`; four are module-private helpers); the file is outside the feature ledger, whose defects must name census features or sources.
+- tests/unit/test_registered_defect_witnesses_ax.py (new): the register's integrity, one witness per defect, each passing while
+  its defect exists through the entry point it names. docs/census/README.md: the register's section. docs/ROADMAP.md: version
+  v14, the set-ax row and section 10. README.md: the suite badge.
+- 9,800 -> 9,823 collected (+23 / -0; tests/EXPECTED_SUITE_SIZE).
+- Commit 2, the risk-control repair (the eight RISK-* defects; their witnesses and registrations removed, 11 remain):
+  `conformal/risk_control.py` certifies by fixed-sequence testing on a frozen grid from typed evidence per grid point --
+  `BinaryEvents` (integer events and trials; from `positive_class_events`, whose trials are exactly the eligible observations,
+  so 9,990 ineligible negatives leave a false-negative certificate invariant) or `BoundedLosses` (from `bounded_unit_losses`) --
+  with no free `n` and no monotonicity tolerance. Clopper-Pearson accepts integer events only (two graded losses of 0.5 are
+  refused). The report, schema gvc.risk-control/2, carries `pointwise_pass` and `certified_mask` (the old `controls`, which was
+  the pointwise mask, is gone; no consumer outside the tests read it), `stopping_failure`, the grid's float64 digest, the
+  caller's freeze reference, the bound's version (`BOUND_VERSIONS`), the declared unit, the trials and events, and the counts
+  and largest increases of the empirical risk and of the upper bounds. Non-finite lambdas, alpha and delta, a blank unit and
+  an abstention rate outside [0, 1] are refused; sets and labels go through the coverage layer's validators. The
+  Hoeffding-Bentkus documentation states its max form; its numerical algorithm is unchanged (`NonMonotoneRiskError` removed).
+  9,823 -> 9,842 collected (+32 / -13).
+- Commit 3, the independence repair (the four CONTRACT-* defects; 7 remain): `inference/analysis_contract.py`, schema version
+  2 (no contract had been sealed under version 1), records scoped relationships and decides no claim -- both parties must be
+  declared inputs, an assertion appears once with one or more sources in its basis, a contradiction about the same relationship
+  and pair is refused, participant overlap is symmetric and evidence reuse in ascertainment directed (`Relationship.directed`);
+  `independence_claimed` is retired. `information_sources/claims.py` gains `upstream_independence_payload` and
+  `upstream_independence_rule`, the upstream evidence rule for "documented disjoint across the named inputs": supported only
+  when every pair among the claim's parties is documented disjoint under the requested scope, violated by any documented
+  overlap, unknown otherwise. 9,842 -> 9,850 collected (+16 / -8).
+- Commit 4, the estimator boundary (MONDRIAN-FALLBACK-PROVENANCE-1, MONDRIAN-STRATA-TRUNCATION-1, CONFORMAL-CLASS-UNIVERSE-1,
+  CONFORMAL-PROBABILITY-NAN-1; 3 remain): `conformal/scores.py` refuses a non-finite or non-numeric probability matrix and
+  gains `class_labels` (integer class indices, or integral floats, in [0, K), one per row); `split.py` binds the class axis at
+  fit and refuses a prediction matrix of another width, and gains `conformal_rank`; `mondrian.py` checks strata lengths and
+  missing strata before any pairing, reconciles the bucket counts with the calibration count, records `threshold_provenance_`
+  (support, threshold source, state -- finite or always_include --, rank, threshold, absent class) for every class of the fitted
+  axis or seen stratum group, lists absent classes among the fallbacks, applies a declared `small_group_rule` ('pooled_fallback',
+  the historical default, or 'classwise') and counts strata first seen at prediction (`unseen_at_predict_`).
+  9,850 -> 9,861 collected (+17 / -6).
+- Commit 5, the calibration repair (CALIBRATION-ALIGNMENT-AUROC-GATE-1, CALIBRATION-SCORE-DOMAIN-COERCION-1,
+  CALIBRATION-SPLIT-PURPOSE-UNDECLARED-1; none remain): `conformal/calibrate.py` rewritten. `calibrate_completed_run(run_dir,
+  *, role, purpose, ...)` consumes the completed-run reader's bound selected score and integer label (no configurable score,
+  label, group or stratum column; the block's class order must be (0, 1) with the probability of class 1), takes the gene
+  from the writer's `gene_symbol` annotation in the committed file or a mapping joined by `source_observation_id` with an
+  exact universe (its digest recorded), refuses a source observation repeated in the split, and records
+  `observations_sha256` over every (observation, unit, variant, label, score) for writer-to-reader reconciliation. AUROC is
+  descriptive: the gate, `AlignmentError`, `load_and_verify` and `CalibrationConfig` are gone, and a correctly bound constant
+  predictor is calibrated (AUROC 0.5). The split use is declared with no default: `historical_replay` (with `replay_of`),
+  `method_development` (val only) or `final_heldout_claim` (test or holdout, with a `SplitExposureRecord` matching the bound
+  split and rows and recording no previous exposure). An unbound file is refused by `calibrate(path)`;
+  `inspect_unbound_substrate` returns a separate `ForensicCalibration` (input digest, actual columns, exclusions and counts,
+  declared scope) that refuses out-of-range, infinite and textual scores and non-binary labels, never clipping. Separate
+  writers and file names; the scientific writer and `read_calibration_summary` refuse forensic output. The report carries,
+  per class, eligible calibration units, threshold kind (class_absent, finite_classwise, always_include_classwise,
+  pooled_descriptive_fallback), source, rank and its set, evaluation support, observation- and gene-weighted coverage and
+  the set-size distribution; the Markdown is rendered from the JSON written. `scripts/run_conformal_calibration.py`:
+  `--role` and `--purpose` required, `--inspect-unbound --scope` for the forensic path, `--substrate` and the AUROC floor
+  flags refused, "AUROC (descriptive)". `mondrian.py` records `rank_of` (a pooled fallback's rank is the pooled set's);
+  `coverage.set_size_summary` and `abstention_rates` validate membership instead of casting. `evaluation/alignment.py`:
+  the policy remains for the forensic script only. 9,861 -> 9,876 collected (+21 / -6).
+
 ## 2026-11-30 (records, code, tests, documentation) -- the evidence record of study GVC-SHADOW-RUN15-0606
 
 Built on main f34d0a6a (pull request #89). Owner rulings of 2026-11-29 (decision file SHA-256 4a2abac4...) and 2026-11-30

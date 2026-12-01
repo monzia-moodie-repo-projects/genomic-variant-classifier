@@ -130,7 +130,10 @@ def group_coverage_disjoint(sets: np.ndarray, y: np.ndarray, groups: np.ndarray,
 
 
 def set_size_summary(sets: np.ndarray) -> dict:
-    sets = np.asarray(sets, dtype=bool)
+    """|set| statistics. Membership is validated, never cast (set ax, 2026-11-30): a probability matrix is refused."""
+    sets = _membership(sets)
+    if sets.ndim != 2 or len(sets) == 0:
+        raise ValueError("sets must be a non-empty (n, K) membership matrix")
     sizes = sets.sum(axis=1)
     return {
         "mean": float(np.mean(sizes)),
@@ -143,8 +146,11 @@ def set_size_summary(sets: np.ndarray) -> dict:
 
 
 def abstention_rates(sets: np.ndarray) -> dict:
-    """empty-set rate (procedure abstains) and full-set rate (maximally uncertain)."""
-    sets = np.asarray(sets, dtype=bool)
+    """empty-set rate (procedure abstains) and full-set rate (maximally uncertain). Membership is validated, never cast
+    (set ax, 2026-11-30): a probability matrix is refused."""
+    sets = _membership(sets)
+    if sets.ndim != 2 or len(sets) == 0:
+        raise ValueError("sets must be a non-empty (n, K) membership matrix")
     sizes = sets.sum(axis=1)
     K = sets.shape[1]
     return {

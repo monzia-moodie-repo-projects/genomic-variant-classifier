@@ -18,6 +18,11 @@ never from a caller's assertion.
   receives the scope, so it can check that the payload describes exactly that scope (probe E5).
 * Eligibility (are the required facts supported?) and the scientific finding (the pinned statistical result) are separate
   axes; ``publish_supported`` needs both. Every assessment carries the policy digest and its own digest.
+* Independence (set ax, owner rulings 410b9765 and 3bebb5f6, 2026-11-30): the analysis contract records scoped
+  relationships; this module decides what they support. ``upstream_independence_rule`` is the upstream evidence rule for an
+  independence statement: it requires EVERY relationship among the claim's parties, so one A-B record cannot support a
+  claim that also needs evidence about C, and it issues only the statement the evidence establishes ("documented
+  participant-disjoint across the named inputs"), not joint independence of every loss.
 * Statistics: ``within_unit_auc`` (within split component AUROC -- area under the receiver operating characteristic curve --
   with both estimands, unit-macro and pair-weighted, and the excluded one-class units) and ``paired_unit_bootstrap``.
 
@@ -27,6 +32,7 @@ numpy is required; scipy for ``within_unit_auc``.
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 from collections import defaultdict
 from dataclasses import dataclass
@@ -285,6 +291,69 @@ class ClaimsAuthority:
         return body
 
 
+# ===================================================================================================== independence
+UPSTREAM_INDEPENDENCE_SCHEMA = "gvc.upstream-independence/1"
+
+
+def upstream_independence_payload(contract: Any, scope: Mapping[str, str]) -> bytes:
+    """The upstream evidence payload for a sealed analysis contract's relationships, under one complete upstream scope.
+
+    Canonical JSON (sorted keys): the schema, the scope, the contract's identity and every recorded relationship with its
+    state and sources. The payload is evidence only once a registry pins it (``TrustedPin``)."""
+    from genomic_variant_classifier.inference.analysis_contract import SealedContract
+    if type(contract) is not SealedContract:
+        raise TypeError("contract must be a SealedContract")
+    sc = dict(_complete_scope("upstream", scope, "upstream payload"))
+    rels = [{"relationship": x.relationship.value, "left": x.left, "right": x.right, "state": x.state.value,
+             "basis": list(x.basis)} for x in contract.independence]
+    doc = {"schema": UPSTREAM_INDEPENDENCE_SCHEMA, "scope": sc, "contract_id": contract.contract_id,
+           "relationships": sorted(rels, key=lambda r: (r["relationship"], r["left"], r["right"]))}
+    return (json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+
+
+def upstream_independence_rule(parties: Sequence[str], relationship: Any, version_id: str) -> Rule:
+    """The upstream rule for "documented <relationship>-disjoint across the named inputs".
+
+    SUPPORTED only when the payload is an upstream independence record for exactly the requested scope and EVERY
+    required pair among ``parties`` is recorded documented_disjoint (each unordered pair for a symmetric relationship, each
+    ordered pair for a directed one); VIOLATED when any required pair is documented_overlap; UNKNOWN otherwise (a pair
+    missing or unresolved, or a payload for another scope)."""
+    from genomic_variant_classifier.inference.analysis_contract import Relationship
+    names = tuple(parties)
+    if len(names) < 2 or any(type(n) is not str or not n.strip() for n in names) or len(set(names)) != len(names):
+        raise ValueError("parties are at least two distinct nonempty str")
+    if type(relationship) is not Relationship:
+        raise TypeError("relationship must be an analysis_contract.Relationship")
+    _nonempty_str(version_id, "version_id")
+    if relationship.directed:
+        required = [(a, b) for a in names for b in names if a != b]
+    else:
+        required = [tuple(sorted((a, b))) for i, a in enumerate(names) for b in names[i + 1:]]
+    required = sorted(set(required))
+
+    def evaluate(payload: bytes, scope: Mapping[str, str]) -> EvidenceStatus:
+        try:
+            doc = json.loads(payload)
+        except (ValueError, UnicodeDecodeError):
+            return EvidenceStatus.UNKNOWN
+        if not isinstance(doc, dict) or doc.get("schema") != UPSTREAM_INDEPENDENCE_SCHEMA or doc.get("scope") != dict(scope):
+            return EvidenceStatus.UNKNOWN
+        states: dict[tuple[str, str], str] = {}
+        for r in doc.get("relationships", ()):
+            if r.get("relationship") != relationship.value:
+                continue
+            pair = (r["left"], r["right"]) if relationship.directed else tuple(sorted((r["left"], r["right"])))
+            states[pair] = r["state"]
+        found = [states.get(p) for p in required]
+        if "documented_overlap" in found:
+            return EvidenceStatus.VIOLATED
+        if all(v == "documented_disjoint" for v in found):
+            return EvidenceStatus.SUPPORTED
+        return EvidenceStatus.UNKNOWN
+
+    return Rule(evaluate=evaluate, version_id=version_id)
+
+
 # ======================================================================================================= statistics
 def within_unit_auc(labels: np.ndarray, scores: np.ndarray, unit_ids: Sequence[str]) -> dict[str, Any]:
     """Per unit (a split component): Mann-Whitney U / (n+ n-) with mid-ranks for ties. Two estimands: the unit-macro mean
@@ -341,4 +410,5 @@ def paired_unit_bootstrap(model_auc: np.ndarray, baseline_auc: np.ndarray, *, re
 
 __all__ = ["BASE_REQUIREMENTS", "ClaimKind", "ClaimsAuthority", "DIMENSIONS", "EVIDENCE_SCOPE", "Evidence",
            "EvidenceStatus", "Experiment", "Finding", "POLICY_DIGEST", "RESULT_KIND", "Rule", "TIER_REQUIREMENTS", "Tier",
-           "TrustedPin", "paired_unit_bootstrap", "required_evidence", "within_unit_auc"]
+           "TrustedPin", "UPSTREAM_INDEPENDENCE_SCHEMA", "paired_unit_bootstrap", "required_evidence",
+           "upstream_independence_payload", "upstream_independence_rule", "within_unit_auc"]

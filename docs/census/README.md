@@ -240,3 +240,12 @@ the semantic digest stays c19eb103.
   DBNSFP-INDEX-DEFAULT-BAKED-1 and PREDICTOR-TRANSCRIPT-COLLAPSE-1 are restated for historical indices.
 - `FEATURE_CENSUS_1D1a.json`, `SOURCE_ABSENCE_1D1b2.json` and `ADMISSION_SHADOW_1D1b2.json` are re-derived for the
   connector's code digest: ledger e6d2e91f -> 9d5c8e66 (containment) -> 8ae60493 (read follow-up).
+
+## Set ax: the evaluation-interface defects (owner rulings 410b9765 and 3bebb5f6)
+
+`EVALUATION_INTERFACE_DEFECTS_ax.json` registered 19 defects in evaluation interfaces (all 19 repaired: risk control, independence, the estimators and calibration; the register is empty): risk control, the analysis contract's
+independence relationships, calibration and the conformal estimators. They affect no census feature or information source, so
+they are not in the feature ledger, whose registered defects must name census features or sources; each `affects` names the
+entry point its witness exercises (`path::qualified name`; four are module-private helpers), checked to exist through Python's syntax tree. Their executable witnesses
+(`tests/unit/test_registered_defect_witnesses_ax.py`) follow the convention above: each passes while its defect exists, and
+the repair that fixes a defect removes its witness and its registration in the same change and adds the inverted test.

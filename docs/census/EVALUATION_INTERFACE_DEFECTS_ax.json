@@ -1,0 +1,8 @@
+{
+  "schema": "gvc.evaluation-interface-defects/1",
+  "author": "Monzia Moodie",
+  "measured_on": "main 764baeabf328c5c16a4b38fd7efcb23d0726dd91, 2026-11-30",
+  "rulings": ["410b9765 (integrated ruling, 2026-11-30)", "84b6f4ed / SHA-256 3bebb5f6 (ax rulings, 2026-11-30)"],
+  "why_not_the_feature_census": "docs/census/FEATURE_CENSUS_1D1a.json requires every defect's `affects` to name a census feature or information source (census.py, the registered_defects check); these defects sit in evaluation interfaces and affect no feature, so `affects` here names public entry points, each checked to exist.",
+  "registered_defects": []
+}
