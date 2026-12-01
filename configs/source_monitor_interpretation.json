@@ -17,7 +17,7 @@
     "unsupported": "review finding, exit 1, blocks absence claims"
   },
   "request_plan": {
-    "approved_baseline": "4.1.1",
+    "approved_baseline": "4.1.2",
     "endpoint": "https://storage.googleapis.com/storage/v1/b/gcp-public-data--gnomad/o",
     "query": {
       "delimiter": "/",

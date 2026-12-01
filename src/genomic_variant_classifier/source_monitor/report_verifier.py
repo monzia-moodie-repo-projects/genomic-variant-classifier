@@ -300,18 +300,30 @@ def _render(item: ReviewItem, baseline: str) -> str:
 
 
 def replay_handler(policy):
-    """The reviewed replay handler for `policy`, or a ContractError. request_verifier.qualify embodies the verifier's
-    OWN constants, so it replays a policy faithfully ONLY when that policy strict-equals the verifier's declaration;
-    anything else is UNSUPPORTED rather than silently replayed under today's constants (review revision 3)."""
+    """The reviewed replay handler for `policy`, or a ContractError (review revision 3; set ay, 2026-12-01).
+
+    request_verifier.qualify embodies the verifier's OWN grammar, endpoint and query, so a policy is replayed ONLY when its
+    semantics, release rules, endpoint and query strict-equal the verifier's declaration; anything else is UNSUPPORTED
+    rather than silently replayed under today's constants. The APPROVED BASELINE is the one plan value that legitimately
+    differs between an authenticated historical run and today: it is replayed as the RUN'S OWN baseline (a canonical
+    stable release), never as today's, so a historical run keeps its original finding and plan fingerprint after the
+    active approval advances."""
+    import functools
+
     from genomic_variant_classifier.source_monitor import interpretation_contract as ic
     from genomic_variant_classifier.source_monitor import request_verifier as rq
 
     declared = rq.declaration()
+    plan = policy.plan
+    baseline = plan.get("approved_baseline") if type(plan) is dict else None
+    same_request = (type(plan) is dict and set(plan) == set(declared["request_plan"])
+                    and ic.strict_equal(plan.get("endpoint"), declared["request_plan"]["endpoint"])
+                    and ic.strict_equal(plan.get("query"), declared["request_plan"]["query"]))
     if policy.semantics != ic.SEMANTICS or not ic.strict_equal(policy.rules, declared["release_rules"]) \
-            or not ic.strict_equal(policy.plan, declared["request_plan"]):
+            or not same_request or type(baseline) is not str or ic._RELEASE.fullmatch(baseline) is None:
         raise ic.ContractError("no reviewed replay handler implements this policy (semantics {!r}, baseline {!r})".format(
-            policy.semantics, policy.plan.get("approved_baseline")))
-    return rq.qualify
+            policy.semantics, baseline))
+    return functools.partial(rq.qualify, approved_baseline=baseline)
 
 
 def check_observation(report: dict, policy):

@@ -396,12 +396,38 @@ def _active():
     return ptr, ra.load_approval(ptr.target, ptr.record, ptr.sha256, ra.worktree_record_reader(_ROOT))
 
 
-def test_the_manifest_selects_the_real_4_1_1_approval_with_exact_facts():
+_EVIDENCE_412 = dict(role="historical_approval_record", kind="git_blob",
+                     repository="monzia-moodie-repo-projects/genomic-variant-classifier",
+                     commit="9b706f99a5edc6192b3196df5e41667c76bc17f9",
+                     path="docs/measurements/DECISION_2026-12-01_gnomad-4.1.2-monitoring-baseline.md",
+                     git_blob_oid="d41fbb2f02cb68e2a1c95422b6da70c8e17be1a0",
+                     sha256="093a3a4a4ca2f1d8803fec80f6fb02922f2b2fb208d7b317a321264dea877e98",
+                     bytes=6128)
+_RECORD_411 = ("docs/approvals/APPROVAL_2026-09-24_gnomad-4.1.1.json",
+               "b4396470053b3beb7527032de67a197458165cf73700a836908e8e877b35c250")
+
+
+def test_the_manifest_selects_the_real_4_1_2_successor_with_exact_facts():
+    """Set ay (owner ruling 2026-12-01): the ACTIVE monitoring baseline is 4.1.2, superseding the 4.1.1 record."""
     ptr, a = _active()
-    assert (a.target, a.approved_release, a.scope) == ("gnomad-public-releases", "4.1.1", "release_monitoring_baseline")
-    assert (a.approval_documented_on, a.approval_granted_at_utc, a.supersedes_sha256) == ("2026-09-24", None, None)
-    assert [asdict(e) for e in a.evidence] == [_EVIDENCE]
-    assert a.record_sha256 == ptr.sha256
+    assert ptr.record == "docs/approvals/APPROVAL_2026-12-01_gnomad-4.1.2.json"
+    assert (a.target, a.approved_release, a.scope) == ("gnomad-public-releases", "4.1.2", "release_monitoring_baseline")
+    assert (a.approval_documented_on, a.approval_granted_at_utc, a.recorded_at_utc) == (
+        "2026-12-01", "2026-12-01T02:52:25Z", "2026-12-01T04:15:29Z")
+    assert a.supersedes_sha256 == _RECORD_411[1]
+    assert [asdict(e) for e in a.evidence] == [_EVIDENCE_412]
+    assert a.record_sha256 == ptr.sha256 == "a9e41932db14f11ec1de13340275cbe1c03b497e86f3d8f6f96c839a1e6ab02e"
+
+
+def test_the_superseded_4_1_1_record_survives_byte_for_byte_and_is_the_predecessor():
+    raw = (_ROOT / _RECORD_411[0]).read_bytes()
+    old = ra.parse_approval(raw)
+    assert old.record_sha256 == _RECORD_411[1]
+    assert (old.approved_release, old.approval_documented_on, old.approval_granted_at_utc, old.supersedes_sha256) == (
+        "4.1.1", "2026-09-24", None, None)
+    assert [asdict(e) for e in old.evidence] == [_EVIDENCE]
+    _, active = _active()
+    ra.require_successor(old, active)            # the successor names it, keeps target and scope, and is recorded later
 
 
 def test_the_verifier_pin_agrees_with_the_manifest_selected_approval_at_runtime():
@@ -415,9 +441,12 @@ def test_the_verifier_pin_agrees_with_the_manifest_selected_approval_at_runtime(
 
 @_needs_git
 def test_the_real_evidence_verifies_from_this_repositorys_git_objects():
+    """Both the active record's evidence (the 2026-12-01 decision) and the predecessor's (the 2026-09-24 decision)."""
     _, a = _active()
-    raw = ra.verify_git_evidence(a.evidence[0], ra.git_reader(_ROOT))
-    assert len(raw) == 7372
+    git = ra.git_reader(_ROOT)
+    assert len(ra.verify_git_evidence(a.evidence[0], git)) == 6128
+    old = ra.parse_approval((_ROOT / _RECORD_411[0]).read_bytes())
+    assert len(ra.verify_git_evidence(old.evidence[0], git)) == 7372
 
 
 @_needs_git

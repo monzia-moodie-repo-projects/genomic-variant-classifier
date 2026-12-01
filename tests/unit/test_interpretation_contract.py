@@ -97,11 +97,21 @@ def test_the_version_2_envelope_binds_the_policy_digest():
 
 
 # ------------------------------------------------------------------ the committed policy
+#: The owner's review-revision-3 file, byte-for-byte (full digest MEASURED 2026-09-29), frozen as a fixture when the approved
+#: baseline advanced to 4.1.2 (set ay, 2026-12-01).
+POLICY_411 = (ROOT / "tests/fixtures/source_monitor_runs/interpretation_policy_v2_baseline_4.1.1.json").read_bytes()
+
+
 def test_the_committed_policy_is_the_rulings_file_and_parses_as_version_2():
-    # The owner's review-revision-3 file, byte-for-byte (full digest MEASURED 2026-09-29).
-    assert hashlib.sha256(POLICY).hexdigest() == "7c05e8028bef55e690ef31a6c49b8988d7848f64f6c5f08a562336c0ff8031c3"
-    policy = ic.parse_policy(POLICY)
-    assert (policy.version, policy.semantics, policy.raw_sha256) == (2, ic.SEMANTICS, hashlib.sha256(POLICY).hexdigest())
+    assert hashlib.sha256(POLICY_411).hexdigest() == "7c05e8028bef55e690ef31a6c49b8988d7848f64f6c5f08a562336c0ff8031c3"
+    assert hashlib.sha256(POLICY).hexdigest() == "932953ff954f890c5770af2b3c9d491ca055533ed2aa2a7a574a854047aa69e0"
+    # The ONLY change from the ruling's file is the approved baseline, 4.1.1 -> 4.1.2 (owner ruling 2026-12-01).
+    assert POLICY == POLICY_411.replace(b'"approved_baseline": "4.1.1"', b'"approved_baseline": "4.1.2"', 1) != POLICY_411
+    for raw in (POLICY, POLICY_411):
+        policy = ic.parse_policy(raw)
+        assert (policy.version, policy.semantics, policy.raw_sha256) == (2, ic.SEMANTICS, hashlib.sha256(raw).hexdigest())
+    assert (ic.parse_policy(POLICY).plan["approved_baseline"], ic.parse_policy(POLICY_411).plan["approved_baseline"]) == (
+        "4.1.2", "4.1.1")
 
 
 @pytest.mark.parametrize("change, reason", [
@@ -185,8 +195,8 @@ def test_run_8_reconstructs_to_its_real_fingerprint_and_binds_as_a_whole():
 def test_an_approval_that_disagrees_with_the_declared_baseline_is_refused():
     policy = ic.parse_policy(POLICY)
     with pytest.raises(ic.ContractError) as exc:
-        ic.reconstruct(policy, lambda p: b"x", approved_record_bytes=b"{}", approved_release="4.1.2")
-    assert str(exc.value) == "the approval's release '4.1.2' differs from the policy's approved_baseline '4.1.1'"
+        ic.reconstruct(policy, lambda p: b"x", approved_record_bytes=b"{}", approved_release="4.1.1")
+    assert str(exc.value) == "the approval's release '4.1.1' differs from the policy's approved_baseline '4.1.2'"
 
 
 def test_both_independent_declarations_must_equal_the_committed_policy():

@@ -63,9 +63,10 @@ MEASURED_PREFIXES = [
 ]
 
 #: A release GENUINELY NEWER than the approved baseline, for tests whose subject is "a newer release is found
-#: and carried through". 4.1.1 played this role until it was APPROVED (2026-09-24); a named constant, guarded by
-#: test_the_newer_release_fixture_is_genuinely_newer, means the next approval cannot make these tests vacuous.
-NEWER = "4.1.2"
+#: and carried through". 4.1.1 played this role until it was APPROVED (2026-09-24), then 4.1.2 until it was approved as the
+#: monitoring baseline (2026-12-01, set ay); a named constant, guarded by test_the_newer_release_fixture_is_genuinely_newer,
+#: means the next approval cannot make these tests vacuous.
+NEWER = "4.1.3"
 NEWER_PREFIX = "release/{}/".format(NEWER)
 
 
@@ -1655,7 +1656,7 @@ def test_the_approved_release_itself_is_neither_a_finding_nor_a_witness(monkeypa
     assert rm.main(["--store", str(tmp_path / "f.sqlite3"), "--report", str(tmp_path / "r.json")]) == 0
 
 
-@pytest.mark.parametrize("release", ["4.1.2", "4.2", "4.10", "5.0", "v4.2"])
+@pytest.mark.parametrize("release", ["4.1.3", "4.2", "4.10", "5.0", "v4.2"])
 def test_a_genuinely_newer_release_still_alerts(monkeypatch, tmp_path, release):
     raw = "release/{}/".format(release)
     page = {"kind": "storage#objects", "prefixes": MEASURED_PREFIXES + [raw]}
@@ -1664,6 +1665,22 @@ def test_a_genuinely_newer_release_still_alerts(monkeypatch, tmp_path, release):
     # no longer normalised to "4.2" (owner ruling 2026-09-25: preserve the original prefix).
     assert r.findings == (_claim(release),)
     assert qualify(r.target, r.captures).positive_witnesses == (raw,)
+    _stub_check(monkeypatch, page)
+    assert rm.main(["--store", str(tmp_path / "f.sqlite3"), "--report", str(tmp_path / "r.json")]) == 1
+
+
+def test_the_approved_4_1_2_listing_has_no_newer_finding_and_lr_stays_unsupported(monkeypatch, tmp_path):
+    """Set ay acceptance, baseline stage (owner ruling 2026-12-01): with 4.1.2 approved, the live shape measured by run #21
+    (the measured prefixes plus release/4.1.2/ and release/lr/) leaves exactly ONE review item, the unsupported release/lr/;
+    a red run (exit 1) is the CORRECT outcome until the lr namespace has its own disposition."""
+    assert grc.approved_baseline() == "4.1.2"
+    page = {"kind": "storage#objects", "prefixes": MEASURED_PREFIXES + ["release/4.1.2/", "release/lr/"]}
+    r = grc.observe_releases(transport=_transport(page))
+    assert r.health is Health.COMPLETE
+    assert r.findings == (grc.unsupported_finding("release/lr/"),)
+    out = qualify(r.target, r.captures)
+    assert out.positive_witnesses == () and out.unsupported_names == ("release/lr/",)
+    assert not out.eligible_for_absence_claim
     _stub_check(monkeypatch, page)
     assert rm.main(["--store", str(tmp_path / "f.sqlite3"), "--report", str(tmp_path / "r.json")]) == 1
 
@@ -1725,40 +1742,42 @@ def test_the_plan_fingerprint_binds_the_approved_baseline(monkeypatch):
 # identities, in BOTH directions; every claim names the approved baseline; claim text must be canonical.
 # ---------------------------------------------------------------------------
 
-_TWO = ["release/4.1.2/", "release/4.1.20/"]
+#: The substring counterexample was MEASURED with 4.1.2 / 4.1.20 (2026-09-24). Since 4.1.2 became the approved baseline
+#: (2026-12-01) the same shape -- one witness whose text is a prefix of another's -- is exercised with 4.1.3 / 4.1.30.
+_TWO = ["release/4.1.3/", "release/4.1.30/"]
 
 
 def test_the_reviewers_counterexample_is_refused_at_the_runner(monkeypatch, tmp_path):
     """MEASURED 2026-09-24: witnesses 4.1.2 and 4.1.20, one claim for 4.1.20, completed traversal -> the former
     substring forward check read 4.1.2 inside 4.1.20 and the run exited 1 with 4.1.2 UNREPORTED."""
-    code, doc = _complete_run(monkeypatch, tmp_path, _TWO, [_claim("4.1.20")])
+    code, doc = _complete_run(monkeypatch, tmp_path, _TWO, [_claim("4.1.30")])
     assert code == 2
     assert "evidence.witness_disagreement" in {a["reason"] for a in doc["assessments"]}
 
 
 def test_the_mirror_counterexample_is_refused(monkeypatch, tmp_path):
-    code, _ = _complete_run(monkeypatch, tmp_path, _TWO, [_claim("4.1.2")])
+    code, _ = _complete_run(monkeypatch, tmp_path, _TWO, [_claim("4.1.3")])
     assert code == 2
 
 
 def test_a_claim_without_a_witness_is_refused_even_when_every_witness_is_claimed(monkeypatch, tmp_path):
-    """Isolates the REVERSE direction: the bytes show only 4.1.2, so the forward direction is satisfied, and only
-    the extra 4.1.20 claim is inconsistent. (The mirror test above cannot isolate it: its missing 4.1.20 claim
+    """Isolates the REVERSE direction: the bytes show only 4.1.3, so the forward direction is satisfied, and only
+    the extra 4.1.30 claim is inconsistent. (The mirror test above cannot isolate it: its missing 4.1.30 claim
     is already refused by the forward direction.)"""
-    code, doc = _complete_run(monkeypatch, tmp_path, ["release/4.1.2/"], [_claim("4.1.2"), _claim("4.1.20")])
+    code, doc = _complete_run(monkeypatch, tmp_path, ["release/4.1.3/"], [_claim("4.1.3"), _claim("4.1.30")])
     assert code == 2
     assert "evidence.witness_disagreement" in {a["reason"] for a in doc["assessments"]}
 
 
 def test_exactly_matching_claims_are_review_required(monkeypatch, tmp_path):
-    code, doc = _complete_run(monkeypatch, tmp_path, _TWO, [_claim("4.1.2"), _claim("4.1.20")])
+    code, doc = _complete_run(monkeypatch, tmp_path, _TWO, [_claim("4.1.3"), _claim("4.1.30")])
     assert code == 1 and doc["unqualified"] == [] and doc["assessments"] == []
 
 
 # change B (2026-09-26, owner rulings 2026-09-25/26): reconciliation is an EXACT MULTISET of (kind, RAW prefix) --
 # newer stable releases and unsupported names -- both directions. Raw prefixes are compared exactly, so the old
 # canonical-label identity (4.2 == 4.2.0 == v4.2 as ONE witness) no longer exists: each raw prefix is its own item.
-_W = "release/4.1.2/"
+_W = "release/4.1.3/"
 
 
 def _unsupported_claim(raw):
@@ -1766,15 +1785,15 @@ def _unsupported_claim(raw):
 
 
 @pytest.mark.parametrize("claims, fragment", [
-    pytest.param([_claim("4.1.2")] * 2, "no exact independent witness", id="duplicate-claim-is-a-multiset-excess"),
+    pytest.param([_claim("4.1.3")] * 2, "no exact independent witness", id="duplicate-claim-is-a-multiset-excess"),
     pytest.param(['release prefix "release\\/4.1.2\\/" is newer than the approved 4.1.1'], "not canonically rendered",
                  id="non_canonical"),
     pytest.param([grc.newer_finding(_W, "4.1")], "not the approved", id="wrong_baseline"),
     pytest.param(["4.1.2 looks new"], "unrecognised claim", id="off_grammar"),
     pytest.param(["release 4.1.2 is newer than the approved 4.1.1"], "unrecognised claim", id="pre-B-canonical-claim"),
     pytest.param([], "has no exact claim", id="missing_claim"),
-    pytest.param([_claim("9.9.9"), _claim("4.1.2")], "no exact independent witness", id="extra_claim"),
-    pytest.param([_claim("4.1.2"), _unsupported_claim("release/5.0.0rc1/")], "no exact independent witness",
+    pytest.param([_claim("9.9.9"), _claim("4.1.3")], "no exact independent witness", id="extra_claim"),
+    pytest.param([_claim("4.1.3"), _unsupported_claim("release/5.0.0rc1/")], "no exact independent witness",
                  id="unsupported-claim-without-witness"),
 ])
 def test_reconciliation_names_each_inconsistency(claims, fragment):
@@ -1786,21 +1805,21 @@ def test_reconciliation_refuses_witnesses_that_are_not_newer_and_matches_repeats
     issues = rm._reconcile_claims([], ("release/4.1.1/", "release/4.1/"))
     assert sum("not a stable release newer" in i for i in issues) == 2, issues
     # a repeated witness is legitimate only if it is claimed as many times (reference: Counter equality)
-    issues = rm._reconcile_claims([_claim("4.1.2")], (_W, _W))
+    issues = rm._reconcile_claims([_claim("4.1.3")], (_W, _W))
     assert any("has no exact claim" in i and "(x1)" in i for i in issues), issues
-    assert rm._reconcile_claims([_claim("4.1.2")] * 2, (_W, _W)) == []
+    assert rm._reconcile_claims([_claim("4.1.3")] * 2, (_W, _W)) == []
 
 
 def test_reconciliation_accepts_exact_agreement_and_consumes_one_shot_inputs():
-    claims = (c for c in [_claim("4.1.2"), _claim("4.1.20"), _unsupported_claim("release/4.1.1.0/")])  # consumed once
-    assert rm._reconcile_claims(claims, iter(["release/4.1.20/", _W]), iter(["release/4.1.1.0/"])) == []
+    claims = (c for c in [_claim("4.1.3"), _claim("4.1.30"), _unsupported_claim("release/4.1.1.0/")])  # consumed once
+    assert rm._reconcile_claims(claims, iter(["release/4.1.30/", _W]), iter(["release/4.1.1.0/"])) == []
 
 
 def test_a_v_prefixed_raw_witness_reconciles_without_normalisation():
     """Owner ruling 2026-09-25: a lowercase v stays STABLE and the raw prefix is preserved -- so
-    release/v4.1.2/ is a legitimate witness in its own right (before change B it was refused)."""
-    assert rm._reconcile_claims([_claim("v4.1.2")], ["release/v4.1.2/"]) == []
-    assert rm._reconcile_claims([_claim("4.1.2")], ["release/v4.1.2/"]) != []   # raw prefixes are compared exactly
+    release/v4.1.3/ is a legitimate witness in its own right (before change B it was refused)."""
+    assert rm._reconcile_claims([_claim("v4.1.3")], ["release/v4.1.3/"]) == []
+    assert rm._reconcile_claims([_claim("4.1.3")], ["release/v4.1.3/"]) != []   # raw prefixes are compared exactly
 
 
 @pytest.mark.parametrize("label", ["4.01.2", "4.1.2rc1", "dev", "\uff14.\uff11.\uff12", "4.1.2/", "9" * 100, "4.1.2.0"])
@@ -1814,7 +1833,7 @@ def test_an_invalid_release_label_is_refused_as_a_newer_witness(label):
     pytest.param([None], [], id="non-string-claim"),
     pytest.param([], [None], id="non-string-witness"),
     pytest.param([], [412], id="int-witness-not-coerced"),
-    pytest.param([_claim("4.1.2") + "\n"], [_W], id="trailing-newline"),
+    pytest.param([_claim("4.1.3") + "\n"], [_W], id="trailing-newline"),
 ])
 def test_bad_inputs_are_refused_not_coerced(findings, witnesses):
     assert rm._reconcile_claims(findings, witnesses) != []
@@ -1829,14 +1848,14 @@ def test_an_unsupported_name_must_be_claimed_and_witnessed_exactly():
 
 
 def test_generator_and_list_inputs_give_the_same_reconciliation():
-    claims, witnesses = [_claim("4.1.20")], [_W, "release/4.1.20/"]
+    claims, witnesses = [_claim("4.1.30")], [_W, "release/4.1.30/"]
     assert rm._reconcile_claims(claims, witnesses) == rm._reconcile_claims(iter(claims), iter(witnesses)) != []
 
 
 def test_a_non_canonical_witness_is_refused_even_against_a_canonical_claim():
-    """Before change B, 4.01.2 and 4.1.2 parsed to one identity. Now raw prefixes are compared exactly and
+    """Before change B, 4.01.3 and 4.1.3 parsed to one identity. Now raw prefixes are compared exactly and
     release/4.01.2/ is itself outside the grammar: the witness is refused AND the claim stays unmatched."""
-    issues = rm._reconcile_claims([_claim("4.1.2")], ["release/4.01.2/"])
+    issues = rm._reconcile_claims([_claim("4.1.3")], ["release/4.01.3/"])
     assert any("not a stable release newer" in i for i in issues), issues
     assert any("no exact independent witness" in i for i in issues), issues
 

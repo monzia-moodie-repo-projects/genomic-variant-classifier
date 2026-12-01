@@ -119,19 +119,18 @@ MAX_TOKEN_CHARS = 8192
 #: test_the_verifier_and_the_adapter_declare_the_SAME_baseline_and_kind for
 #: the agreement test.
 EXPECTED_KIND = "storage#objects"
-#: APPROVED 2026-09-24 (owner; first recorded in the rulings preserved 2026-09-22). APPROVAL IS NOT ADOPTION:
-#: every gnomAD input of the PRODUCTION pipeline is still v4.1 (exploratory work used 4.1.1),
-#: and a release change for constraint does not by itself establish one for every
-#: frequency product. See
-#: docs/measurements/DECISION_2026-09-24_gnomad-4.1.1-approval.md. Anything NEWER than this still alerts.
-APPROVED_BASELINE = "4.1.1"
+#: APPROVED 2026-12-01 (owner; supersedes the 4.1.1 approval of 2026-09-24) as the RELEASE-MONITORING BASELINE only.
+#: APPROVAL IS NOT ADOPTION: every gnomAD input of the PRODUCTION pipeline is still v4.1; 4.1.2 constraint qualification is
+#: issue #21, cohort-v2 adoption issue #22. See docs/measurements/DECISION_2026-12-01_gnomad-4.1.2-monitoring-baseline.md
+#: (and, for the predecessor, DECISION_2026-09-24_gnomad-4.1.1-approval.md). Anything NEWER than this still alerts.
+APPROVED_BASELINE = "4.1.2"
 #: The verifier's INDEPENDENT pin of the active approval record (change A, 2026-09-26):
 #: target and the record's full SHA-256, written here by hand, never imported. Checked
 #: against the manifest-selected record by `release_approval.require_verifier_pin`.
 #: Two matching declarations detect unintended divergence; authorization is the
 #: owner's ratification. Deliberately NOT in `_plan_fingerprint` (change B owns that).
 APPROVAL_TARGET = "gnomad-public-releases"
-APPROVED_RECORD_SHA256 = "b4396470053b3beb7527032de67a197458165cf73700a836908e8e877b35c250"
+APPROVED_RECORD_SHA256 = "a9e41932db14f11ec1de13340275cbe1c03b497e86f3d8f6f96c839a1e6ab02e"
 
 
 #: Independently declared (not imported) -- the grammar the verifier applies (owner rulings 2026-09-25/26).
@@ -271,9 +270,12 @@ def declaration():
                              "approved_baseline": APPROVED_BASELINE}}
 
 
-def _plan_fingerprint():
+def _plan_fingerprint(approved_baseline=None):
+    """The plan identity. `approved_baseline` is the baseline of the plan being REPLAYED (an authenticated historical
+    policy); None means this verifier's own current APPROVED_BASELINE (set ay, 2026-12-01: a historical run keeps its
+    own baseline and fingerprint after the active approval advances)."""
     blob = json.dumps({"endpoint": APPROVED_ENDPOINT, "query": APPROVED_QUERY,
-                       "approved_baseline": APPROVED_BASELINE},
+                       "approved_baseline": APPROVED_BASELINE if approved_baseline is None else approved_baseline},
                       sort_keys=True).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()
 
@@ -434,7 +436,7 @@ def _request_token(url):
         return None
 
 
-def qualify(target, captures):
+def qualify(target, captures, *, approved_baseline=None):
     """Recompute what the retained captures establish. THE central function.
 
     Ignores the producer's `health`, `accepted`, and `findings` entirely as
@@ -448,8 +450,13 @@ def qualify(target, captures):
                     if f.reason in (Reason.REQUEST_ENDPOINT,
                                     Reason.REQUEST_QUERY_MISMATCH)}
 
-    baseline_kind, baseline = independent_classify("release/{}/".format(APPROVED_BASELINE))
-    if baseline_kind != "stable" or APPROVED_BASELINE.startswith("v"):
+    # The baseline of the plan being qualified: the run's OWN authenticated policy when replaying history (set ay,
+    # 2026-12-01), otherwise this verifier's current APPROVED_BASELINE. Never a producer's claim.
+    baseline_text = APPROVED_BASELINE if approved_baseline is None else approved_baseline
+    if type(baseline_text) is not str:
+        raise TypeError("approved_baseline must be a str, not {}".format(type(baseline_text).__name__))
+    baseline_kind, baseline = independent_classify("release/{}/".format(baseline_text))
+    if baseline_kind != "stable" or baseline_text.startswith("v"):
         baseline = None
 
     witnesses = []           # RAW prefixes of stable releases newer than the baseline
@@ -591,7 +598,7 @@ def qualify(target, captures):
 
     return QualificationOutcome(
         target=target,
-        plan_fingerprint=_plan_fingerprint(),
+        plan_fingerprint=_plan_fingerprint(baseline_text),
         traversal_completeness=completeness,
         eligible_for_existence_claim=eligible_for_existence,
         eligible_for_absence_claim=eligible_for_absence,
