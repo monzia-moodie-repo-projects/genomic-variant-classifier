@@ -313,17 +313,21 @@ def replay_handler(policy):
     from genomic_variant_classifier.source_monitor import interpretation_contract as ic
     from genomic_variant_classifier.source_monitor import request_verifier as rq
 
-    declared = rq.declaration()
+    try:
+        declared = rq.declaration(policy.semantics)     # the verifier's OWN rules for the run's semantics (v1 or v2)
+    except ValueError:
+        declared = None
     plan = policy.plan
     baseline = plan.get("approved_baseline") if type(plan) is dict else None
-    same_request = (type(plan) is dict and set(plan) == set(declared["request_plan"])
+    same_request = (declared is not None and type(plan) is dict and set(plan) == set(declared["request_plan"])
                     and ic.strict_equal(plan.get("endpoint"), declared["request_plan"]["endpoint"])
                     and ic.strict_equal(plan.get("query"), declared["request_plan"]["query"]))
-    if policy.semantics != ic.SEMANTICS or not ic.strict_equal(policy.rules, declared["release_rules"]) \
-            or not same_request or type(baseline) is not str or ic._RELEASE.fullmatch(baseline) is None:
+    if policy.semantics not in ic.SUPPORTED_SEMANTICS or not same_request \
+            or not ic.strict_equal(policy.rules, declared["release_rules"]) \
+            or type(baseline) is not str or ic._RELEASE.fullmatch(baseline) is None:
         raise ic.ContractError("no reviewed replay handler implements this policy (semantics {!r}, baseline {!r})".format(
             policy.semantics, baseline))
-    return functools.partial(rq.qualify, approved_baseline=baseline)
+    return functools.partial(rq.qualify, approved_baseline=baseline, semantics=policy.semantics)
 
 
 def check_observation(report: dict, policy):

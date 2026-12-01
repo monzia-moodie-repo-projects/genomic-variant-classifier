@@ -104,12 +104,16 @@ POLICY_411 = (ROOT / "tests/fixtures/source_monitor_runs/interpretation_policy_v
 
 def test_the_committed_policy_is_the_rulings_file_and_parses_as_version_2():
     assert hashlib.sha256(POLICY_411).hexdigest() == "7c05e8028bef55e690ef31a6c49b8988d7848f64f6c5f08a562336c0ff8031c3"
-    assert hashlib.sha256(POLICY).hexdigest() == "932953ff954f890c5770af2b3c9d491ca055533ed2aa2a7a574a854047aa69e0"
-    # The ONLY change from the ruling's file is the approved baseline, 4.1.1 -> 4.1.2 (owner ruling 2026-12-01).
-    assert POLICY == POLICY_411.replace(b'"approved_baseline": "4.1.1"', b'"approved_baseline": "4.1.2"', 1) != POLICY_411
-    for raw in (POLICY, POLICY_411):
+    assert hashlib.sha256(POLICY).hexdigest() == "54e606cc58520045919be0c6a3564085a507d5ba2aa4c1526861143197aa4795"
+    # Set ay (owner rulings 2026-12-01): the ONLY changes from the ruling's file are the approved baseline (4.1.1 -> 4.1.2),
+    # the semantics (v1 -> v2) and the v2 rule that names exactly the known product namespace release/lr/.
+    old, new = json.loads(POLICY_411), json.loads(POLICY)
+    old["request_plan"]["approved_baseline"], old["semantics"] = "4.1.2", ic.SEMANTICS_V2
+    old["release_rules"]["known_namespaces"] = ic.KNOWN_NAMESPACES_V2
+    assert new == old and list(new["release_rules"]["known_namespaces"]) == ["release/lr/"]
+    for raw, semantics in ((POLICY, ic.SEMANTICS_V2), (POLICY_411, ic.SEMANTICS_V1)):
         policy = ic.parse_policy(raw)
-        assert (policy.version, policy.semantics, policy.raw_sha256) == (2, ic.SEMANTICS, hashlib.sha256(raw).hexdigest())
+        assert (policy.version, policy.semantics, policy.raw_sha256) == (2, semantics, hashlib.sha256(raw).hexdigest())
     assert (ic.parse_policy(POLICY).plan["approved_baseline"], ic.parse_policy(POLICY_411).plan["approved_baseline"]) == (
         "4.1.2", "4.1.1")
 
@@ -122,7 +126,7 @@ def test_the_committed_policy_is_the_rulings_file_and_parses_as_version_2():
     (lambda d: d["encodings"].update(release_rules="json-ascii-spaced-v1"),
      "unsupported codec mapping {'release_rules': 'json-ascii-spaced-v1', 'request_plan': 'json-ascii-spaced-v1'}"),
     (lambda d: d["release_rules"].update(max_component_digits=10),
-     "release_rules are outside the implemented semantics gnomad-release-listing-v1"),
+     "release_rules are outside the implemented semantics gnomad-release-listing-v2"),
     (lambda d: d["request_plan"].update(approved_baseline="4.1"), None),          # a canonical 2-component release: allowed
     (lambda d: d["request_plan"].update(approved_baseline="04.1.1"),
      "approved_baseline must be a canonical stable release, got '04.1.1'"),

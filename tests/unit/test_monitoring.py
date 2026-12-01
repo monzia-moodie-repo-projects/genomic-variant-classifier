@@ -1669,20 +1669,62 @@ def test_a_genuinely_newer_release_still_alerts(monkeypatch, tmp_path, release):
     assert rm.main(["--store", str(tmp_path / "f.sqlite3"), "--report", str(tmp_path / "r.json")]) == 1
 
 
-def test_the_approved_4_1_2_listing_has_no_newer_finding_and_lr_stays_unsupported(monkeypatch, tmp_path):
-    """Set ay acceptance, baseline stage (owner ruling 2026-12-01): with 4.1.2 approved, the live shape measured by run #21
-    (the measured prefixes plus release/4.1.2/ and release/lr/) leaves exactly ONE review item, the unsupported release/lr/;
-    a red run (exit 1) is the CORRECT outcome until the lr namespace has its own disposition."""
+_LIVE = MEASURED_PREFIXES + ["release/4.1.2/", "release/lr/"]     # the shape run #21 (2026-11-30) observed
+
+
+def test_the_live_shape_after_set_ay_has_no_review_item_and_reports_lr_with_its_disposition(monkeypatch, tmp_path):
+    """Set ay final policy (owner rulings 2026-12-01): baseline 4.1.2 and semantics v2. The listing run #21 observed now
+    leaves NO review item; release/lr/ stays in the interpreted inventory with its declared disposition, and does not block
+    an absence claim."""
     assert grc.approved_baseline() == "4.1.2"
-    page = {"kind": "storage#objects", "prefixes": MEASURED_PREFIXES + ["release/4.1.2/", "release/lr/"]}
+    page = {"kind": "storage#objects", "prefixes": _LIVE}
     r = grc.observe_releases(transport=_transport(page))
-    assert r.health is Health.COMPLETE
-    assert r.findings == (grc.unsupported_finding("release/lr/"),)
+    assert r.health is Health.COMPLETE and r.findings == ()
     out = qualify(r.target, r.captures)
-    assert out.positive_witnesses == () and out.unsupported_names == ("release/lr/",)
-    assert not out.eligible_for_absence_claim
+    assert out.positive_witnesses == () and out.unsupported_names == () and out.eligible_for_absence_claim
+    assert out.as_document()["known_namespaces"] == [{"raw_prefix": "release/lr/", "product": "gnomad-long-read",
+                                                      "disposition": "identified; child releases outside this monitor's "
+                                                                     "coverage"}]
+    _stub_check(monkeypatch, page)
+    assert rm.main(["--store", str(tmp_path / "f.sqlite3"), "--report", str(tmp_path / "r.json")]) == 0
+
+
+@pytest.mark.parametrize("baseline, semantics, witnesses, unsupported", [
+    ("4.1.1", "gnomad-release-listing-v1", ("release/4.1.2/",), ("release/lr/",)),     # historical: both review items
+    ("4.1.2", "gnomad-release-listing-v1", (), ("release/lr/",)),                     # baseline advanced, grammar historical
+    ("4.1.2", "gnomad-release-listing-v2", (), ()),                                    # final: neither
+])
+def test_the_rulings_acceptance_table_on_one_fixed_capture(baseline, semantics, witnesses, unsupported):
+    """The SAME complete capture interpreted under each stage of the owner's acceptance table (2026-12-01)."""
+    r = grc.observe_releases(transport=_transport({"kind": "storage#objects", "prefixes": _LIVE}))
+    out = qualify(r.target, r.captures, approved_baseline=baseline, semantics=semantics)
+    assert (out.positive_witnesses, out.unsupported_names) == (witnesses, unsupported)
+    assert ("known_namespaces" in out.as_document()) is (semantics == "gnomad-release-listing-v2")
+
+
+@pytest.mark.parametrize("extra, witnesses, unsupported", [
+    (["release/4.1.3/"], ("release/4.1.3/",), ()),
+    (["release/4.10/"], ("release/4.10/",), ()),
+    (["release/sv/"], (), ("release/sv/",)),                    # an unfamiliar namespace is still reviewed
+    (["release/4.1.2.0/"], (), ("release/4.1.2.0/",)),          # four components stay outside the grammar
+    (["release/lr0/"], (), ("release/lr0/",)),                  # EXACT match only: no prefix or pattern recognition
+])
+def test_under_the_final_policy_new_releases_and_unfamiliar_names_still_trigger_review(monkeypatch, tmp_path, extra,
+                                                                                         witnesses, unsupported):
+    page = {"kind": "storage#objects", "prefixes": _LIVE + extra}
+    r = grc.observe_releases(transport=_transport(page))
+    out = qualify(r.target, r.captures)
+    assert (out.positive_witnesses, out.unsupported_names) == (witnesses, unsupported)
+    assert len(r.findings) == 1
     _stub_check(monkeypatch, page)
     assert rm.main(["--store", str(tmp_path / "f.sqlite3"), "--report", str(tmp_path / "r.json")]) == 1
+
+
+def test_the_adapter_and_verifier_declare_the_same_known_namespaces_independently():
+    from genomic_variant_classifier.source_monitor import interpretation_contract as ic
+    from genomic_variant_classifier.source_monitor import request_verifier as rq
+    assert grc.KNOWN_NAMESPACES == rq.KNOWN_NAMESPACES == ic.KNOWN_NAMESPACES_V2
+    assert grc.KNOWN_NAMESPACES is not rq.KNOWN_NAMESPACES is not ic.KNOWN_NAMESPACES_V2
 
 
 @pytest.mark.parametrize("release", ["4.1", "4.0", "v4.0", "3.1.3"])

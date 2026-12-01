@@ -124,6 +124,18 @@ def classify_prefix(raw):
     return ("stable", (int(m.group("major")), int(m.group("minor")), int(patch) if patch is not None else 0))
 
 
+#: Exactly declared, separately versioned product namespaces (semantics gnomad-release-listing-v2, owner ruling 2026-12-01),
+#: declared HERE independently of the verifier. A listed raw prefix produces no finding: it is neither newer nor an
+#: unsupported name; the verifier reports it with its disposition. Any OTHER unsupported name still produces a finding.
+KNOWN_NAMESPACES = {
+    "release/lr/": {"product": "gnomad-long-read",
+                    "disposition": "identified; child releases outside this monitor's coverage",
+                    "evidence": {"object": "release/lr/0.1/vcf/README.md", "generation": "1792454490787994",
+                                 "bytes": 15513,
+                                 "sha256": "4d51dcca000dfc708b1fd28fdc84277f1e4c1e5f36fde4d1182976dbaa74bc66"}},
+}
+
+
 def newer_finding(raw, baseline):
     return "release prefix {} is newer than the approved {}".format(json.dumps(raw), baseline)
 
@@ -139,7 +151,8 @@ def declaration(repo_root=None):
     return {"release_rules": {"grammar": RELEASE_GRAMMAR, "envelope": "release/NAME/", "components": [2, 3],
                               "missing_patch": 0, "max_prefix_chars": MAX_PREFIX_CHARS,
                               "max_component_digits": MAX_COMPONENT_DIGITS,
-                              "unsupported": "review finding, exit 1, blocks absence claims"},
+                              "unsupported": "review finding, exit 1, blocks absence claims",
+                              "known_namespaces": json.loads(json.dumps(KNOWN_NAMESPACES))},
             "request_plan": {"endpoint": ENDPOINT, "query": dict(BASE_QUERY),
                              "approved_baseline": approved_baseline(repo_root)}}
 
@@ -428,6 +441,8 @@ def observe_releases(*, profile=None, transport=None, repo_root=None):
     # never reach here: _validate_page refused their page.
     findings, stable_seen = [], False
     for raw in state.prefixes:
+        if raw in KNOWN_NAMESPACES:
+            continue                    # a known product namespace: reported by the verifier, never a finding
         kind, key = classify_prefix(raw)
         if kind == "stable":
             stable_seen = True

@@ -611,7 +611,9 @@ def _probe(name):
         r["results"][0]["captures"][0]["response_sha256"] = "0" * 64
         # The FAITHFUL producer of run 8 qualified under run 8's own authenticated plan (baseline 4.1.1), not today's.
         run_baseline = ic.select_policy(_BLOBS["commit"], read_blob).plan["approved_baseline"]
-        r["qualification"][target] = qualify(target, r["results"][0]["captures"], approved_baseline=run_baseline).as_document()
+        run_policy = ic.select_policy(_BLOBS["commit"], read_blob)
+        r["qualification"][target] = qualify(target, r["results"][0]["captures"], approved_baseline=run_baseline,
+                                             semantics=run_policy.semantics).as_document()
     elif name == "boolean_nested_count":
         r["qualification"][target]["captures_examined"] = True
     else:
@@ -663,7 +665,7 @@ def test_review_is_required_only_for_authenticated_AND_bound_evidence():
 def test_a_policy_outside_the_replay_handler_is_UNSUPPORTED_never_replayed_under_todays_constants(field, value):
     """The request (endpoint, query) and the release rules must be the verifier's own: anything else is refused."""
     plan = dict(ic.parse_policy(_POLICY_BYTES).plan, **{field: value})
-    policy = ic.Policy(2, ic.SEMANTICS, "0" * 64, ic.parse_policy(_POLICY_BYTES).rules_bytes, ic.encode(plan, ic.SPACED))
+    policy = ic.Policy(2, ic.SEMANTICS_V1, "0" * 64, ic.parse_policy(_POLICY_BYTES).rules_bytes, ic.encode(plan, ic.SPACED))
     with pytest.raises(ic.ContractError) as exc:
         rv.replay_handler(policy)
     assert str(exc.value) == ("no reviewed replay handler implements this policy (semantics 'gnomad-release-listing-v1', "

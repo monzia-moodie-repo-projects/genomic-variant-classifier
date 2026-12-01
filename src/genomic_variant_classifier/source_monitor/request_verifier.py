@@ -235,6 +235,9 @@ class QualificationOutcome:
     #: RAW prefixes outside the supported grammar (change B). Review items: never witnesses of a
     #: newer release, and while any is present no absence claim is possible.
     unsupported_names: tuple = ()
+    #: Semantics v2 only (set ay): the KNOWN product namespaces observed, each with its declared disposition, in observed
+    #: order. None under v1, where the field does not exist (a historical outcome keeps its exact document).
+    known_namespaces: object = None
 
     def as_document(self):
         return {
@@ -245,6 +248,7 @@ class QualificationOutcome:
             "eligible_for_absence_claim": self.eligible_for_absence_claim,
             "positive_witnesses": list(self.positive_witnesses),
             "unsupported_names": list(self.unsupported_names),
+            **({} if self.known_namespaces is None else {"known_namespaces": [dict(k) for k in self.known_namespaces]}),
             "findings": [f.as_document() for f in self.findings],
             "captures_examined": self.captures_examined,
             "does_not_establish": [
@@ -259,13 +263,38 @@ class QualificationOutcome:
         }
 
 
-def declaration():
+#: The semantics THIS verifier produces today and the ones it can replay (set ay, 2026-12-01). Declared independently of
+#: interpretation_contract and of the adapter; the contract's tables must agree (tested).
+SEMANTICS_V1 = "gnomad-release-listing-v1"
+SEMANTICS_V2 = "gnomad-release-listing-v2"
+CURRENT_SEMANTICS = SEMANTICS_V2
+#: Exactly declared, separately versioned product namespaces under release/ (owner ruling 2026-12-01). A raw prefix listed
+#: here is reported with its disposition under v2; it is NOT a witness, NOT an unsupported name, and does NOT block absence.
+KNOWN_NAMESPACES = {
+    "release/lr/": {"product": "gnomad-long-read",
+                    "disposition": "identified; child releases outside this monitor's coverage",
+                    "evidence": {"object": "release/lr/0.1/vcf/README.md", "generation": "1792454490787994",
+                                 "bytes": 15513,
+                                 "sha256": "4d51dcca000dfc708b1fd28fdc84277f1e4c1e5f36fde4d1182976dbaa74bc66"}},
+}
+
+
+def _rules(semantics):
+    v1 = {"grammar": RELEASE_GRAMMAR, "envelope": "release/NAME/", "components": [2, 3], "missing_patch": 0,
+          "max_prefix_chars": MAX_PREFIX_CHARS, "max_component_digits": MAX_COMPONENT_DIGITS,
+          "unsupported": "review finding, exit 1, blocks absence claims"}
+    if semantics == SEMANTICS_V1:
+        return v1
+    if semantics == SEMANTICS_V2:
+        return dict(v1, known_namespaces=json.loads(json.dumps(KNOWN_NAMESPACES)))
+    raise ValueError("this verifier implements no semantics {!r}".format(semantics))
+
+
+def declaration(semantics=None):
     """THIS verifier's INDEPENDENT declaration of the policy it implements (review revision 3), written from its own
-    constants -- never imported from the adapter. The producer requires it to strict-equal the committed policy."""
-    return {"release_rules": {"grammar": RELEASE_GRAMMAR, "envelope": "release/NAME/", "components": [2, 3],
-                              "missing_patch": 0, "max_prefix_chars": MAX_PREFIX_CHARS,
-                              "max_component_digits": MAX_COMPONENT_DIGITS,
-                              "unsupported": "review finding, exit 1, blocks absence claims"},
+    constants -- never imported from the adapter. The producer requires it to strict-equal the committed policy.
+    `semantics` selects a replayable older semantics; None means the one this verifier produces today."""
+    return {"release_rules": _rules(CURRENT_SEMANTICS if semantics is None else semantics),
             "request_plan": {"endpoint": APPROVED_ENDPOINT, "query": dict(APPROVED_QUERY),
                              "approved_baseline": APPROVED_BASELINE}}
 
@@ -436,7 +465,7 @@ def _request_token(url):
         return None
 
 
-def qualify(target, captures, *, approved_baseline=None):
+def qualify(target, captures, *, approved_baseline=None, semantics=None):
     """Recompute what the retained captures establish. THE central function.
 
     Ignores the producer's `health`, `accepted`, and `findings` entirely as
@@ -458,6 +487,11 @@ def qualify(target, captures, *, approved_baseline=None):
     baseline_kind, baseline = independent_classify("release/{}/".format(baseline_text))
     if baseline_kind != "stable" or baseline_text.startswith("v"):
         baseline = None
+    semantics = CURRENT_SEMANTICS if semantics is None else semantics
+    if semantics not in (SEMANTICS_V1, SEMANTICS_V2):
+        raise ValueError("this verifier implements no semantics {!r}".format(semantics))
+    known = {} if semantics == SEMANTICS_V1 else KNOWN_NAMESPACES
+    observed_known = []      # (semantics v2) known product namespaces observed, with their declared dispositions
 
     witnesses = []           # RAW prefixes of stable releases newer than the baseline
     unsupported = []         # RAW prefixes outside the supported grammar
@@ -530,7 +564,10 @@ def qualify(target, captures, *, approved_baseline=None):
         if seq not in endpoint_bad:
             for p in prefixes:
                 kind, key = independent_classify(p)
-                if kind == "stable" and baseline is not None and key > baseline:
+                if p in known:
+                    observed_known.append({"raw_prefix": p, "product": known[p]["product"],
+                                           "disposition": known[p]["disposition"]})
+                elif kind == "stable" and baseline is not None and key > baseline:
                     witnesses.append(p)
                 elif kind == "unsupported":
                     unsupported.append(p)
@@ -606,6 +643,7 @@ def qualify(target, captures, *, approved_baseline=None):
         findings=tuple(plan_findings),
         captures_examined=len(captures),
         unsupported_names=tuple(unsupported),
+        known_namespaces=None if semantics == SEMANTICS_V1 else tuple(observed_known),
     )
 
 
