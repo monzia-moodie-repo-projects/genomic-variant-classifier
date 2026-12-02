@@ -72,7 +72,7 @@ logger = logging.getLogger(__name__)
 
 __all__ = ["SCHEMA", "SCHEMA_VERSION", "ROLE", "FAMILY", "OBJECT_ROLES", "ROUTES", "CLAIM_SOURCES", "SCORE_BASES",
            "PreregisteredStudyError", "ArchiveMember", "StudyObject", "Claim", "Ratio", "Closure", "ChronologyEvent", "PreregisteredStudyRecord",
-           "family_root", "freeze_digest_pointers", "evaluate_closures", "evaluate_ratios", "claims_table_markdown"]
+           "family_root", "freeze_digest_pointers", "evaluate_closures", "evaluate_ratios", "claims_table_markdown", "read_published"]
 
 SCHEMA = "gvc.preregistered-study-record"
 SCHEMA_VERSION = 1
@@ -244,22 +244,32 @@ class StudyObject:
     members: tuple = ()      # archive objects: what the archive holds
     git_blob_sha1: str = ""  # withheld objects whose bytes the owner holds: the git blob id, for the publication guard
 
+    # The profile's grammar, as class attributes (not fields): this study's freezes in order, the pointer form that names them,
+    # and the resolution routes. A census record's objects (preregistered_census.CensusObject) declare their own; these values
+    # are the F0/F1 profile's and are unchanged.
+    _FREEZE_ORDER = FREEZES
+    _POINTER_GRAMMAR = _POINTER
+    _ROUTE_VOCABULARY = ROUTES
+
     def __post_init__(self) -> None:
         _sha(self.sha256, "object sha256")
         what = "object {}".format(self.sha256[:12])
         _require(type(self.size) is int and self.size > 0, "{}: size must be a positive integer".format(what))
         _require(self.role in OBJECT_ROLES, "{}: role {!r} is not in the vocabulary".format(what, self.role))
-        _require(type(self.named_by) is tuple and all(type(p) is str and _POINTER.fullmatch(p) for p in self.named_by),
+        grammar = type(self)._POINTER_GRAMMAR
+        _require(type(self.named_by) is tuple and all(type(p) is str and grammar.fullmatch(p) for p in self.named_by),
                  "{}: named_by must be freeze pointers".format(what))
         _require(len(set(self.named_by)) == len(self.named_by), "{}: duplicate pointer".format(what))
         _require(type(self.disclosure) is DisclosureClass, "{}: disclosure".format(what))
-        _require(self.route in ROUTES, "{}: route {!r}".format(what, self.route))
+        _require(self.route in type(self)._ROUTE_VOCABULARY, "{}: route {!r}".format(what, self.route))
         _require(type(self.paths) is tuple and type(self.reference) is str and type(self.reason) is str, "{}: types".format(what))
         if self.route == "repository":
             _require(self.disclosure is DisclosureClass.PUBLIC_VERBATIM, "{}: a published object is PUBLIC_VERBATIM".format(what))
             _require(self.paths and len(set(self.paths)) == len(self.paths), "{}: a published object needs distinct paths".format(what))
             _require(self.reference == "" and self.reason == "", "{}: a published object carries no reference or reason".format(what))
             _require(self.git_blob_sha1 == "", "{}: a published object's blob is in the tree, not withheld".format(what))
+        elif self.route not in ROUTES:
+            self._check_profile_route(what)
         else:
             _require(self.disclosure is DisclosureClass.HASH_ONLY_PUBLIC,
                      "{}: an object that is not published is HASH_ONLY_PUBLIC (digest and size public)".format(what))
@@ -288,6 +298,10 @@ class StudyObject:
         _require(len({m.name for m in self.members}) == len(self.members), "{}: duplicate archive member".format(what))
         _require(self.git_blob_sha1 == "" or _SHA1.fullmatch(self.git_blob_sha1) is not None, "{}: git_blob_sha1".format(what))
 
+    def _check_profile_route(self, what: str) -> None:
+        """A route beyond the three shared ones. The F0/F1 profile declares none, so it is unreachable here."""
+        raise PreregisteredStudyError("{}: route {!r} is not in this profile".format(what, self.route))
+
     @property
     def published(self) -> bool:
         return self.route == "repository"
@@ -295,7 +309,7 @@ class StudyObject:
     @property
     def sealed_by(self) -> str:
         """The earliest freeze that names this object, or "none"."""
-        for name in FREEZES:
+        for name in type(self)._FREEZE_ORDER:
             if any(p.startswith(name + ":") for p in self.named_by):
                 return name
         return "none"
@@ -573,6 +587,34 @@ class ChronologyEvent:
                    r["upper_utc"], r["upper_evidence"], tuple(r["cites"]), tuple(r["must_not_cite"]))
 
 
+# ------------------------------------------------------------------ shared stage 1
+
+def read_published(repository_root, artifacts_rel: PurePosixPath, published: dict) -> dict:
+    """The exact inventory of a record's artifacts/ folder and the exact bytes, for every profile: no symbolic link, no empty
+    directory, no file that is not indexed, no indexed path that is missing, and every file's size and SHA-256 equal to its
+    object's. `published` maps repository path -> object (anything with `size` and `sha256`). Returns path -> bytes."""
+    root = Path(repository_root)
+    artifacts = root.joinpath(*artifacts_rel.parts)
+    _require(artifacts.is_dir() and not artifacts.is_symlink(), "{}: missing".format(artifacts))
+    actual = set()
+    for p in sorted(artifacts.rglob("*")):
+        _require(not p.is_symlink(), "{}: a symbolic link".format(p))
+        if p.is_dir():
+            _require(any(p.iterdir()), "{}: an empty directory".format(p))
+            continue
+        _require(p.is_file(), "{}: not a regular file".format(p))
+        actual.add(p.relative_to(root).as_posix())
+    _require(actual == set(published), "inventory: on disk but not indexed {}; indexed but not on disk {}".format(
+        sorted(actual - set(published)), sorted(set(published) - actual)))
+    out = {}
+    for path, o in sorted(published.items()):
+        raw = root.joinpath(*PurePosixPath(path).parts).read_bytes()
+        _require(len(raw) == o.size, "{}: {} bytes, not {}".format(path, len(raw), o.size))
+        _require(hashlib.sha256(raw).hexdigest() == o.sha256, "{}: digest differs".format(path))
+        out[path] = raw
+    return out
+
+
 # ------------------------------------------------------------------ the record
 
 _FREEZE_PARTS = ("manifest", "tsq", "tsr")
@@ -726,27 +768,7 @@ class PreregisteredStudyRecord:
 
     def read_preserved(self, repository_root) -> dict:
         """STAGE 1 -- the exact inventory of artifacts/ and the exact bytes. Returns path -> bytes."""
-        root = Path(repository_root)
-        artifacts = root.joinpath(*(self.root / "artifacts").parts)
-        _require(artifacts.is_dir() and not artifacts.is_symlink(), "{}: missing".format(artifacts))
-        actual = set()
-        for p in sorted(artifacts.rglob("*")):
-            _require(not p.is_symlink(), "{}: a symbolic link".format(p))
-            if p.is_dir():
-                _require(any(p.iterdir()), "{}: an empty directory".format(p))
-                continue
-            _require(p.is_file(), "{}: not a regular file".format(p))
-            actual.add(p.relative_to(root).as_posix())
-        published = self.published_paths()
-        _require(actual == set(published), "inventory: on disk but not indexed {}; indexed but not on disk {}".format(
-            sorted(actual - set(published)), sorted(set(published) - actual)))
-        out = {}
-        for path, o in sorted(published.items()):
-            raw = root.joinpath(*PurePosixPath(path).parts).read_bytes()
-            _require(len(raw) == o.size, "{}: {} bytes, not {}".format(path, len(raw), o.size))
-            _require(hashlib.sha256(raw).hexdigest() == o.sha256, "{}: digest differs".format(path))
-            out[path] = raw
-        return out
+        return read_published(repository_root, self.root / "artifacts", self.published_paths())
 
     def verify_inventory(self, preserved: dict) -> dict:
         """STAGE 2 -- every digest F0 or F1 names has exactly one inventory entry, each entry's pointers resolve to its own digest,

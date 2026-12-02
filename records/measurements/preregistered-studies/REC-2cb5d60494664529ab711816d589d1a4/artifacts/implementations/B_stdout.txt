@@ -1,0 +1,14 @@
+{
+ "am_columns_8_10_decoded": false,
+ "am_data_rows": 71697556,
+ "author": "Monzia Moodie",
+ "product_transcripts": 19233,
+ "python": "3.13.18",
+ "records": "records_B.jsonl",
+ "records_sha256": "2783cc90db8141002f60d523e2939ea91bfad009c7b841ea04227f36130179cc",
+ "schema": "gvc.census.nsr-receipt-B/1",
+ "script_sha256": "1e86a3707b30a878fa8ec12cf1463b8078afab075ae613a28169c631d417bc21",
+ "seconds": 788.6,
+ "sqlite": "3.53.1"
+}
+exit 0

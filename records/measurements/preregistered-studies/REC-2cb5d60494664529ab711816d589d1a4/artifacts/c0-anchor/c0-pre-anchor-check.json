@@ -1,0 +1,11 @@
+{
+ "check": "gvc.c0.pre-anchor/1",
+ "c0_sha256": "85889cf5c860e14ee7d826071a6d457f9963c60f3354223bd0bc546c75faf466",
+ "c0_bytes": 6421,
+ "f1_sha256": "73ad951ff4848741c717cbdbcb568e73029b352182ef9504432e473c19e38990",
+ "f1_tsr_sha256": "916b92efe63ceb1438b573d3750bd6519d183fac766d6bf999f5ae3b3003a2ce",
+ "f1_anchor_files_verified": 17,
+ "package_files_verified": 11,
+ "python": "3.12.10",
+ "result": "PASSED"
+}

@@ -1,0 +1,4 @@
+C0 manifest SHA-256 (study GVC-AM-NSR-CENSUS-1130, the score-free census of the 49,183 no_source_row observations): 85889cf5c860e14ee7d826071a6d457f9963c60f3354223bd0bc546c75faf466
+FreeTSA RFC 3161 reply SHA-256 for C0 (verified against the request and the manifest): 77b55fe6d150244ce2a0959cb21e940db19cdb7d501f5b3805c043264abeb05a
+C0 commits to F1 73ad951ff4848741c717cbdbcb568e73029b352182ef9504432e473c19e38990 and to its reply 916b92efe63ceb1438b573d3750bd6519d183fac766d6bf999f5ae3b3003a2ce.
+C0 request submitted (UTC): 2026-11-30T16:46:41Z. No census outcome has been derived; the census reads no score-bearing value.
