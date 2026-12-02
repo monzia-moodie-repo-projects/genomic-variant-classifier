@@ -1,0 +1,196 @@
+{
+  "as_of": "2026-12-02T04:22:05Z",
+  "attributions": [
+    {
+      "basis": "The predecessor capture (scheduled run 46505055316, 2026-11-30, main 764baeab) and the successor capture (dispatched run 46796999731, 2026-12-02, main 4f8030a9) are byte-identical listings: one capture each, the same request URL, response SHA-256 cd47ded84f657e479e37b6ba4be953bbc6ae8cdff8529c703476e7d9a525b553 (346 bytes, 14 prefixes). The data did not change. The approved baseline advanced from 4.1.1 (predecessor policy) to 4.1.2 (successor policy). Replayed under either capture, baseline 4.1.1 yields this witness and baseline 4.1.2 does not, under either semantics.",
+      "change": "disappeared",
+      "evidence": [
+        "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/46505055316_source-monitor-report.zip",
+        "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/46796999731_source-monitor-report.zip",
+        "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/interpretation_policy_4f8030a9.json",
+        "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/interpretation_policy_764baeab.json"
+      ],
+      "kind": "newer",
+      "mechanism": "policy_change",
+      "raw_prefix": "release/4.1.2/",
+      "target": "gnomad-public-releases"
+    },
+    {
+      "basis": "The predecessor capture (scheduled run 46505055316, 2026-11-30, main 764baeab) and the successor capture (dispatched run 46796999731, 2026-12-02, main 4f8030a9) are byte-identical listings: one capture each, the same request URL, response SHA-256 cd47ded84f657e479e37b6ba4be953bbc6ae8cdff8529c703476e7d9a525b553 (346 bytes, 14 prefixes). The data did not change. The interpretation semantics changed from gnomad-release-listing-v1 (predecessor policy) to gnomad-release-listing-v2 (successor policy), which names release/lr/ a known namespace (product gnomad-long-read). Replayed under either capture, v1 yields this unsupported name and v2 reports it as a known namespace, under either baseline.",
+      "change": "disappeared",
+      "evidence": [
+        "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/46505055316_source-monitor-report.zip",
+        "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/46796999731_source-monitor-report.zip",
+        "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/interpretation_policy_4f8030a9.json",
+        "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/interpretation_policy_764baeab.json"
+      ],
+      "kind": "unsupported",
+      "mechanism": "policy_change",
+      "raw_prefix": "release/lr/",
+      "target": "gnomad-public-releases"
+    }
+  ],
+  "decision": {
+    "author_id": 41898282,
+    "checker_commit": "4f8030a9bccc6df3e9037398815fb01f314955a9",
+    "code_manifest_sha256": "01934dae4de5e7f0f3a2970f83c3cf3e18e5a4f19e85e22b6afb111690c01574",
+    "comment_id": 7333120067,
+    "decision_id": "73acdb0f4f356a86f0d164a789daf88fa90270e7b917e85052c498d1a7e2a381",
+    "delivery_id": "15345d61aa50d730dd639010bc2f129269bc6c55a08cf73c6dbe80f468533069",
+    "evaluation_attempt": 1,
+    "evaluation_run_id": 46797035982,
+    "event_kind": "current_clean",
+    "issue_id": 5600463137,
+    "issue_number": 27,
+    "policy_sha256": "f6e15e191b903ecceabc8f44e45c3d9ef8e3e324db43711eb1b2076b2b912a31",
+    "receipt_sha256": "d5a89419cbb47390a379e0d014c6751e4123b33fdb78e246ee794d8bcb3f6c51",
+    "repository_id": 1151261021,
+    "source_attempt": 1,
+    "source_commit": "4f8030a9bccc6df3e9037398815fb01f314955a9",
+    "source_run_id": 46796999731
+  },
+  "disclosure_basis": "Read in full 2026-12-02: no tokens, authorization values, signed-URL parameters, private keys or e-mail addresses in any preserved file. The source reports name the heartbeat only as configured (no endpoint). The GitHub attempt record, which carries an e-mail address, is referenced by digest only.",
+  "files": [
+    {
+      "canonical_path": "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/46505055316_source-monitor-report.zip",
+      "content_sha256": "a9ef87c1b94cfc868ecdfc81f6839eb9bf7ffc4cc505aedf13330407a1927221",
+      "disclosure": "public_verbatim",
+      "label": "predecessor_source_report_archive",
+      "preservation": "admitted_verbatim",
+      "provenance": [
+        "captured_from_external_tool"
+      ],
+      "retention": "permanent_evidence",
+      "size_bytes": 2427
+    },
+    {
+      "canonical_path": "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/46796999731_source-monitor-report.zip",
+      "content_sha256": "f54aec5f982fadf20119c007ba68fd6e3bdc10bd0395a20eecef9ee0b73d4a64",
+      "disclosure": "public_verbatim",
+      "label": "source_report_archive",
+      "preservation": "admitted_verbatim",
+      "provenance": [
+        "captured_from_external_tool"
+      ],
+      "retention": "permanent_evidence",
+      "size_bytes": 2442
+    },
+    {
+      "canonical_path": "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/46797035982_outcome-attempt-1.zip",
+      "content_sha256": "5e11c945df8c9a2e45f38122d36c0e178dd5b3ce3bad119ce6652d3b71e19013",
+      "disclosure": "public_verbatim",
+      "label": "outcome_archive",
+      "preservation": "admitted_verbatim",
+      "provenance": [
+        "captured_from_external_tool"
+      ],
+      "retention": "permanent_evidence",
+      "size_bytes": 294
+    },
+    {
+      "canonical_path": "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/46797035982_verdict-attempt-1.zip",
+      "content_sha256": "1a0cf5ac4ac1d196ffa2fec593fcc992b8f10d4ae74fb475feac33adbe50e6e4",
+      "disclosure": "public_verbatim",
+      "label": "verdict_archive",
+      "preservation": "admitted_verbatim",
+      "provenance": [
+        "captured_from_external_tool"
+      ],
+      "retention": "permanent_evidence",
+      "size_bytes": 1232
+    },
+    {
+      "canonical_path": "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/interpretation_policy_4f8030a9.json",
+      "content_sha256": "54e606cc58520045919be0c6a3564085a507d5ba2aa4c1526861143197aa4795",
+      "disclosure": "public_verbatim",
+      "label": "successor_policy",
+      "preservation": "admitted_verbatim",
+      "provenance": [
+        "captured_from_external_tool"
+      ],
+      "retention": "permanent_evidence",
+      "size_bytes": 1295
+    },
+    {
+      "canonical_path": "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/interpretation_policy_764baeab.json",
+      "content_sha256": "7c05e8028bef55e690ef31a6c49b8988d7848f64f6c5f08a562336c0ff8031c3",
+      "disclosure": "public_verbatim",
+      "label": "predecessor_policy",
+      "preservation": "admitted_verbatim",
+      "provenance": [
+        "superseded_authority"
+      ],
+      "retention": "permanent_evidence",
+      "size_bytes": 866
+    },
+    {
+      "canonical_path": "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/issue27_comment_7290789252.md",
+      "content_sha256": "02c2493f7563e07ebd0f8523e6b822ecc84ced80cf430903c6cabf63cc7c123d",
+      "disclosure": "public_verbatim",
+      "label": "predecessor_decision_comment",
+      "preservation": "admitted_verbatim",
+      "provenance": [
+        "captured_from_external_tool"
+      ],
+      "retention": "permanent_evidence",
+      "size_bytes": 2437
+    },
+    {
+      "canonical_path": "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/issue27_comment_7333120067.md",
+      "content_sha256": "20131840d37e0538b35710dbb50c556d7fbbf9b03cdead1c39ef59804bb8e667",
+      "disclosure": "public_verbatim",
+      "label": "decision_comment",
+      "preservation": "admitted_verbatim",
+      "provenance": [
+        "captured_from_external_tool"
+      ],
+      "retention": "permanent_evidence",
+      "size_bytes": 1994
+    },
+    {
+      "canonical_path": "records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/subject_46796999731_1.json",
+      "content_sha256": "03ecdc399c7dd05fa6b2c0b6440d620ddb0fdd2fbf537f62e8e72019dcc96be0",
+      "disclosure": "public_derivative",
+      "label": "subject",
+      "preservation": "admitted_verbatim",
+      "provenance": [
+        "derived_from_record"
+      ],
+      "retention": "permanent_evidence",
+      "size_bytes": 312
+    }
+  ],
+  "levels": [
+    {
+      "basis": "The receipt in the verdict archive opens against the derived subject and the checker identity recomputed from the checker commit; it renders, under the renderer that published it, byte for byte to the preserved comment, whose marker, the delivery outcome and the recomputed delivery identifier agree; the evidence digests in the receipt equal the preserved source report archive and its report.",
+      "level": "publication",
+      "status": "established"
+    },
+    {
+      "basis": "Each preserved capture replays under the committed policy that governed its run (preserved here) through report_verifier.check_observation: complete, reconciled, and the run's own review items. Each also replays under the other run's policy and yields the other run's review items.",
+      "level": "observation",
+      "status": "established"
+    },
+    {
+      "basis": "Not addressed by this record. Production consumes gnomAD v4.1 (sources.gnomad.version 'v4.1 exomes'); a release-monitoring decision cannot establish which product a consumer ingested or whether a cohort's features were affected. Constraint qualification of 4.1.2 is issue #21; cohort-v2 adoption is issue #22.",
+      "level": "scientific_exposure",
+      "status": "not_established"
+    }
+  ],
+  "record_id": "REC-96b130258069485cae8896d7345753ed",
+  "references": [
+    {
+      "content_sha256": "53ed1637f3a83100a9ad8c99e71ef707d0f154e9023f7317837a6a6eea5c1fca",
+      "name": "github_attempt_46796999731_1.json",
+      "reason": "GitHub's record of source run 46796999731 attempt 1, read 2026-12-02 through the public interface; the subject file is derived from it by c2_github.subject_from_attempt. Not preserved: it carries a commit author's e-mail address.",
+      "size_bytes": 17739
+    }
+  ],
+  "role": "verification_result",
+  "schema": "gvc.source-monitor-transition",
+  "schema_version": 1,
+  "transition": {
+    "kind": "finding_cleared_by_policy",
+    "statement": "Set ay: both source-monitor findings on gnomad-public-releases (newer release/4.1.2/ and unsupported release/lr/) cleared through the owner's policy amendment of 2026-12-01 (baseline 4.1.2; semantics v2 naming release/lr/). The verifier's decision on issue #27 for source run 46796999731 attempt 1 at merge 4f8030a9 is current_clean and was delivered and acknowledged."
+  }
+}
