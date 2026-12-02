@@ -348,3 +348,18 @@ def test_study_evidence_artifacts_are_byte_pinned_and_their_manifest_is_not(path
     """STUDY-EVIDENCE-PRESERVED-1 (2026-11-30). A time-stamp token signs the SHA-256 of a freeze's exact bytes; a freeze, request or
     reply git had rewritten would no longer verify. The manifest is authored text; another measurement family is not swept in."""
     assert _attrs(path).get("text") == expected, (path, _attrs(path))
+
+
+@pytest.mark.parametrize("path,expected", [
+    ("records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/46797035982_verdict-attempt-1.zip",
+     "unset"),
+    ("records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/artifacts/issue27_comment_7333120067.md",
+     "unset"),
+    ("records/verification/source-monitor-transitions/REC-next_not_yet_added/artifacts/subject.json", "unset"),
+    ("records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed/manifest.json", "set"),
+    ("records/verification/other-family/REC-x/artifacts/x.json", "set"),
+])
+def test_transition_evidence_is_byte_pinned_and_its_manifest_is_not(path, expected):
+    """TRANSITION-EVIDENCE-PRESERVED-1 (2026-12-02). A receipt's checksum and a comment's byte-exact replay are the record's claim;
+    git must never rewrite those bytes. The manifest is authored text; another verification family is not swept in."""
+    assert _attrs(path).get("text") == expected, (path, _attrs(path))

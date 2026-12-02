@@ -100,6 +100,11 @@ records/attestations/installations/artifacts/** -text
 # C2 QUALIFICATION EVIDENCE (VERIFICATION_RESULT, 2026-10-02): preserved exactly as captured -- logs, receipts,
 # archives. Same reasoning as RECORDS-EOL-NORMALIZATION-1; the manifest beside `artifacts/` stays authored (eol=lf).
 records/verification/source-monitor-c2/**/artifacts/** -text
+# SOURCE-MONITOR TRANSITION EVIDENCE (VERIFICATION_RESULT, 2026-12-02, owner decision on issue #27): the receipts, reports,
+# outcomes, comments and policy files of a material transition, preserved exactly -- a receipt's checksum and a comment's
+# byte-exact replay are the record's whole claim. Same reasoning as RECORDS-EOL-NORMALIZATION-1; the manifest beside
+# `artifacts/` stays authored (eol=lf). TRANSITION-EVIDENCE-PRESERVED-1.
+records/verification/source-monitor-transitions/**/artifacts/** -text
 # MIGRATION EVIDENCE (MIGRATION_RECORD, 2026-10-09, the lockfile migration): the preserved artifacts of a migration record are
 # exactly the bytes that existed -- the candidate lockfile is CRLF as renv wrote it on Windows, and `*.lock text eol=lf` (line 17)
 # would rewrite it on commit. Same reasoning as RECORDS-EOL-NORMALIZATION-1; the manifest beside `artifacts/` stays authored

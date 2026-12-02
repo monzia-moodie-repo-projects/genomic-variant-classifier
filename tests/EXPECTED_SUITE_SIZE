@@ -8660,4 +8660,10 @@
 #   uncoded exception is named by its type; a bypassed gate stays unknown with its code). test_c2_qualification_record.py:
 #   unchanged count (its historical replay now uses the published renderer, tests/unit/_c2_render_v1.py).
 #   (tests_drift/: unchanged, 22.)
-9909
+# 2026-12-02  SET BJ, COMMIT 2 (THE SET-AY REPLAY RECORD AND THE DATED CORRECTION) -- +32 / -0 (collected against 9,909).
+#   tests/unit/test_monitor_transition_record.py +27 (stage 1 and plumbing x2; 16 malformations refused; non-canonical rendering
+#   and duplicate keys; the same bytes never stored twice; publication replay byte for byte; the subject agrees with the
+#   report; each capture under its own and the other policy; the captures are byte-identical; the baseline x semantics
+#   factorial; the predecessor decision; the levels). tests/unit/test_gitattributes_contract.py +5 (transition evidence
+#   byte-pinned, its manifest not, another family not swept in). (tests_drift/: unchanged, 22.)
+9941

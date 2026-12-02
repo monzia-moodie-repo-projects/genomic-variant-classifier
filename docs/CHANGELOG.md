@@ -18,7 +18,16 @@ option A. No source, policy, deployment, feature, admission or production input 
   test_c2_qualification_record.py compared archived comments with the CURRENT renderer; it now replays them under the renderer
   that published them, tests/unit/_c2_render_v1.py (verbatim from f1708612; its fidelity is the byte-exact replay itself).
   9,893 -> 9,909 collected (+16 / -0).
-
+- Commit 2 (record and documents): repository_records/monitor_transition.py (schema gvc.source-monitor-transition/1, a
+  VERIFICATION_RESULT family: labelled files on the four axes, hash-only references, three levels of assurance, attributions
+  from a closed vocabulary, each byte sequence stored once) and the set-ay record
+  records/verification/source-monitor-transitions/REC-96b130258069485cae8896d7345753ed (9 files; GitHub's run record, which
+  carries an e-mail address, by digest only). Publication and observation replay are established, scientific exposure is not.
+  The 2026-11-30 and 2026-12-02 captures are byte-identical (346-byte response cd47ded8...); replayed under both policies and
+  the two mixed cells, the baseline advance clears the 4.1.2 witness and semantics v2 clears release/lr/ -- additive, entirely
+  policy. .gitattributes TRANSITION-EVIDENCE-PRESERVED-1. docs/measurements/DECISION_2026-12-02_issue-27-decision-register.md
+  supersedes the closure instruction of the 2026-12-01 record, which stays unedited (the approval record cites its blob).
+  docs/ROADMAP.md v16, README.md badge, tests/EXPECTED_SUITE_SIZE. 9,909 -> 9,941 collected (+32 / -0).
 
 ## 2026-12-01 (code, tests, documentation) -- set ay: gnomAD 4.1.2 as the release-monitoring baseline; release/lr/ a known namespace
 

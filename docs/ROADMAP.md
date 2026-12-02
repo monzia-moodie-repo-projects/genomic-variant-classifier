@@ -1,6 +1,6 @@
 # GenAssoc / genomic-variant-classifier - Living Roadmap
 
-**Version: 2026-12-01 (v15: set ay -- gnomAD 4.1.2 as the release-monitoring baseline; release/lr/ a known namespace)  |  Owner: Monzia Moodie**
+**Version: 2026-12-02 (v16: set bj -- issue #27 the source-monitor decision register; the set-ay replay record; C2 maintenance)  |  Owner: Monzia Moodie**
 
 Repo: github.com/monzia-moodie-repo-projects/genomic-variant-classifier
 
@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **9,909 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **9,941 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -146,7 +146,8 @@ mixed, unfiltered, ClinVar-ascertained extract; strict admission does not certif
 |---|---|
 | Reliability set 1R -- family-weighted class coverage with explicit support states; exact fixed-quota predicted-class deferral and truth-class routing (descriptive, not risk control); the Clopper-Pearson text corrected and a graded risk refused; four silent coercions in the coverage and calibration inputs removed | MERGED 2026-11-24 (pull request #85, main b7983ab6) |
 | Set ax -- the evaluation-interface repairs (owner rulings 410b9765 and 3bebb5f6): risk control, the analysis contract's independence relationships, calibration and the conformal estimators. 19 defects registered with executable witnesses (`docs/census/EVALUATION_INTERFACE_DEFECTS_ax.json`); each repair removes its witness and registration and adds the inverted test | REGISTERED (commit 1); risk control REPAIRED (commit 2: typed evidence per grid point, certified and pointwise masks, non-monotonicity recorded); independence REPAIRED (commit 3: the contract records relationships between declared inputs, the claims authority's upstream rule decides); the estimator boundary REPAIRED (commit 4: probabilities, labels, the class axis and strata validated; per-class threshold provenance under a declared small-group rule); calibration REPAIRED (commit 5: bound completed-run values only, AUROC descriptive, declared split role and purpose with an exposure record for a final claim, unbound files refused and inspected only forensically, threshold provenance in the public report); all 19 repaired |
-| Set ay -- source monitor (owner rulings of 2026-12-01, decision file 4354bec0): gnomAD (Genome Aggregation Database) 4.1.2 approved as the RELEASE-MONITORING BASELINE only (successor record `docs/approvals/APPROVAL_2026-12-01_gnomad-4.1.2.json`, supersedes the 4.1.1 record); `release/lr/` recognised exactly as the separately versioned gnomAD long-read product (interpretation semantics v2) | BUILT, awaiting validation and merge: evidence commit, activation commit (manifest, policy, verifier pins; every historical run now replays under its OWN baseline and semantics), long-read commit; then CI-EVIDENCE-FETCH-1 (pull request #92's pytest jobs failed: the release-approval check now lists and verifies the evidence of every record, superseded ones included) and the owner-run A1BG release witness recorded. Production stays on v4.1; issue #21 (4.1.2 constraint qualification) and #22 (cohort-v2 adoption) stay open; issue #27 closes only from an authenticated run with an empty reconciled review set |
+| Set ay -- source monitor (owner rulings of 2026-12-01, decision file 4354bec0): gnomAD (Genome Aggregation Database) 4.1.2 approved as the RELEASE-MONITORING BASELINE only (successor record `docs/approvals/APPROVAL_2026-12-01_gnomad-4.1.2.json`, supersedes the 4.1.1 record); `release/lr/` recognised exactly as the separately versioned gnomAD long-read product (interpretation semantics v2) | MERGED AND VERIFIED via pull request #92 at `4f8030a9`, tree `7602b6bf`. Source run 46796999731/1 produced a complete, reconciled observation with zero review items; verifier run 46797035982/1 published and acknowledged the decision on #27 (comment 7333120067). The two ay findings are resolved for that observation. Issue #27 remains open as the deployment-pinned decision register (the closure instruction of the 2026-12-01 record is superseded by `docs/measurements/DECISION_2026-12-02_issue-27-decision-register.md`). Issues #21 and #22 track qualification and adoption; production stays on v4.1 |
+| Set bj -- the source-monitor decision register (owner decision of 2026-12-02 on issue #27, file 9480b75a): #27 retitled, its standing notice and the label's reserved description set by the owner-run block RT; the set-ay replay record (`records/verification/source-monitor-transitions/`, typed owner `repository_records/monitor_transition.py`: publication and observation replay established, scientific exposure not; both findings attributed to the policy amendment on byte-identical captures); C2 maintenance: one normalized decision renders the whole comment, a classification line, the specific refusal code in the delivery outcome, history replayed under the renderer that published it | BUILT, awaiting validation and merge |
 | Shortcut and ascertainment audit (annotation-availability-only negative control; length, family and curation matching beside the declared estimand) | AFTER 1D-1d (needs canonical identities) |
 | Family-level coverage claims on real predictions | AFTER 1D-1d and a qualified protein-family manifest; synthetic qualification only until then |
 
@@ -422,6 +423,18 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   superseded ones included, and a CI-shaped shallow rehearsal joins every validation. The owner's A1BG witness is reproduced
   and recorded (`docs/measurements/MEASUREMENT_2026-12-01_gnomad-4.1.2-release-witness.md`). 9,876 -> 9,893 collected
   (+21 / -4).
+- **2026-12-02 -- set bj: issue #27 the decision register, the set-ay replay record, C2 maintenance (owner decision of
+  2026-12-02, file 9480b75a).** The 2026-12-01 instruction to close #27 after a clean run missed that the publisher's destination
+  check requires #27 open; the owner kept #27 as the register (retitled, a standing notice, the label reserved; owner-run block
+  RT) and superseded the instruction in a dated correction. The set-ay transition is preserved as a replay record: the receipt
+  renders byte for byte to the acknowledged comment; the 2026-11-30 and 2026-12-02 captures are byte-identical, and replaying
+  both under the predecessor and successor policies attributes the two cleared findings entirely to the policy amendment
+  (baseline 4.1.1 -> 4.1.2 clears the 4.1.2 witness; semantics v2 clears release/lr/). C2 maintenance: a permutation of the same
+  reviews rendered different bodies and blocked acknowledgment recovery (comments.modified_ack), latent today but reachable
+  with a second target; the comment now renders from one normalized decision and names its classification, the delivery outcome
+  records the specific refusal code, and historical comments replay under the renderer that published them
+  (`tests/unit/_c2_render_v1.py`; the qualification-record test had compared them with the current renderer).
+  9,893 -> 9,941 collected (+48 / -0).
 - **2026-11-30 -- set ax opened: the evaluation-interface defect register (owner rulings 410b9765 and 3bebb5f6).** 19 defects in
   risk control (the pointwise `controls` mask, a non-finite grid or tolerance, a caller-supplied denominator, graded losses
   bounded as binary events, probabilities read as set membership, an impossible abstention, the Hoeffding-Bentkus inversion's
