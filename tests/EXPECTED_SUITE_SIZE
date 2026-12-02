@@ -8650,4 +8650,14 @@
 #   tests/unit/test_release_approval.py +3 (the evidence list is the union over every record; every evidence commit a test
 #   here reads from real Git is one CI fetches; a superseded record's evidence is verified and a falsified one refused).
 #   (tests_drift/: unchanged, 22.)
-9893
+# 2026-12-02  SET BJ, COMMIT 1 (C2 MAINTENANCE, owner decision of 2026-12-02 on issue #27) -- +16 / -0 by node identity
+#   (collected against main 4f8030a, 9,893). tests/unit/test_c2_protocol.py +8 (permutations of the same reviews render identical
+#   bytes and recover ONE acknowledgment; the visible order equals the detailed order across targets; multiplicity survives;
+#   an unavailable decision and a failed verification without reviews never read clean; a current-clean decision reads
+#   clean and says why; every classification has its text; the exact delta from the published renderer).
+#   tests/unit/test_c2_publish.py +8 (a retitled register accepts publication; a closed, ambiguous, changed or read-back-closed
+#   register records its refusal code, no POST and a no-dispatch journal x4; a deployment refusal records its code; an
+#   uncoded exception is named by its type; a bypassed gate stays unknown with its code). test_c2_qualification_record.py:
+#   unchanged count (its historical replay now uses the published renderer, tests/unit/_c2_render_v1.py).
+#   (tests_drift/: unchanged, 22.)
+9909

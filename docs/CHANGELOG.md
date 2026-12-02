@@ -1,3 +1,25 @@
+## 2026-12-02 (code, tests, documentation) -- set bj: issue #27 the decision register; the set-ay replay record; C2 maintenance
+
+Built on main 4f8030a9 (pull request #92 merged). Owner decision of 2026-12-02 on issue #27 (decision file SHA-256 9480b75a...):
+option A. No source, policy, deployment, feature, admission or production input changes; the deployment pins are unchanged.
+
+- Before this change (owner-run block RT, record 7be5c5f2..., 2026-12-02T04:13:20Z): #27 retitled "Source monitor -- verified
+  decisions and publication history" (em dash), its description a standing notice followed by the original incident text, and
+  the label's description "Reserved for the one source-monitor decision register, #27. Never put it on any other issue.";
+  read back exactly, 15 comments unchanged, #27 the only open labelled issue.
+- Commit 1 (C2 maintenance): c2_protocol.render_comment renders the visible review list AND the details from ONE
+  decision_material (a permutation of the same reviews rendered different bodies and find_ack refused with
+  comments.modified_ack -- latent while the checker emits one order, reachable with a second target, where the checker's
+  (target, kind, raw_prefix) order differs from the canonical kind-first order) and names its classification
+  ("Classification: `<event_kind>` -- ..."; an empty list without a clean conclusion no longer reads "No bound review items").
+  The renderer is one of the checker's code files, so every decision and delivery identifier changes with it and no historical
+  acknowledgment is compared with the new body. publish_monitor_receipt.main records the specific refusal code in the delivery
+  outcome ("blocked" before the gate, "unknown" after it; was "delivery_did_not_return"), still failing the step.
+  test_c2_qualification_record.py compared archived comments with the CURRENT renderer; it now replays them under the renderer
+  that published them, tests/unit/_c2_render_v1.py (verbatim from f1708612; its fidelity is the byte-exact replay itself).
+  9,893 -> 9,909 collected (+16 / -0).
+
+
 ## 2026-12-01 (code, tests, documentation) -- set ay: gnomAD 4.1.2 as the release-monitoring baseline; release/lr/ a known namespace
 
 Built on main 7a46bbd1 (pull request #91). Owner rulings of 2026-12-01 (decision file SHA-256 4354bec0...). Approval is not

@@ -298,24 +298,52 @@ def delivery_id(p, destination):
         "repository_id": destination.repository_id, "issue_id": destination.issue_id})
 
 
+#: What a reader may conclude from each verified classification (owner decision 2026-12-02: the reader's rule is event_kind
+#: AFTER receipt verification, never the comment's wording). Rendered as a pure function of the payload, so the exact-body
+#: acknowledgement check is unaffected. An empty review list alone never reads as clean.
+CLASSIFICATION_TEXT = {
+    "current_clean": "verified, no review items, and the monitoring obligation was current when verified.",
+    "historical_clean": "verified and no review items, but the monitoring obligation was not current when verified.",
+    "review_required": "verified; the review items below are bound to this run.",
+    "verification_failed": "the evidence did not qualify; no clean conclusion is issued.",
+    "verification_failed_with_review": "the evidence did not qualify; the review items below are shown but no clean conclusion is issued.",
+    "verification_unavailable": "the checker's decision is unavailable; no clean conclusion is issued.",
+}
+
+
+def _escape(text):
+    # Indented JSON treats all finding strings as data, including Markdown, @mentions and fake hidden markers. Escaping
+    # prevents raw "<!--" even inside data strings.
+    return text.replace("<", "\\u003c").replace(">", "\\u003e").replace("@", "\\u0040")
+
+
 def render_comment(p, destination):
+    """ONE normalized decision drives every part of the body (owner decision 2026-12-02): the visible review list and the
+    detailed JSON come from the same decision_material, so permutations of the same reviews render identical bytes and the
+    visible order always equals the detailed order (the checker's own order is (target, kind, raw_prefix); canonical order is
+    kind-first, so with two or more targets the two orders differ -- measured 2026-12-02)."""
     key = delivery_id(p, destination)
     s = p["subject"]
-    # Indented JSON treats all finding strings as data, including Markdown, @mentions
-    # and fake hidden markers. Escaping prevents raw "<!--" even inside data strings.
-    material = json.dumps(decision_material(p), ensure_ascii=True, sort_keys=True, indent=2)
-    material = material.replace("<", "\\u003c").replace(">", "\\u003e").replace("@", "\\u0040")
+    normalized = decision_material(p)
+    kind = event_kind(p)
+    material = _escape(json.dumps(normalized, ensure_ascii=True, sort_keys=True, indent=2))
+    reviews = normalized["decision"]["reviews"]
+    if reviews:
+        review_text = "\n".join("    " + _escape(json.dumps(item, ensure_ascii=True, sort_keys=True)) for item in reviews)
+    elif kind in ("current_clean", "historical_clean"):
+        review_text = "No bound review items in this decision."
+    else:
+        review_text = "No review items, and no clean conclusion: " + CLASSIFICATION_TEXT[kind]
     body = (
         "Source-monitor verifier decision\n\n"
         f"Run: https://github.com/{s['repository']}/actions/runs/{s['run_id']}"
         f"/attempts/{s['attempt']}\n\n"
+        f"Classification: `{kind}` -- {CLASSIFICATION_TEXT[kind]}\n\n"
         "These are the verifier's results about this run. Freshness is assessed at "
         "verification; this comment is not a live health indicator. Review items "
         "remain visible when observation or reconciliation failed. No automatic closure.\n\n"
         + "**Review items**\n\n"
-        + ("\n".join("    " + json.dumps(item, ensure_ascii=True, sort_keys=True)
-                    .replace("<", "\\u003c").replace(">", "\\u003e").replace("@", "\\u0040")
-                    for item in p["decision"]["reviews"]) or "No bound review items in this decision.")
+        + review_text
         + "\n\n<details><summary>Full decision and provenance</summary>\n\n"
         + "\n".join("    " + line for line in material.splitlines())
         + "\n\n</details>"

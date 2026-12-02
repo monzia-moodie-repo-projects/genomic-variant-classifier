@@ -9,8 +9,8 @@ evaluation run and attempt from this run's identity. When no checker receipt arr
 
 A verifier run dispatched by hand is a PREVIEW: no destination lookup, no history, no POST. At most ONE POST otherwise
 (c2_protocol.deliver); the per-attempt outcome record (did this attempt issue a POST, for which delivery) is written
-whatever happens, so a later attempt can reconstruct prior dispatch. Exit 0: acknowledged / preview / no_op / archive;
-exit 1: blocked / unknown -- a VISIBLE failure, never a blind retry.
+whatever happens, so a later attempt can reconstruct prior dispatch, and it names the specific refusal when one stopped the
+delivery. Exit 0: acknowledged / preview / no_op / archive; exit 1: blocked / unknown -- a VISIBLE failure, never a blind retry.
 
 Importable functions never read GITHUB_*; only __main__ reads the environment (the protection built after CI run #896).
 
@@ -146,6 +146,17 @@ def main(argv=None, *, request, receipt_b64: str, clock=None, deployment_root=No
             print("history: {} -- {}".format(history.state.value, history.evidence_ref))
             result = c2.deliver(JournalChannel(gh.CommentChannel(request, PIN), delivery), payload, destination,
                                 author_id=PIN.author_id, history=history, clock=clock, attempt=post_attempt)
+    except Exception as exc:
+        # THE SPECIFIC REASON IN THE MACHINE-READABLE OUTCOME (owner decision 2026-12-02). A refusal that propagates out of the
+        # delivery (destination.missing / .ambiguous / .changed, a receipt or deployment refusal, ...) was recorded only as
+        # "delivery_did_not_return", so an independent operations monitor could not tell a closed register from an identity
+        # mismatch without parsing a traceback. The step still FAILS (the exception is re-raised) and post_issued is still
+        # read from the gate's own record. Before the gate passed nothing was sent, so the action is "blocked" (a definite
+        # no-attempt); after it, a POST may have been issued, so the action stays "unknown" -- with the code, never erased.
+        code = getattr(exc, "code", None)
+        reason = code if type(code) is str and 0 < len(code) <= 256 else "exception." + type(exc).__name__
+        result = c2.Result("unknown" if post_attempt["post_issued"] is True else "blocked", reason)
+        raise
     finally:
         # EVERY path writes this attempt's outcome record -- a preview, an early refusal, an exception. A started delivery
         # step WITHOUT a record reads as UNKNOWN to every later attempt (c2_github.dispatch_history), so an unwritten record

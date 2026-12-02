@@ -25,6 +25,7 @@ from genomic_variant_classifier.repository_records.roles import RecordsOntologyE
 from genomic_variant_classifier.source_monitor import c2_github as gh
 from genomic_variant_classifier.source_monitor import c2_protocol as c2
 from genomic_variant_classifier.source_monitor import deployment as dep
+from tests.unit._c2_render_v1 import render_comment_v1
 
 ROOT = Path(__file__).resolve().parents[2]
 _FOUND = sorted((ROOT / "records" / "verification" / q.SUBDIRECTORY).glob("REC-*/manifest.json"))
@@ -185,7 +186,8 @@ def test_stage_two_round_two_reconciles_every_exercise(manifest):
                                              "outcome.json"))
             mine = [c for c in comments if "<!-- gvc:c2:v1:{} -->".format(key) in c["body"]]
             assert outcome["delivery_id"] == key and outcome["post_issued"] is True and len(mine) == 1
-            assert mine[0]["body"] == c2.render_comment(p, dest) and mine[0]["user"]["id"] == deployment.trusted_author_id
+            # Replayed under the renderer that PUBLISHED it (owner decision 2026-12-02), never the current one.
+            assert mine[0]["body"] == render_comment_v1(p, dest) and mine[0]["user"]["id"] == deployment.trusted_author_id
             assert gh.read_journal(publish_log(1), key) is True
             keys[ex["scenario"]] = (key, ex["verifier_run"])
         seen.add(ex["mode"])

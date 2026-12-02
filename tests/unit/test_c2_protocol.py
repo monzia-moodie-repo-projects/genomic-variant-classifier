@@ -499,3 +499,141 @@ class PostBoundaryGate(unittest.TestCase):
         with self.assertRaises(c.Refusal) as raised:
             c.deliver(channel, fixture(), DEST, author_id=BOT, history=NEW, attempt=attempt, clock=lambda: self.FINISHED)
         self.assertEqual((raised.exception.code, attempt["post_issued"]), ("post.gate_bypassed", True))
+
+
+class OneNormalizedDecisionRendersEverything(unittest.TestCase):
+    """Owner decision 2026-12-02 (C2 maintenance): the visible review list and the detailed JSON are rendered from the SAME
+    normalized decision, and a reader takes the classification from event_kind after receipt verification -- an empty review
+    list alone never reads as clean."""
+
+    def _two_reviews(self):
+        p = fixture()
+        p["decision"]["reviews"] = [
+            {"target": "gnomad-public-releases", "kind": "newer", "raw_prefix": "release/4.2/"},
+            {"target": "gnomad-public-releases", "kind": "unsupported", "raw_prefix": "release/example/"},
+        ]
+        return p
+
+    @staticmethod
+    def _visible_and_detailed(body):
+        lines = body.split("\n")
+        start, end = lines.index("**Review items**"), lines.index("<details><summary>Full decision and provenance</summary>")
+        visible = [json.loads(x[4:]) for x in lines[start + 1:end] if x.startswith("    ")]
+        a, b = end, lines.index("</details>")
+        detailed = json.loads("\n".join(x[4:] for x in lines[a + 1:b] if x))
+        return visible, detailed["decision"]["reviews"]
+
+    def test_review_permutations_render_identical_bytes_and_recover_one_acknowledgement(self):
+        first = self._two_reviews()
+        second = deepcopy(first)
+        second["decision"]["reviews"].reverse()
+        self.assertEqual(c.decision_id(first), c.decision_id(second))
+        self.assertEqual(c.delivery_id(first, DEST), c.delivery_id(second, DEST))
+        published = c.render_comment(first, DEST)
+        self.assertEqual(published, c.render_comment(second, DEST))     # the reproduced defect: these bodies differed
+        comment = c.Comment(100, DEST.issue_id, BOT, published)
+
+        class RecordedPage:
+            def page(self, cursor):
+                assert cursor is None
+                return c.Page((comment,), None)
+        self.assertEqual(c.find_ack(RecordedPage(), second, DEST, BOT), comment)   # not comments.modified_ack
+
+    def test_visible_order_equals_detailed_order_across_targets(self):
+        # The checker's order is (target, kind, raw_prefix); canonical order is kind-first. With two targets they differ
+        # (measured 2026-12-02); the visible list must follow the detailed, normalized order.
+        p = fixture()
+        p["decision"]["reviews"] = [
+            {"target": "alpha", "kind": "newer", "raw_prefix": "release/9/"},
+            {"target": "alpha", "kind": "unsupported", "raw_prefix": "release/x/"},
+            {"target": "zeta", "kind": "newer", "raw_prefix": "release/2/"},
+        ]
+        visible, detailed = self._visible_and_detailed(c.render_comment(p, DEST))
+        self.assertEqual(visible, detailed)
+        self.assertEqual(detailed, sorted(p["decision"]["reviews"], key=c.canonical))
+        self.assertNotEqual(visible, p["decision"]["reviews"])            # the input (checker) order is NOT what is shown
+
+    def test_review_multiplicity_survives_rendering(self):
+        p = self._two_reviews()
+        p["decision"]["reviews"].append(dict(p["decision"]["reviews"][0]))
+        visible, detailed = self._visible_and_detailed(c.render_comment(p, DEST))
+        self.assertEqual(len(visible), 3)
+        self.assertEqual(visible, detailed)
+
+    def test_unavailable_decision_with_zero_reviews_never_reads_clean(self):
+        for issuer in ("checker", "coordinator"):
+            p = fixture()
+            p["issuer_role"] = issuer
+            p["evidence"] = {"state": "unavailable", "artifact_id": None, "archive_sha256": None, "report_sha256": None}
+            p["decision"] = {"status": "unavailable", "verified": None, "flags": None, "reviews": [],
+                             "reasons": [{"code": "checker.unavailable", "target": ""}]}
+            self.assertEqual(c.event_kind(p), "verification_unavailable")
+            body = c.render_comment(p, DEST)
+            self.assertNotIn("No bound review items in this decision.", body)
+            self.assertIn("Classification: `verification_unavailable` -- the checker's decision is unavailable; "
+                          "no clean conclusion is issued.", body)
+            self.assertIn("No review items, and no clean conclusion:", body)
+
+    def test_failed_verification_without_reviews_never_reads_clean(self):
+        p = fixture()
+        p["decision"]["flags"] = dict(p["decision"]["flags"], observation_complete=False, review_required=False,
+                                      current_monitoring_obligation_satisfied=False)
+        p["decision"]["verified"], p["decision"]["reviews"] = False, []
+        self.assertEqual(c.event_kind(p), "verification_failed")
+        body = c.render_comment(p, DEST)
+        self.assertNotIn("No bound review items in this decision.", body)
+        self.assertIn("Classification: `verification_failed`", body)
+
+    def test_a_current_clean_decision_reads_clean_and_says_why(self):
+        p = fixture()
+        p["decision"]["flags"] = dict(p["decision"]["flags"], review_required=False)
+        p["decision"]["reviews"] = []
+        self.assertEqual(c.event_kind(p), "current_clean")
+        body = c.render_comment(p, DEST)
+        self.assertIn("Classification: `current_clean` -- verified, no review items, and the monitoring obligation was "
+                      "current when verified.", body)
+        self.assertIn("**Review items**\n\nNo bound review items in this decision.\n\n", body)
+
+    def test_every_classification_has_its_text(self):
+        self.assertEqual(set(c.CLASSIFICATION_TEXT), {"current_clean", "historical_clean", "review_required",
+                                                      "verification_failed", "verification_failed_with_review",
+                                                      "verification_unavailable"})
+
+    def test_the_current_renderer_differs_from_the_published_v1_only_by_the_classification(self):
+        """The exact delta from the renderer that published every comment up to 2026-12-02 (tests/unit/_c2_render_v1.py):
+        one Classification line, and -- for an empty list WITHOUT a clean conclusion -- the empty-list sentence. Everything
+        else, including the visible list for canonical input and the identity marker, is byte-identical."""
+        from tests.unit._c2_render_v1 import render_comment_v1
+        unavailable = {"status": "unavailable", "verified": None, "flags": None, "reviews": [],
+                       "reasons": [{"code": "checker.unavailable", "target": ""}]}
+        flags = {name: True for name in c.FLAGS}
+        cases = {
+            "review_required": self._two_reviews()["decision"],
+            "current_clean": {"status": "completed", "verified": True, "flags": dict(flags, review_required=False),
+                              "reviews": [], "reasons": []},
+            "historical_clean": {"status": "completed", "verified": True, "reviews": [], "reasons": [],
+                                 "flags": dict(flags, review_required=False, current_monitoring_obligation_satisfied=False)},
+            "verification_failed": {"status": "completed", "verified": False, "reviews": [], "reasons": [],
+                                    "flags": dict(flags, claims_reconciled=False, review_required=False,
+                                                  current_monitoring_obligation_satisfied=False)},
+            "verification_failed_with_review": {"status": "completed", "verified": False, "reasons": [],
+                                                "reviews": self._two_reviews()["decision"]["reviews"],
+                                                "flags": dict(flags, claims_reconciled=False,
+                                                              current_monitoring_obligation_satisfied=False)},
+            "verification_unavailable": unavailable,
+        }
+        self.assertEqual(set(cases), set(c.CLASSIFICATION_TEXT))
+        for kind, decision in cases.items():
+            p = fixture()
+            p["decision"] = deepcopy(decision)
+            if kind == "verification_unavailable":
+                p["evidence"] = {"state": "unavailable", "artifact_id": None, "archive_sha256": None, "report_sha256": None}
+            self.assertEqual(c.event_kind(p), kind)
+            current = c.render_comment(p, DEST)
+            line = "Classification: `{}` -- {}\n\n".format(kind, c.CLASSIFICATION_TEXT[kind])
+            self.assertEqual(current.count(line), 1, kind)
+            stripped = current.replace(line, "", 1)
+            if not p["decision"]["reviews"] and kind not in ("current_clean", "historical_clean"):
+                stripped = stripped.replace("No review items, and no clean conclusion: " + c.CLASSIFICATION_TEXT[kind],
+                                            "No bound review items in this decision.", 1)
+            self.assertEqual(stripped, render_comment_v1(p, DEST), kind)

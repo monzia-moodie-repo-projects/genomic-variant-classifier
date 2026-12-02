@@ -338,3 +338,87 @@ def test_a_gate_refusal_prints_no_attempt_line(capsys):
     with pytest.raises(c2.PostNotAttempted):
         PUB.JournalChannel(Inner(), "a" * 64).create_once("x", before_send=refuse)
     assert entered == [] and "C2-ATTEMPT" not in capsys.readouterr().out
+
+
+# ---- Owner decision 2026-12-02 (issue #27 stays open as the decision register; C2 maintenance) ------------------------------
+
+LISTING = ("GET", BASE + "/issues?labels=source-monitor-alert&state=open&per_page=100")
+
+
+def test_retitled_decision_register_accepts_automatic_publication(tmp_path, receipt_b64):
+    """The title is outside the destination check: a retitled register still receives exactly one POST."""
+    fake = Fake()
+    issue = json.loads(fake.routes[("GET", ISSUE)])
+    issue["title"] = "Source monitor — verified decisions and publication history"
+    fake.routes[("GET", ISSUE)] = json.dumps(issue).encode("utf-8")
+    exit_code, outcome = publish(tmp_path, fake, receipt_b64)
+    assert (exit_code, fake.posts, outcome["post_issued"], outcome["action"], outcome["reason"]) == (0, 1, True, "acknowledged", "created")
+
+
+@pytest.mark.parametrize("case, listing, issue_patch, code", [
+    ("register closed", [], None, "destination.missing"),
+    ("a second open labelled issue", [{"id": PIN.issue_id, "number": 27}, {"id": 1, "number": 99}], None, "destination.ambiguous"),
+    ("another issue labelled instead", [{"id": 1, "number": 99}], None, "destination.changed"),
+    ("listed but read back closed", None, {"state": "closed"}, "destination.changed"),
+])
+def test_an_unavailable_register_records_its_refusal_code_and_no_post(tmp_path, capsys, receipt_b64, case, listing, issue_patch, code):
+    """The specific pre-POST refusal is in the machine-readable outcome (it was "delivery_did_not_return"), the step still
+    fails, nothing was sent, and the journal the history reads stays a definite no-dispatch."""
+    fake = Fake()
+    if listing is not None:
+        fake.routes[LISTING] = json.dumps(listing).encode()
+    if issue_patch is not None:
+        issue = json.loads(fake.routes[("GET", ISSUE)])
+        issue.update(issue_patch)
+        fake.routes[("GET", ISSUE)] = json.dumps(issue).encode()
+    with pytest.raises(c2.Refusal) as exc:
+        publish(tmp_path, fake, receipt_b64)
+    assert exc.value.code == code, case
+    assert fake.posts == 0
+    outcome = json.loads((tmp_path / "outcome.json").read_bytes())
+    assert outcome == {"schema": gh.OUTCOME_SCHEMA, "schema_version": 1, "delivery_id": "", "post_issued": False,
+                       "action": "blocked", "reason": code}
+    log = "".join(TS + line + "\n" for line in capsys.readouterr().out.splitlines())
+    assert gh.read_journal(log, "a" * 64) is False
+
+
+def test_a_deployment_refusal_records_its_code(tmp_path, capsys):
+    doc = json.loads((ROOT / dep.CONFIG_PATH).read_text(encoding="utf-8"))
+    doc["trusted_author_id"] = None
+    root = tmp_path / "trusted"
+    (root / "configs").mkdir(parents=True)
+    (root / dep.CONFIG_PATH).write_bytes(json.dumps(doc).encode("ascii"))
+    outcome = tmp_path / "outcome.json"
+    with pytest.raises(dep.DeploymentError):
+        PUB.main(["--event", "workflow_run", "--source-run-id", str(RUN_ID), "--source-attempt", "1", "--current-run-id",
+                  str(CURRENT), "--current-attempt", "1", "--workflow-sha", SHA, "--outcome", str(outcome)],
+                 request=Fake(), receipt_b64="", clock=lambda: NOW, deployment_root=root)
+    record = json.loads(outcome.read_text(encoding="ascii"))
+    assert (record["action"], record["reason"], record["post_issued"]) == ("blocked", "deployment.unresolved", False)
+
+
+def test_an_exception_without_a_code_is_named_by_its_type(tmp_path, receipt_b64):
+    fake = Fake()
+    fake.routes[LISTING] = b"not json"
+    with pytest.raises(Exception) as exc:
+        publish(tmp_path, fake, receipt_b64)
+    record = json.loads((tmp_path / "outcome.json").read_text(encoding="ascii"))
+    expected = getattr(exc.value, "code", None) or "exception." + type(exc.value).__name__
+    assert (record["action"], record["reason"], record["post_issued"], fake.posts) == ("blocked", expected, False, 0)
+
+
+def test_a_bypassed_gate_keeps_unknown_and_names_the_code(tmp_path, receipt_b64, monkeypatch):
+    """After the gate a POST may have been issued: the action stays "unknown" (never "blocked"), post_issued stays true."""
+    fake = Fake()
+
+    def ungated(self, body, *, before_send):
+        row = {"id": 5000, "user": {"id": PIN.author_id}, "body": body, "issue_url": ISSUE}
+        fake.calls.append(("POST", ISSUE + "/comments"))
+        fake.comments.append(row)
+        return self._comment(row)
+    monkeypatch.setattr(gh.CommentChannel, "create_once", ungated)
+    with pytest.raises(c2.Refusal) as exc:
+        publish(tmp_path, fake, receipt_b64)
+    record = json.loads((tmp_path / "outcome.json").read_text(encoding="ascii"))
+    assert exc.value.code == "post.gate_bypassed"
+    assert (record["action"], record["reason"], record["post_issued"]) == ("unknown", "post.gate_bypassed", True)
