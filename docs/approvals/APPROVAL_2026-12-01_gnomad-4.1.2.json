@@ -1,0 +1,22 @@
+{
+  "approval_documented_on": "2026-12-01",
+  "approval_granted_at_utc": "2026-12-01T02:52:25Z",
+  "approved_release": "4.1.2",
+  "evidence": [
+    {
+      "bytes": 6128,
+      "commit": "9b706f99a5edc6192b3196df5e41667c76bc17f9",
+      "git_blob_oid": "d41fbb2f02cb68e2a1c95422b6da70c8e17be1a0",
+      "kind": "git_blob",
+      "path": "docs/measurements/DECISION_2026-12-01_gnomad-4.1.2-monitoring-baseline.md",
+      "repository": "monzia-moodie-repo-projects/genomic-variant-classifier",
+      "role": "historical_approval_record",
+      "sha256": "093a3a4a4ca2f1d8803fec80f6fb02922f2b2fb208d7b317a321264dea877e98"
+    }
+  ],
+  "recorded_at_utc": "2026-12-01T04:15:29Z",
+  "schema_version": 1,
+  "scope": "release_monitoring_baseline",
+  "supersedes_sha256": "b4396470053b3beb7527032de67a197458165cf73700a836908e8e877b35c250",
+  "target": "gnomad-public-releases"
+}

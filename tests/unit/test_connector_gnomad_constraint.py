@@ -468,3 +468,33 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def test_constraint_projection_ignores_bin_change_but_detects_loeuf_change(tmp_path):
+    """Owner ruling 2026-12-01 (set ay), a negative and a positive control through the NORMAL connector entry point:
+    changing the publisher's rank-bin field (the field gnomAD 4.1.2 corrected), introducing missing bins and reversing the
+    source rows leaves all five emitted features identical, missingness included; changing the CONSUMED LOEUF of both
+    namespace representations of one gene moves its output (0.72 -> 0.81). Behaviour on this fixture only -- it does not
+    replace issue #21's real-artifact census."""
+    from pandas.testing import assert_frame_equal
+    source = pd.read_csv(write_source(tmp_path), sep="\t", dtype=str)
+    cohort = _cohort(["ZZZ3", "DNMT3A", "CANONONLY", "NOTIER", "UNKNOWN"])
+
+    def project(frame, filename):
+        path = tmp_path / filename
+        frame.to_csv(path, sep="\t", index=False)
+        return GnomADConstraintConnector(path).annotate_dataframe(cohort)[CONSTRAINT_COLS]
+
+    bin_field = "lof.oe_ci.upper_bin_decile"
+    assert len(source) == 6 and bin_field not in source.columns
+    original = source.assign(**{bin_field: [1, 1, 2, 2, 3, 4]})
+    corrected = source.assign(**{bin_field: [None, 9, 0, None, 8, 7]})
+    before = project(original, "original.tsv")
+    after = project(corrected.iloc[::-1], "bins_changed_and_rows_reversed.tsv")
+    assert_frame_equal(before, after, check_exact=True)
+
+    changed_metric = corrected.copy()
+    changed_metric.loc[changed_metric["gene"].eq("ZZZ3"), "lof.oe_ci.upper"] = "0.81"
+    detected = project(changed_metric, "consumed_metric_changed.tsv")
+    assert before.iloc[0]["loeuf"] == 0.72
+    assert detected.iloc[0]["loeuf"] == 0.81

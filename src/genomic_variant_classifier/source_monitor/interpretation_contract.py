@@ -35,7 +35,11 @@ from typing import Callable
 
 CONFIG_PATH = "configs/source_monitor_interpretation.json"
 POLICY_SCHEMA = "gvc.source-monitor-interpretation"
-SEMANTICS = "gnomad-release-listing-v1"
+SEMANTICS_V1 = "gnomad-release-listing-v1"
+#: Set ay (owner ruling 2026-12-01): v1 plus EXACTLY declared, separately versioned product namespaces (release/lr/).
+SEMANTICS_V2 = "gnomad-release-listing-v2"
+#: The semantics THIS code produces today. Older committed policies keep their own semantics and replay under it.
+SEMANTICS = SEMANTICS_V2
 COMPACT, SPACED = "json-ascii-compact-v1", "json-ascii-spaced-v1"
 ENCODINGS = {"release_rules": COMPACT, "request_plan": SPACED}
 MAX_POLICY_BYTES = 65536
@@ -194,10 +198,21 @@ def legacy_fingerprint(parts) -> str:
 
 
 # ---------------------------------------------------------------------------------------------- policy
-#: The ONE semantics this code implements (gnomad-release-listing-v1). Policy values outside it need a reviewed handler.
+#: The rules of gnomad-release-listing-v1 (FROZEN: every legacy record and every policy committed before set ay uses them).
 IMPLEMENTED_RULES = {"grammar": "gnomad-stable-ascii-2-or-3-components-v1", "envelope": "release/NAME/",
                      "components": [2, 3], "missing_patch": 0, "max_prefix_chars": 256, "max_component_digits": 9,
                      "unsupported": "review finding, exit 1, blocks absence claims"}
+#: gnomad-release-listing-v2 = the v1 rules plus EXACT known product namespaces (owner ruling 2026-12-01). A known namespace is
+#: reported with its disposition; it is neither a newer-release witness nor an unsupported-name review item, and it does not
+#: block an absence claim. Any OTHER name outside the grammar keeps the v1 unsupported-name review.
+KNOWN_NAMESPACES_V2 = {"release/lr/": {
+    "product": "gnomad-long-read",
+    "disposition": "identified; child releases outside this monitor's coverage",
+    "evidence": {"object": "release/lr/0.1/vcf/README.md", "generation": "1792454490787994", "bytes": 15513,
+                 "sha256": "4d51dcca000dfc708b1fd28fdc84277f1e4c1e5f36fde4d1182976dbaa74bc66"}}}
+IMPLEMENTED_RULES_V2 = dict(IMPLEMENTED_RULES, known_namespaces=KNOWN_NAMESPACES_V2)
+#: Each supported semantics and its exact rules. A policy outside this table needs a reviewed handler.
+SUPPORTED_SEMANTICS = {SEMANTICS_V1: IMPLEMENTED_RULES, SEMANTICS_V2: IMPLEMENTED_RULES_V2}
 IMPLEMENTED_ENDPOINT = "https://storage.googleapis.com/storage/v1/b/gcp-public-data--gnomad/o"
 IMPLEMENTED_QUERY = {"prefix": "release/", "delimiter": "/", "maxResults": "1000",
                      "fields": "kind,prefixes,nextPageToken"}
@@ -227,16 +242,17 @@ def parse_policy(raw: bytes) -> Policy:
         raise ContractError("unknown policy schema {!r}".format(d["schema"]))
     exact_int(d["schema_version"], 1, 1, "the policy schema_version")
     exact_int(d["fingerprint_version"], 2, 2, "the policy fingerprint_version")
-    if d["semantics"] != SEMANTICS:
+    if d["semantics"] not in SUPPORTED_SEMANTICS:
         raise ContractError("unsupported semantics {!r}: needs a reviewed replay handler".format(d["semantics"]))
+    implemented = SUPPORTED_SEMANTICS[d["semantics"]]
     if not strict_equal(d["encodings"], ENCODINGS):
         raise ContractError("unsupported codec mapping {!r}".format(d["encodings"]))
-    rules = exact_keys(d["release_rules"], IMPLEMENTED_RULES, "release_rules")
-    if not strict_equal(rules, IMPLEMENTED_RULES):
-        raise ContractError("release_rules are outside the implemented semantics {}".format(SEMANTICS))
+    rules = exact_keys(d["release_rules"], implemented, "release_rules")
+    if not strict_equal(rules, implemented):
+        raise ContractError("release_rules are outside the implemented semantics {}".format(d["semantics"]))
     plan = exact_keys(d["request_plan"], {"endpoint", "query", "approved_baseline"}, "request_plan")
     if plan["endpoint"] != IMPLEMENTED_ENDPOINT or not strict_equal(plan["query"], IMPLEMENTED_QUERY):
-        raise ContractError("the request plan is outside the implemented semantics {}".format(SEMANTICS))
+        raise ContractError("the request plan is outside the implemented semantics {}".format(d["semantics"]))
     if type(plan["approved_baseline"]) is not str or _RELEASE.fullmatch(plan["approved_baseline"]) is None:
         raise ContractError("approved_baseline must be a canonical stable release, got {!r}".format(plan["approved_baseline"]))
     return Policy(2, d["semantics"], hashlib.sha256(raw).hexdigest(), encode(rules, ENCODINGS["release_rules"]),
@@ -279,7 +295,7 @@ def select_policy(commit: str, read_committed_blob: Callable[[str, str], bytes],
             raise ContractError("{} is absent at {}, which is outside the admitted legacy history".format(
                 CONFIG_PATH, commit))
         record = records[commit]
-        return Policy(1, SEMANTICS, None, record.rules_bytes, record.plan_bytes)
+        return Policy(1, SEMANTICS_V1, None, record.rules_bytes, record.plan_bytes)
     if commit in records:
         raise ContractError("legacy history contradicts the authenticated tree: {} is present at {}".format(
             CONFIG_PATH, commit))

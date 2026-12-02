@@ -34,8 +34,8 @@ gdrive:
 # ---------------------------------------------------------------------------
 release_approvals:
   gnomad-public-releases:
-    record: "docs/approvals/APPROVAL_2026-09-24_gnomad-4.1.1.json"
-    sha256: "b4396470053b3beb7527032de67a197458165cf73700a836908e8e877b35c250"
+    record: "docs/approvals/APPROVAL_2026-12-01_gnomad-4.1.2.json"
+    sha256: "a9e41932db14f11ec1de13340275cbe1c03b497e86f3d8f6f96c839a1e6ab02e"
 
 # ---------------------------------------------------------------------------
 # STORAGE POLICY -- how much free space a run requires, and when to refuse.
@@ -117,7 +117,7 @@ sources:
     acquire: "gnomAD downloads -- https://gnomad.broadinstitute.org/downloads"
     regenerate: ""
     sync: false
-    notes: "Public; very large; re-downloadable. Release 4.1.1 APPROVED 2026-09-24 (docs/measurements/DECISION_2026-09-24_gnomad-4.1.1-approval.md) -- NOT adopted: `version` above is what is IN USE; migration is tracked separately."
+    notes: "Public; very large; re-downloadable. Release-monitoring baseline 4.1.2 APPROVED 2026-12-01 (docs/measurements/DECISION_2026-12-01_gnomad-4.1.2-monitoring-baseline.md; supersedes the 4.1.1 approval of 2026-09-24) -- approval is NOT adoption: `version` above is what is IN USE; qualification is issue #21, adoption issue #22."
   gtex:
     location: external
     tier: public

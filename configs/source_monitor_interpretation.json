@@ -11,13 +11,25 @@
     ],
     "envelope": "release/NAME/",
     "grammar": "gnomad-stable-ascii-2-or-3-components-v1",
+    "known_namespaces": {
+      "release/lr/": {
+        "disposition": "identified; child releases outside this monitor's coverage",
+        "evidence": {
+          "bytes": 15513,
+          "generation": "1792454490787994",
+          "object": "release/lr/0.1/vcf/README.md",
+          "sha256": "4d51dcca000dfc708b1fd28fdc84277f1e4c1e5f36fde4d1182976dbaa74bc66"
+        },
+        "product": "gnomad-long-read"
+      }
+    },
     "max_component_digits": 9,
     "max_prefix_chars": 256,
     "missing_patch": 0,
     "unsupported": "review finding, exit 1, blocks absence claims"
   },
   "request_plan": {
-    "approved_baseline": "4.1.1",
+    "approved_baseline": "4.1.2",
     "endpoint": "https://storage.googleapis.com/storage/v1/b/gcp-public-data--gnomad/o",
     "query": {
       "delimiter": "/",
@@ -28,5 +40,5 @@
   },
   "schema": "gvc.source-monitor-interpretation",
   "schema_version": 1,
-  "semantics": "gnomad-release-listing-v1"
+  "semantics": "gnomad-release-listing-v2"
 }

@@ -97,11 +97,25 @@ def test_the_version_2_envelope_binds_the_policy_digest():
 
 
 # ------------------------------------------------------------------ the committed policy
+#: The owner's review-revision-3 file, byte-for-byte (full digest MEASURED 2026-09-29), frozen as a fixture when the approved
+#: baseline advanced to 4.1.2 (set ay, 2026-12-01).
+POLICY_411 = (ROOT / "tests/fixtures/source_monitor_runs/interpretation_policy_v2_baseline_4.1.1.json").read_bytes()
+
+
 def test_the_committed_policy_is_the_rulings_file_and_parses_as_version_2():
-    # The owner's review-revision-3 file, byte-for-byte (full digest MEASURED 2026-09-29).
-    assert hashlib.sha256(POLICY).hexdigest() == "7c05e8028bef55e690ef31a6c49b8988d7848f64f6c5f08a562336c0ff8031c3"
-    policy = ic.parse_policy(POLICY)
-    assert (policy.version, policy.semantics, policy.raw_sha256) == (2, ic.SEMANTICS, hashlib.sha256(POLICY).hexdigest())
+    assert hashlib.sha256(POLICY_411).hexdigest() == "7c05e8028bef55e690ef31a6c49b8988d7848f64f6c5f08a562336c0ff8031c3"
+    assert hashlib.sha256(POLICY).hexdigest() == "54e606cc58520045919be0c6a3564085a507d5ba2aa4c1526861143197aa4795"
+    # Set ay (owner rulings 2026-12-01): the ONLY changes from the ruling's file are the approved baseline (4.1.1 -> 4.1.2),
+    # the semantics (v1 -> v2) and the v2 rule that names exactly the known product namespace release/lr/.
+    old, new = json.loads(POLICY_411), json.loads(POLICY)
+    old["request_plan"]["approved_baseline"], old["semantics"] = "4.1.2", ic.SEMANTICS_V2
+    old["release_rules"]["known_namespaces"] = ic.KNOWN_NAMESPACES_V2
+    assert new == old and list(new["release_rules"]["known_namespaces"]) == ["release/lr/"]
+    for raw, semantics in ((POLICY, ic.SEMANTICS_V2), (POLICY_411, ic.SEMANTICS_V1)):
+        policy = ic.parse_policy(raw)
+        assert (policy.version, policy.semantics, policy.raw_sha256) == (2, semantics, hashlib.sha256(raw).hexdigest())
+    assert (ic.parse_policy(POLICY).plan["approved_baseline"], ic.parse_policy(POLICY_411).plan["approved_baseline"]) == (
+        "4.1.2", "4.1.1")
 
 
 @pytest.mark.parametrize("change, reason", [
@@ -112,7 +126,7 @@ def test_the_committed_policy_is_the_rulings_file_and_parses_as_version_2():
     (lambda d: d["encodings"].update(release_rules="json-ascii-spaced-v1"),
      "unsupported codec mapping {'release_rules': 'json-ascii-spaced-v1', 'request_plan': 'json-ascii-spaced-v1'}"),
     (lambda d: d["release_rules"].update(max_component_digits=10),
-     "release_rules are outside the implemented semantics gnomad-release-listing-v1"),
+     "release_rules are outside the implemented semantics gnomad-release-listing-v2"),
     (lambda d: d["request_plan"].update(approved_baseline="4.1"), None),          # a canonical 2-component release: allowed
     (lambda d: d["request_plan"].update(approved_baseline="04.1.1"),
      "approved_baseline must be a canonical stable release, got '04.1.1'"),
@@ -185,8 +199,8 @@ def test_run_8_reconstructs_to_its_real_fingerprint_and_binds_as_a_whole():
 def test_an_approval_that_disagrees_with_the_declared_baseline_is_refused():
     policy = ic.parse_policy(POLICY)
     with pytest.raises(ic.ContractError) as exc:
-        ic.reconstruct(policy, lambda p: b"x", approved_record_bytes=b"{}", approved_release="4.1.2")
-    assert str(exc.value) == "the approval's release '4.1.2' differs from the policy's approved_baseline '4.1.1'"
+        ic.reconstruct(policy, lambda p: b"x", approved_record_bytes=b"{}", approved_release="4.1.1")
+    assert str(exc.value) == "the approval's release '4.1.1' differs from the policy's approved_baseline '4.1.2'"
 
 
 def test_both_independent_declarations_must_equal_the_committed_policy():

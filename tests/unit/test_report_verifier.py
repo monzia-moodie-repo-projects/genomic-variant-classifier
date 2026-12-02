@@ -480,7 +480,10 @@ def test_a_naive_verifier_clock_is_refused():
 
 # ------------------------------------------------------------------ interpretation policies (version 2, review revision 3)
 _ROOT = Path(__file__).resolve().parents[2]
-_POLICY_BYTES = (_ROOT / "configs/source_monitor_interpretation.json").read_bytes()
+#: The committed policy file AS IT WAS while 4.1.1 was the approved baseline (main 7a46bbd1, SHA-256 7c05e802...), frozen as a
+#: fixture (set ay, 2026-12-01): V2C below is a HISTORICAL version-2 commit, so its policy and approval bytes must agree with
+#: each other, not with whatever approval is active today.
+_POLICY_BYTES = (_ROOT / "tests/fixtures/source_monitor_runs/interpretation_policy_v2_baseline_4.1.1.json").read_bytes()
 #: A SYNTHETIC non-legacy commit. 8e7d762 (run 8) is an admitted LEGACY commit, where a policy file is refused as a
 #: contradiction, so every version-2 case runs on this commit with the attempt and artifact records rewritten consistently.
 V2C = "5" * 40
@@ -606,7 +609,11 @@ def _probe(name):
     target = r["results"][0]["target"]
     if name == "integrity_findings":
         r["results"][0]["captures"][0]["response_sha256"] = "0" * 64
-        r["qualification"][target] = qualify(target, r["results"][0]["captures"]).as_document()
+        # The FAITHFUL producer of run 8 qualified under run 8's own authenticated plan (baseline 4.1.1), not today's.
+        run_baseline = ic.select_policy(_BLOBS["commit"], read_blob).plan["approved_baseline"]
+        run_policy = ic.select_policy(_BLOBS["commit"], read_blob)
+        r["qualification"][target] = qualify(target, r["results"][0]["captures"], approved_baseline=run_baseline,
+                                             semantics=run_policy.semantics).as_document()
     elif name == "boolean_nested_count":
         r["qualification"][target]["captures_examined"] = True
     else:
@@ -651,13 +658,34 @@ def test_review_is_required_only_for_authenticated_AND_bound_evidence():
     assert v.review_items == ['gnomad-public-releases: release prefix "release/4.1.2/" is newer than the approved 4.1.1']
 
 
-def test_a_policy_outside_the_replay_handler_is_UNSUPPORTED_never_replayed_under_todays_constants():
-    doc = json.loads(_POLICY_BYTES)
-    doc["request_plan"]["approved_baseline"] = "4.1.2"
+@pytest.mark.parametrize("field, value", [
+    ("endpoint", "https://storage.googleapis.com/storage/v1/b/another-bucket/o"),
+    ("query", {"prefix": "release/", "delimiter": "/", "maxResults": "999", "fields": "kind,prefixes,nextPageToken"}),
+])
+def test_a_policy_outside_the_replay_handler_is_UNSUPPORTED_never_replayed_under_todays_constants(field, value):
+    """The request (endpoint, query) and the release rules must be the verifier's own: anything else is refused."""
+    plan = dict(ic.parse_policy(_POLICY_BYTES).plan, **{field: value})
+    policy = ic.Policy(2, ic.SEMANTICS_V1, "0" * 64, ic.parse_policy(_POLICY_BYTES).rules_bytes, ic.encode(plan, ic.SPACED))
     with pytest.raises(ic.ContractError) as exc:
-        rv.replay_handler(ic.parse_policy(json.dumps(doc).encode("ascii")))
+        rv.replay_handler(policy)
     assert str(exc.value) == ("no reviewed replay handler implements this policy (semantics 'gnomad-release-listing-v1', "
-                              "baseline '4.1.2')")
+                              "baseline '4.1.1')")
+
+
+def test_a_historical_baseline_is_replayed_as_the_runs_OWN_baseline_never_todays():
+    """Set ay (2026-12-01): the approved baseline is the one plan value that differs between an authenticated historical
+    run and today. The SAME retained run-8 capture yields the 4.1.2 witness under its own 4.1.1 plan and no witness under
+    a 4.1.2 plan; each outcome carries the fingerprint of the plan it was computed under."""
+    from genomic_variant_classifier.source_monitor import request_verifier as rq
+    captures = REPORT["results"][0]["captures"]
+    doc = json.loads(_POLICY_BYTES)
+    old = rv.replay_handler(ic.parse_policy(_POLICY_BYTES))("gnomad-public-releases", captures)
+    doc["request_plan"]["approved_baseline"] = "4.1.2"
+    new = rv.replay_handler(ic.parse_policy(json.dumps(doc).encode("ascii")))("gnomad-public-releases", captures)
+    assert old.positive_witnesses == ("release/4.1.2/",) and new.positive_witnesses == ()
+    assert old.unsupported_names == new.unsupported_names
+    assert old.plan_fingerprint == rq._plan_fingerprint("4.1.1") != new.plan_fingerprint == rq._plan_fingerprint("4.1.2")
+    assert old.as_document() == REPORT["qualification"]["gnomad-public-releases"]      # run 8's own record reproduces
 
 
 def test_an_inconsistent_attempt_chronology_cannot_satisfy_today():
