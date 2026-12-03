@@ -1,6 +1,6 @@
 # GenAssoc / genomic-variant-classifier - Living Roadmap
 
-**Version: 2026-12-02 (v17: the no_source_row census evidence record; set bj merged and verified)  |  Owner: Monzia Moodie**
+**Version: 2026-12-03 (v17: the no_source_row census evidence record; set bj merged and verified)  |  Owner: Monzia Moodie**
 
 Repo: github.com/monzia-moodie-repo-projects/genomic-variant-classifier
 
@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **9,964 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **9,965 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -435,6 +435,10 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   owner custody; B's deleted database is recorded by the 8-character prefix that was all that was ever recorded.
   The reader guide records a dated observation on the parent's frozen Stage 2 genome-receipt check (no bracketing; only the
   first extraction compared), with the historical receipts passing the stronger check. 9,941 -> 9,964 collected (+23 / -0).
+  Revision 2 (2026-12-03): GitHub's runner, which has no analysis sandbox, failed both live census runs on pull request #94; the
+  parent's frozen Stage 2 fixture names three sandbox paths (revision 4's planner, the aj package, the A4 adjudication), now
+  relocated in the test's temporary copy to the parent record's published, byte-verified files, with a test that no executed
+  file names a sandbox path; the CI-shaped rehearsal now runs with the sandbox hidden. 9,964 -> 9,965 collected (+1 / -0).
 - **2026-12-02 -- set bj: issue #27 the decision register, the set-ay replay record, C2 maintenance (owner decision of
   2026-12-02, file 9480b75a).** The 2026-12-01 instruction to close #27 after a clean run missed that the publisher's destination
   check requires #27 open; the owner kept #27 as the register (retitled, a standing notice, the label reserved; owner-run block

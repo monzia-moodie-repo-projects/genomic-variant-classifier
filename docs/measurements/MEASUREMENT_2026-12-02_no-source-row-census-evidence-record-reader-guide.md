@@ -75,8 +75,9 @@ built without one does not construct.
   - the historical witness `deviation-c0-d1/C0-D1_equivalence.txt`: three real prefixes and a deliberately mismatched pair, with
     byte-identical outputs;
   - **live, on every test run:** the 17 frozen census tests pass under the frozen program AND under C0-D1. Each run is a subprocess
-    from a temporary copy. The fixture's one sandbox path is pointed at a copy of the parent's Stage 2 folder, by an asserted
-    single replacement in that temporary copy. The published bytes are unchanged.
+    from a temporary copy. The four sandbox paths the fixtures name (the census fixture's one, and three in the parent's
+    Stage 2 fixture; see the dated observation of 2026-12-03 below) are pointed at a copy of the parent's artifacts, each by an
+    asserted single replacement in that temporary copy. The published bytes are unchanged.
 - **The chronology** (self-reported, from the run logs and the report):
   - A 17:03:06 to 17:07:12Z;
   - B 17:07:19 to 17:20:29Z;
@@ -140,6 +141,31 @@ ordering of starts or continuous immutability.
 
 The frozen program is preserved verbatim. The stronger check, with explicit start and end instants in new receipts, belongs to the
 transfer study's verifier.
+
+## A dated reproducibility observation (2026-12-03): sandbox paths in the parent's frozen Stage 2 fixture
+
+The parent's frozen `stage2/tests/fixture.py`, which the census fixture imports, names three paths of the analysis sandbox. Each
+is read when the census's synthetic world is built:
+
+- revision 4's planner;
+- the aj package;
+- the A4 adjudication.
+
+GitHub's runner has no sandbox, so on 2026-12-03 it failed both live runs of the 17 frozen census tests on pull request #94
+(`ModuleNotFoundError: No module named 'locus_plan'`). Every machine that had passed them could still read the sandbox, the
+CI-shaped rehearsal included. That rehearsal now runs with the sandbox hidden.
+
+The parent record publishes all three with the bytes the run needs:
+
+- `artifacts/revision4/locus_plan.py`: the F1 planner, at the digest its manifest verifies (`5370b9df...`); the sandbox copy
+  the fixture names has the same bytes (measured 2026-12-03);
+- `artifacts/crosswalk/gvc_stage2b_aj/`: all 12 modules equal Stage 2's own pins;
+- `artifacts/a4/adjudication.py`: equal to Stage 2's pin.
+
+The repository test now points its temporary copy at those files. Each line is replaced exactly once, and Stage 2 still refuses
+any module whose bytes differ from its pin. A further test, which runs on every platform, requires two things: no file the live
+run executes names a sandbox path, and each relocated file holds the bytes required above. The record's frozen bytes are
+unchanged.
 
 ## The claims table
 

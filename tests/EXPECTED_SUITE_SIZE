@@ -8677,4 +8677,10 @@
 #   the parent; a misdeclared line difference; the reader guide's table rendered from the record; the 17 frozen census tests
 #   pass under the frozen reconcile.py and under C0-D1 x2). tests/unit/test_gitattributes_contract.py +3 (the census record's
 #   reply and freeze byte-pinned, its manifest not). (tests_drift/: unchanged, 22.)
-9964
+# 2026-12-03  THE CENSUS RECORD'S LIVE RUNS ON A RUNNER WITHOUT THE ANALYSIS SANDBOX (pull request #94's CI failure) -- +1 / -0
+#   (collected against 9,964). tests/unit/test_preregistered_census_record.py +1 (the live runs' temporary copy names no sandbox
+#   path in any file the run executes, and each relocated path holds the bytes the run requires: the planner at the parent
+#   manifest's F1 digest; the aj package and the adjudication at Stage 2's own pins). The two live runs now relocate the parent
+#   Stage 2 fixture's three sandbox paths in their copy, as they already did the census fixture's one.
+#   (tests_drift/: unchanged, 22.)
+9965

@@ -15,6 +15,7 @@ Author: Monzia Moodie
 """
 from __future__ import annotations
 
+import ast
 import dataclasses
 import hashlib
 import json
@@ -247,23 +248,85 @@ def test_the_claims_table_in_the_reader_guide_is_rendered_from_the_record():
 
 # ------------------------------------------------------------------ the method claim, live
 
+_SANDBOX = "/tmp/claude-0"
 _FIXTURE_RECORD_LINE = ('RECORD = "/tmp/claude-0/s1x/main764/records/measurements/preregistered-studies/'
                         'REC-61d096aaf39043cda3a450d1a5ee1251"')
+#: The parent's frozen Stage 2 fixture (which the census fixture imports) names three more paths of the analysis sandbox, each
+#: read when the census world is built: revision 4's planner, the aj package and the A4 adjudication. The parent record publishes
+#: each with the bytes the run needs -- the planner is the F1 planner its manifest verifies, and Stage 2 imports the other two
+#: only after every module equals its own pin -- so the temporary copy points at those copies. Found 2026-12-03, when GitHub's
+#: runner, which has no sandbox, failed both live runs (ModuleNotFoundError: locus_plan). The repository's bytes never change.
+_PARENT_FIXTURE_LINES = (
+    ('REV4 = "/tmp/claude-0/s1x/aq/rev4/GVC_shadow_comparison_v4"', "REV4 = {!r}", "revision4"),
+    ('paths["aj_package_dir"] = "/tmp/claude-0/s1x/aj/pkg"', 'paths["aj_package_dir"] = {!r}', "crosswalk"),
+    ('paths["adjudication"] = "/tmp/claude-0/s1x/an/a4/adjudication.py"', 'paths["adjudication"] = {!r}',
+     "a4/adjudication.py"),
+)
+
+
+def _relocate(path: Path, line: str, replacement: str) -> None:
+    """Replace `line`, asserted to occur exactly once, byte for byte (no newline translation on any platform)."""
+    data = path.read_bytes()
+    old, new = line.encode("utf-8"), replacement.encode("utf-8")
+    assert data.count(old) == 1, (path, line)
+    path.write_bytes(data.replace(old, new))
 
 
 def _census_package(tmp: Path, reconcile: Path) -> Path:
-    """A temporary copy of the frozen package with `reconcile` as reconcile.py, and of the parent's artifacts; the fixture's
-    one sandbox path (its RECORD line, asserted to occur exactly once) points at that copy. Nothing runs inside the repository."""
+    """A temporary copy of the frozen package with `reconcile` as reconcile.py, and of the parent's artifacts; the census
+    fixture's sandbox path (its RECORD line) and the parent Stage 2 fixture's three (above), each asserted to occur exactly once,
+    point at that copy. Nothing runs inside the repository."""
     pkg = tmp / "package"
     shutil.copytree(ART / "package", pkg)
     shutil.copyfile(reconcile, pkg / "reconcile.py")
     parent = tmp / "parent"
     shutil.copytree(FAMILY / PARENT / "artifacts", parent / "artifacts")       # Stage 2 reads its sibling genome/ folder too
-    fixture = pkg / "tests/census_fixture.py"
-    text = fixture.read_text(encoding="utf-8")
-    assert text.count(_FIXTURE_RECORD_LINE) == 1
-    fixture.write_text(text.replace(_FIXTURE_RECORD_LINE, "RECORD = {!r}".format(str(parent))), encoding="utf-8")
+    _relocate(pkg / "tests/census_fixture.py", _FIXTURE_RECORD_LINE, "RECORD = {!r}".format(str(parent)))
+    for line, form, rel in _PARENT_FIXTURE_LINES:
+        _relocate(parent / "artifacts/stage2/tests/fixture.py", line, form.format(str(parent / "artifacts" / rel)))
     return pkg
+
+
+def _executed_by_the_live_run(pkg: Path) -> list:
+    """Every file the live run executes: the census package and its tests, and the parent's Stage 2 fixture, Stage 2, the
+    genome script, the planner, the aj package and the adjudication (measured from their imports; each imports only the
+    standard library besides these)."""
+    art = pkg.parent / "parent" / "artifacts"
+    return (sorted(pkg.rglob("*.py")) + [art / "stage2/tests/fixture.py", art / "stage2/stage2.py",
+                                          art / "genome/gvc_as_genome_bases.py", art / "revision4/locus_plan.py",
+                                          art / "a4/adjudication.py"]
+            + sorted((art / "crosswalk/gvc_stage2b_aj").glob("*.py")))
+
+
+def test_the_live_runs_copy_names_no_sandbox_path_and_each_relocated_path_holds_the_bytes_the_run_requires(tmp_path):
+    pkg = _census_package(tmp_path, ART / "package/reconcile.py")
+    executed = _executed_by_the_live_run(pkg)
+    assert len(executed) == 5 + 2 + 5 + 12            # the package's programs and tests; the parent's five files; the aj package
+    # The relocations write paths under tmp_path (as repr() spells them); where tmp_path itself lies under the sandbox prefix (a
+    # basetemp there), those must not count: the copy's own root is removed, in both spellings, before the prefix is looked for.
+    own = (str(tmp_path), repr(str(tmp_path))[1:-1])
+    def foreign(p: Path) -> bool:
+        text = p.read_text(encoding="utf-8")
+        for form in own:
+            text = text.replace(form, "")
+        return _SANDBOX in text
+    assert [p for p in executed if foreign(p)] == []
+    art = tmp_path / "parent" / "artifacts"
+    sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()                 # noqa: E731
+    # the planner is the parent record's F1 planner, at the digest its manifest verifies
+    planner = (ps.family_root() / PARENT / "artifacts/revision4/locus_plan.py").as_posix()
+    entry = [o for o in json.loads((FAMILY / PARENT / "manifest.json").read_bytes())["objects"] if planner in o["paths"]]
+    assert len(entry) == 1 and "F1:/stage1/planner/sha256" in entry[0]["named_by"]
+    assert sha(art / "revision4/locus_plan.py") == entry[0]["sha256"]
+    # the aj package and the adjudication are the bytes Stage 2's own pins require (read without executing Stage 2)
+    tree = ast.parse((art / "stage2/stage2.py").read_text(encoding="utf-8"))
+    pins = [ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+            and [getattr(t, "id", None) for t in n.targets] == ["PRODUCTION_PINS"]]
+    assert len(pins) == 1
+    aj = art / "crosswalk/gvc_stage2b_aj"
+    assert sorted(p.name for p in aj.glob("*.py")) == sorted(pins[0]["aj_modules"])
+    assert {n: sha(aj / n) for n in pins[0]["aj_modules"]} == pins[0]["aj_modules"]
+    assert sha(art / "a4/adjudication.py") == pins[0]["adjudication"]
 
 
 #: Implementation B's frozen pipeline reads the product through `bash -c "gzip -dc | cut | mawk"`. These tools are not assumed on

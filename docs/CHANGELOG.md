@@ -1,3 +1,21 @@
+## 2026-12-03 (tests, documentation) -- the census record's live runs on a runner without the analysis sandbox (revision 2)
+
+Pull request #94's two pytest checks failed on 2026-12-03: both live runs of the 17 frozen census tests stopped with
+`ModuleNotFoundError: No module named 'locus_plan'` (Python 3.11 and 3.12 alike; 9,902 other tests passed). The parent's frozen
+Stage 2 fixture, which the census fixture imports, names three paths of the analysis sandbox -- revision 4's planner, the aj
+package and the A4 adjudication -- and GitHub's runner has no sandbox. Every earlier run, the CI-shaped rehearsal included, ran
+where those paths existed. Reproduced exactly with the sandbox hidden in a private mount namespace (2 failed, 18 passed).
+
+- `tests/unit/test_preregistered_census_record.py`: the live runs' temporary copy points the three paths at the parent record's
+  published files (`artifacts/revision4`, `artifacts/crosswalk`, `artifacts/a4/adjudication.py`), each line replaced exactly
+  once and byte for byte; Stage 2 still imports the aj package and the adjudication only at its own pins. New test (+1, every
+  platform): no file the live run executes names a sandbox path, the planner has the parent manifest's F1 digest, and the aj
+  package and the adjudication equal Stage 2's pins (read without executing Stage 2). With the relocation removed it fails.
+- The reader guide: a dated reproducibility observation (2026-12-03), and the deviation section's sentence on the live runs
+  corrected (four sandbox paths are relocated, not one).
+- `docs/ROADMAP.md`, README badge, `tests/EXPECTED_SUITE_SIZE`: 9,964 -> 9,965 collected (+1 / -0). The record's frozen bytes
+  are unchanged.
+
 ## 2026-12-02 (code, tests, records, documentation) -- the no_source_row census evidence record (Delivery 1)
 
 Built on main c403615d (pull request #93 merged; tree dde66c60). Owner decision of 2026-12-02 (decision file SHA-256
