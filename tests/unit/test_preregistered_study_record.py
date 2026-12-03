@@ -37,7 +37,8 @@ ROOT = Path(__file__).resolve().parents[2]
 FAMILY = ROOT.joinpath(*family_root().parts)
 RECORD = "REC-61d096aaf39043cda3a450d1a5ee1251"
 #: the committed record by id -> SHA-256 of its manifest's exact bytes (a new study is a NEW record added here)
-PINNED = {RECORD: "6625f2c367b409143f45563872278b4b8945294376d815c1662970d82586b23b"}
+PINNED = {RECORD: "6625f2c367b409143f45563872278b4b8945294376d815c1662970d82586b23b",
+          "REC-2cb5d60494664529ab711816d589d1a4": "5c7d93d0c9ce5cca32d083fd1545c9eb301e2bba762da8f57e54bb91143fd748"}  # the census record (preregistered_census.py)
 ART = FAMILY / RECORD / "artifacts"
 GUIDE = ROOT / "docs/measurements/MEASUREMENT_2026-11-30_run15-shadow-evidence-family-reader-guide.md"
 

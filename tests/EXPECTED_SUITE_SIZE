@@ -8666,4 +8666,21 @@
 #   report; each capture under its own and the other policy; the captures are byte-identical; the baseline x semantics
 #   factorial; the predecessor decision; the levels). tests/unit/test_gitattributes_contract.py +5 (transition evidence
 #   byte-pinned, its manifest not, another family not swept in). (tests_drift/: unchanged, 22.)
-9941
+# 2026-12-02  THE NO_SOURCE_ROW CENSUS EVIDENCE RECORD (owner decision ed6f3838, Delivery 1) -- +23 / -0 (collected against 9,941).
+#   tests/unit/test_preregistered_census_record.py +20 (the pinned manifest dispatches to the census profile; all five stages
+#   verify; execution and publication dated apart; the owner's denominator table; one disposition per C0 pointer across the
+#   family; deleted intermediates state only their recorded identity; no withheld marker, the path budget; no file ignored;
+#   HEAD publishes exactly the record and no withheld blob; DECISIVE: C0-D1 removed while its result stays -- refused twice
+#   (construction, and the report's full-digest binding) and a manifest without `deviations` does not parse; 51,329 for 49,183
+#   refused by population; a control count exchanged with the population keeps the total and breaks eight closures; the F0/F1
+#   record rejects each missing F1 commitment; a relabelled schema; each obligation required; a family object must agree with
+#   the parent; a misdeclared line difference; the reader guide's table rendered from the record; the 17 frozen census tests
+#   pass under the frozen reconcile.py and under C0-D1 x2). tests/unit/test_gitattributes_contract.py +3 (the census record's
+#   reply and freeze byte-pinned, its manifest not). (tests_drift/: unchanged, 22.)
+# 2026-12-03  THE CENSUS RECORD'S LIVE RUNS ON A RUNNER WITHOUT THE ANALYSIS SANDBOX (pull request #94's CI failure) -- +1 / -0
+#   (collected against 9,964). tests/unit/test_preregistered_census_record.py +1 (the live runs' temporary copy names no sandbox
+#   path in any file the run executes, and each relocated path holds the bytes the run requires: the planner at the parent
+#   manifest's F1 digest; the aj package and the adjudication at Stage 2's own pins). The two live runs now relocate the parent
+#   Stage 2 fixture's three sandbox paths in their copy, as they already did the census fixture's one.
+#   (tests_drift/: unchanged, 22.)
+9965

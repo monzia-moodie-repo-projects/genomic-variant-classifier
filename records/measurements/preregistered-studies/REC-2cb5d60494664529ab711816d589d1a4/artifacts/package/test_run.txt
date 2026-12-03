@@ -1,0 +1,23 @@
+test_every_frozen_disposition_is_reached_by_both_implementations (test_census.Census.test_every_frozen_disposition_is_reached_by_both_implementations) ... ok
+test_implementations_agree_record_for_record (test_census.Census.test_implementations_agree_record_for_record) ... ok
+test_negative_control (test_census.Census.test_negative_control) ... ok
+test_positive_controls_find_the_adjudicated_row_and_a_missense_consequence (test_census.Census.test_positive_controls_find_the_adjudicated_row_and_a_missense_consequence) ... ok
+test_product_columns_8_to_10_are_never_decoded (test_census.Census.test_product_columns_8_to_10_are_never_decoded) ... ok
+test_reconciliation_closes (test_census.Census.test_reconciliation_closes) ... ok
+test_stable_identifier_fact (test_census.Census.test_stable_identifier_fact) ... ok
+test_a_product_row_at_a_negative_control_allele_fails_the_census (test_census.NegativeControl.test_a_product_row_at_a_negative_control_allele_fails_the_census) ... ok
+test_changed_disposition_breaks_primary_reconciliation (test_census.Reconcile.test_changed_disposition_breaks_primary_reconciliation) ... ok
+test_exchanged_reasons_with_equal_totals (test_census.Reconcile.test_exchanged_reasons_with_equal_totals) ... ok
+test_extra_record_in_B (test_census.Reconcile.test_extra_record_in_B) ... ok
+test_missing_record (test_census.Reconcile.test_missing_record) ... ok
+test_positive_control_naming_another_row_fails_the_controls (test_census.Reconcile.test_positive_control_naming_another_row_fails_the_controls) ... ok
+test_a_product_other_than_stage2s_refuses_in_both (test_census.Refusals.test_a_product_other_than_stage2s_refuses_in_both) ... ok
+test_stage2_output_not_matching_its_receipt_refuses_in_both (test_census.Refusals.test_stage2_output_not_matching_its_receipt_refuses_in_both) ... ok
+test_tampered_product_refuses_in_both (test_census.Refusals.test_tampered_product_refuses_in_both) ... ok
+test_wrong_expected_population_refuses_in_both (test_census.Refusals.test_wrong_expected_population_refuses_in_both) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 1.984s
+
+OK
+exit 0

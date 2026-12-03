@@ -291,3 +291,7 @@ diagnostics_out/
 # C2 QUALIFICATION EVIDENCE (2026-10-02): preserved artifacts are EVIDENCE, whatever their extension -- `*.log`
 # above would otherwise silently drop captured job logs from the record (measured: 2 of 24 files). Narrow: artifacts only.
 !records/verification/source-monitor-c2/**/artifacts/**
+
+# PREREGISTERED-STUDY EVIDENCE (2026-12-02): the same rule for the preregistered-studies family -- the census record publishes an
+# implementation's intermediate table, and `*.tsv` above would otherwise silently drop it. Narrow: artifacts only.
+!records/measurements/preregistered-studies/**/artifacts/**

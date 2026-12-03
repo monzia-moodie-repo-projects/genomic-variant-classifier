@@ -1,0 +1,2390 @@
+{
+  "approval": "owner decision 2026-12-02 (Delivery 1): publish the completed census once -- C0 and its anchor, the two implementation receipts, the approved score-free result, the controls, input and output identities, and deviation C0-D1 with its own provenance; every object C0 names gets a disposition; the inventory is post-study",
+  "as_of": "2026-12-02T15:35:34Z",
+  "base_commit": "c403615dc4f9da524490c06f1d1e64d56e6246c7",
+  "chronology": [
+    {
+      "artifact": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/freezes/C0_GVC-AM-NSR-CENSUS-1130.json",
+      "cites": [
+        "916b92efe63ceb1438b573d3750bd6519d183fac766d6bf999f5ae3b3003a2ce"
+      ],
+      "id": "c0",
+      "lower_evidence": "C0 quotes the parent F1 reply's digest, which exists only after the F1 token's genTime",
+      "lower_kind": "citation",
+      "lower_utc": "2026-11-29T12:23:39Z",
+      "must_not_cite": [],
+      "statement": "C0, the census protocol freeze, existed",
+      "upper_evidence": "the C0 token (c0-anchor/C0.tsr), verified offline against c0-anchor/C0.tsq, the C0 bytes and the published root",
+      "upper_kind": "cryptographic",
+      "upper_utc": "2026-11-30T16:46:43Z"
+    },
+    {
+      "artifact": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/comment-body.txt",
+      "cites": [
+        "85889cf5c860e14ee7d826071a6d457f9963c60f3354223bd0bc546c75faf466",
+        "77b55fe6d150244ce2a0959cb21e940db19cdb7d501f5b3805c043264abeb05a"
+      ],
+      "id": "c0_registration",
+      "lower_evidence": "the comment quotes the C0 reply's digest, which exists only after the token's genTime",
+      "lower_kind": "citation",
+      "lower_utc": "2026-11-30T16:46:43Z",
+      "must_not_cite": [],
+      "statement": "C0's digest and its reply's digest registered publicly",
+      "upper_evidence": "GitHub comment 7285226239 on issue #88, created_at (c0-anchor/github-comment-registration-7285226239.txt)",
+      "upper_kind": "registration",
+      "upper_utc": "2026-11-30T16:47:15Z"
+    },
+    {
+      "artifact": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/receipt_A.json",
+      "cites": [],
+      "id": "implementation_a",
+      "lower_evidence": "implementations/A_started.txt, first line",
+      "lower_kind": "self_reported",
+      "lower_utc": "2026-11-30T17:03:06Z",
+      "must_not_cite": [],
+      "statement": "Implementation A (streaming) ran",
+      "upper_evidence": "implementations/A_started.txt, second line",
+      "upper_kind": "self_reported",
+      "upper_utc": "2026-11-30T17:07:12Z"
+    },
+    {
+      "artifact": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/receipt_B.json",
+      "cites": [],
+      "id": "implementation_b",
+      "lower_evidence": "implementations/B_started.txt, first line",
+      "lower_kind": "self_reported",
+      "lower_utc": "2026-11-30T17:07:19Z",
+      "must_not_cite": [],
+      "statement": "Implementation B (SQL) ran",
+      "upper_evidence": "implementations/B_started.txt, second line",
+      "upper_kind": "self_reported",
+      "upper_utc": "2026-11-30T17:20:29Z"
+    },
+    {
+      "artifact": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/deviation-c0-d1/reconcile.py",
+      "cites": [],
+      "id": "deviation_c0_d1",
+      "lower_evidence": "made after both record files existed: B finished at implementations/B_started.txt's second line",
+      "lower_kind": "self_reported",
+      "lower_utc": "2026-11-30T17:20:29Z",
+      "must_not_cite": [],
+      "statement": "C0-D1 was made and its equivalence measured",
+      "upper_evidence": "before the result: the merged report states the measurement ended at 17:33:07 UTC",
+      "upper_kind": "self_reported",
+      "upper_utc": "2026-11-30T17:33:07Z"
+    },
+    {
+      "artifact": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "cites": [
+        "2783cc90db8141002f60d523e2939ea91bfad009c7b841ea04227f36130179cc"
+      ],
+      "id": "reconciliation",
+      "lower_evidence": "it reads both record files, the second of which B finished at B_started.txt's second line",
+      "lower_kind": "self_reported",
+      "lower_utc": "2026-11-30T17:20:29Z",
+      "must_not_cite": [],
+      "statement": "The reconciliation (C0-D1) wrote the result",
+      "upper_evidence": "the merged report states the measurement ended at 17:33:07 UTC",
+      "upper_kind": "self_reported",
+      "upper_utc": "2026-11-30T17:33:07Z"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c0_pop",
+      "location": "C0",
+      "phrase": "",
+      "pointers": [
+        "/populations/POP"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "C0's frozen census population (POP)",
+      "unit": "observations",
+      "value": 49183
+    },
+    {
+      "id": "c0_pc",
+      "location": "C0",
+      "phrase": "",
+      "pointers": [
+        "/populations/PC"
+      ],
+      "population": "historically supported nuclear observations bound in arm 01",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "C0's frozen positive-control population (PC)",
+      "unit": "observations",
+      "value": 138188
+    },
+    {
+      "id": "c0_nc",
+      "location": "C0",
+      "phrase": "",
+      "pointers": [
+        "/populations/NC"
+      ],
+      "population": "negative-control observations of the census (C0 population NC)",
+      "score_basis": "score_free",
+      "source": "freeze",
+      "statement": "C0's frozen negative-control population (NC)",
+      "unit": "observations",
+      "value": 731043
+    },
+    {
+      "id": "records",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/reconciliation/records_A"
+      ],
+      "population": "census records (one per population, positive-control and negative-control observation)",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Census records written by implementation A",
+      "unit": "records",
+      "value": 918414
+    },
+    {
+      "id": "records_b",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/reconciliation/records_B"
+      ],
+      "population": "census records (one per population, positive-control and negative-control observation)",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Census records written by implementation B",
+      "unit": "records",
+      "value": 918414
+    },
+    {
+      "id": "records_differing",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/reconciliation/records_differing"
+      ],
+      "population": "census records (one per population, positive-control and negative-control observation)",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Records that differ between A and B",
+      "unit": "records",
+      "value": 0
+    },
+    {
+      "id": "pop",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/entrants"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Census population (entrants)",
+      "unit": "observations",
+      "value": 49183
+    },
+    {
+      "id": "reconciled",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/reconciled"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Census population observations reconciled between A and B",
+      "unit": "observations",
+      "value": 49183
+    },
+    {
+      "id": "pc",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/controls/PC_units"
+      ],
+      "population": "historically supported nuclear observations bound in arm 01",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Positive-control observations",
+      "unit": "observations",
+      "value": 138188
+    },
+    {
+      "id": "nc",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/controls/NC_units"
+      ],
+      "population": "negative-control observations of the census (C0 population NC)",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Negative-control observations",
+      "unit": "observations",
+      "value": 731043
+    },
+    {
+      "id": "pc_failures",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/controls/PC_consequence_not_missense",
+        "/controls/PC_exact_rows_not_the_adjudicated_row",
+        "/controls/PC_not_exact_row_present",
+        "/controls/PC_unreconciled"
+      ],
+      "population": "historically supported nuclear observations bound in arm 01",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Positive controls failing any check",
+      "unit": "observations",
+      "value": 0
+    },
+    {
+      "id": "nc_failures",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/controls/NC_rows_at_allele_present",
+        "/controls/NC_unreconciled"
+      ],
+      "population": "negative-control observations of the census (C0 population NC)",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Negative controls failing any check",
+      "unit": "observations",
+      "value": 0
+    },
+    {
+      "id": "no_counterpart",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_disposition/no_counterpart"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, no canonical counterpart",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "No canonical crosswalk counterpart (no_counterpart)",
+      "unit": "observations",
+      "value": 49170
+    },
+    {
+      "id": "transcript_absent",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_disposition/transcript_absent_from_product"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, counterpart without product rows",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Counterpart absent from the product (transcript_absent_from_product)",
+      "unit": "observations",
+      "value": 0
+    },
+    {
+      "id": "site_absent",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_disposition/site_absent_on_transcript"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, counterpart without rows at the site",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Counterpart without rows at the site (site_absent_on_transcript)",
+      "unit": "observations",
+      "value": 11
+    },
+    {
+      "id": "allele_absent",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_disposition/allele_absent_at_site"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, counterpart without the exact allele",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Counterpart without the exact allele (allele_absent_at_site)",
+      "unit": "observations",
+      "value": 2
+    },
+    {
+      "id": "exact_row",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_disposition/exact_row_present"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, exact row present",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Exact row present (would contradict Stage 2)",
+      "unit": "observations",
+      "value": 0
+    },
+    {
+      "id": "same_gene",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_class/no_counterpart|same_gene_other_transcript"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, no canonical counterpart, same gene other transcript",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "No counterpart; the row at the allele is on another transcript of the same gene",
+      "unit": "observations",
+      "value": 48875
+    },
+    {
+      "id": "other_gene_only",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_class/no_counterpart|other_gene_only"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, no canonical counterpart, other gene only",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "No counterpart; the only row at the allele is on another gene",
+      "unit": "observations",
+      "value": 295
+    },
+    {
+      "id": "outside_cds",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_class/site_absent_on_transcript|outside_cds"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, site absent, outside_cds",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Site absent: outside the publisher-release CDS",
+      "unit": "observations",
+      "value": 7
+    },
+    {
+      "id": "site_synonymous",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_class/site_absent_on_transcript|synonymous"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, site absent, synonymous",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Site absent: synonymous",
+      "unit": "observations",
+      "value": 3
+    },
+    {
+      "id": "site_initiation",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_class/site_absent_on_transcript|initiation_codon"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, site absent, initiation_codon",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Site absent: initiation codon",
+      "unit": "observations",
+      "value": 1
+    },
+    {
+      "id": "allele_synonymous",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_class/allele_absent_at_site|synonymous"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, allele absent, synonymous",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Allele absent: synonymous",
+      "unit": "observations",
+      "value": 1
+    },
+    {
+      "id": "allele_stop_gained",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_class/allele_absent_at_site|stop_gained"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, allele absent, stop_gained",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Allele absent: stop gained",
+      "unit": "observations",
+      "value": 1
+    },
+    {
+      "id": "no_counterpart_train",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_split/train/no_counterpart"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, no canonical counterpart, train",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "No counterpart, train split",
+      "unit": "observations",
+      "value": 34762
+    },
+    {
+      "id": "no_counterpart_val",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_split/val/no_counterpart"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, no canonical counterpart, validation",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "No counterpart, validation split",
+      "unit": "observations",
+      "value": 5064
+    },
+    {
+      "id": "no_counterpart_test",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/by_split/test/no_counterpart"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, no canonical counterpart, test",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "No counterpart, test split",
+      "unit": "observations",
+      "value": 9344
+    },
+    {
+      "id": "stable_id_absent",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/stable_id_in_crosswalk_by_disposition/no_counterpart/false"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, no canonical counterpart, stable identifier absent",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "No counterpart and the target's stable identifier in no crosswalk version",
+      "unit": "observations",
+      "value": 49170
+    },
+    {
+      "id": "version_exact",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/counterpart_states/AM_VERSION_EXACT"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, counterpart, AM_VERSION_EXACT",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Counterpart at the exact transcript version",
+      "unit": "observations",
+      "value": 6
+    },
+    {
+      "id": "version_differs",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/counterpart_states/AM_VERSION_DIFFERS_NOT_EQUIVALENT"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, counterpart, AM_VERSION_DIFFERS_NOT_EQUIVALENT",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Counterpart at a different, non-equivalent transcript version",
+      "unit": "observations",
+      "value": 7
+    },
+    {
+      "id": "h1",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/hypotheses/H1_exact_row_present"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, exact row present",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "H1 falsifiers (exact row present)",
+      "unit": "observations",
+      "value": 0
+    },
+    {
+      "id": "h2",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/hypotheses/H2_transcript_absent_from_product"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, counterpart without product rows",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "H2 falsifiers (counterpart absent from the product)",
+      "unit": "observations",
+      "value": 0
+    },
+    {
+      "id": "h3",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/hypotheses/H3_missense_absent"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, missense allele absent at a counterpart",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "H3 falsifiers (missense allele absent where the counterpart exists)",
+      "unit": "observations",
+      "value": 0
+    },
+    {
+      "id": "genes",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/units_of_analysis/gene/units"
+      ],
+      "population": "target genes of the census population",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Target genes of the census population",
+      "unit": "genes",
+      "value": 3761
+    },
+    {
+      "id": "loci",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json",
+      "phrase": "",
+      "pointers": [
+        "/population/units_of_analysis/locus/units"
+      ],
+      "population": "loci of the census population",
+      "score_basis": "score_free",
+      "source": "result",
+      "statement": "Loci of the census population",
+      "unit": "loci",
+      "value": 47242
+    },
+    {
+      "id": "receipt_a_pop",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/receipt_A.json",
+      "phrase": "",
+      "pointers": [
+        "/units/POP"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele",
+      "score_basis": "score_free",
+      "source": "receipt",
+      "statement": "Population units in implementation A's receipt",
+      "unit": "observations",
+      "value": 49183
+    },
+    {
+      "id": "receipt_a_pc",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/receipt_A.json",
+      "phrase": "",
+      "pointers": [
+        "/tally/PC|exact_row_present|-"
+      ],
+      "population": "historically supported nuclear observations bound in arm 01",
+      "score_basis": "score_free",
+      "source": "receipt",
+      "statement": "Positive controls with the exact row present, in A's tally",
+      "unit": "observations",
+      "value": 138188
+    },
+    {
+      "id": "receipt_a_nc",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/receipt_A.json",
+      "phrase": "",
+      "pointers": [
+        "/tally/NC|no_rows_at_allele|-"
+      ],
+      "population": "negative-control observations of the census (C0 population NC)",
+      "score_basis": "score_free",
+      "source": "receipt",
+      "statement": "Negative controls with no row at the allele, in A's tally",
+      "unit": "observations",
+      "value": 731043
+    },
+    {
+      "id": "receipt_a_rows",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/receipt_A.json",
+      "phrase": "",
+      "pointers": [
+        "/am_data_rows"
+      ],
+      "population": "AlphaMissense_hg38.tsv.gz data rows",
+      "score_basis": "score_free",
+      "source": "receipt",
+      "statement": "AlphaMissense data rows read by implementation A",
+      "unit": "publisher rows",
+      "value": 71697556
+    },
+    {
+      "id": "receipt_b_rows",
+      "location": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/receipt_B.json",
+      "phrase": "",
+      "pointers": [
+        "/am_data_rows"
+      ],
+      "population": "AlphaMissense_hg38.tsv.gz data rows",
+      "score_basis": "score_free",
+      "source": "receipt",
+      "statement": "AlphaMissense data rows read by implementation B",
+      "unit": "publisher rows",
+      "value": 71697556
+    },
+    {
+      "id": "parent_supported",
+      "location": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "phrase": "",
+      "pointers": [
+        "supported"
+      ],
+      "population": "historically supported nuclear observations (arm 00 reached a publisher row)",
+      "score_basis": "score_free",
+      "source": "parent_claim",
+      "statement": "Parent study: historically supported nuclear observations",
+      "unit": "observations",
+      "value": 189517
+    },
+    {
+      "id": "parent_lost",
+      "location": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "phrase": "",
+      "pointers": [
+        "lost"
+      ],
+      "population": "historically supported nuclear observations that lose support in arm 01",
+      "score_basis": "score_free",
+      "source": "parent_claim",
+      "statement": "Parent study: support lost in arm 01 (conclusive abstentions and unresolved)",
+      "unit": "observations",
+      "value": 51329
+    },
+    {
+      "id": "parent_reason_no_source_row",
+      "location": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "phrase": "",
+      "pointers": [
+        "reason_no_source_row"
+      ],
+      "population": "historically supported nuclear observations whose target transcript has no publisher row at the allele",
+      "score_basis": "score_free",
+      "source": "parent_claim",
+      "statement": "Parent study: conclusive: no publisher row for the target transcript at the allele",
+      "unit": "observations",
+      "value": 49183
+    },
+    {
+      "id": "parent_bound",
+      "location": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "phrase": "",
+      "pointers": [
+        "bound"
+      ],
+      "population": "historically supported nuclear observations bound in arm 01",
+      "score_basis": "score_free",
+      "source": "parent_claim",
+      "statement": "Parent study: bound: one verified physical row supplies the selected value",
+      "unit": "observations",
+      "value": 138188
+    },
+    {
+      "id": "parent_publisher_rows",
+      "location": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "phrase": "",
+      "pointers": [
+        "publisher_rows"
+      ],
+      "population": "AlphaMissense_hg38.tsv.gz data rows",
+      "score_basis": "score_free",
+      "source": "parent_claim",
+      "statement": "Parent study: publisher data rows in the canonical AlphaMissense product",
+      "unit": "publisher rows",
+      "value": 71697556
+    }
+  ],
+  "closures": [
+    {
+      "id": "frozen_pop",
+      "left": [
+        "pop"
+      ],
+      "right": [
+        "c0_pop"
+      ],
+      "statement": "The census population is C0's frozen POP (C0 stop rule)"
+    },
+    {
+      "id": "frozen_pc",
+      "left": [
+        "pc"
+      ],
+      "right": [
+        "c0_pc"
+      ],
+      "statement": "The positive controls are C0's frozen PC"
+    },
+    {
+      "id": "frozen_nc",
+      "left": [
+        "nc"
+      ],
+      "right": [
+        "c0_nc"
+      ],
+      "statement": "The negative controls are C0's frozen NC"
+    },
+    {
+      "id": "records_are_units",
+      "left": [
+        "records"
+      ],
+      "right": [
+        "pop",
+        "pc",
+        "nc"
+      ],
+      "statement": "Every observation has one record"
+    },
+    {
+      "id": "b_equals_a",
+      "left": [
+        "records_b"
+      ],
+      "right": [
+        "records"
+      ],
+      "statement": "B wrote as many records as A"
+    },
+    {
+      "id": "reconciled_population",
+      "left": [
+        "reconciled"
+      ],
+      "right": [
+        "pop"
+      ],
+      "statement": "Every population observation was reconciled"
+    },
+    {
+      "id": "dispositions",
+      "left": [
+        "pop"
+      ],
+      "right": [
+        "no_counterpart",
+        "transcript_absent",
+        "site_absent",
+        "allele_absent",
+        "exact_row"
+      ],
+      "statement": "The population is its five dispositions"
+    },
+    {
+      "id": "no_counterpart_reasons",
+      "left": [
+        "no_counterpart"
+      ],
+      "right": [
+        "same_gene",
+        "other_gene_only"
+      ],
+      "statement": "No counterpart is same gene or other gene"
+    },
+    {
+      "id": "site_reasons",
+      "left": [
+        "site_absent"
+      ],
+      "right": [
+        "outside_cds",
+        "site_synonymous",
+        "site_initiation"
+      ],
+      "statement": "Site absent is its three classes"
+    },
+    {
+      "id": "allele_reasons",
+      "left": [
+        "allele_absent"
+      ],
+      "right": [
+        "allele_synonymous",
+        "allele_stop_gained"
+      ],
+      "statement": "Allele absent is its two classes"
+    },
+    {
+      "id": "no_counterpart_splits",
+      "left": [
+        "no_counterpart"
+      ],
+      "right": [
+        "no_counterpart_train",
+        "no_counterpart_val",
+        "no_counterpart_test"
+      ],
+      "statement": "No counterpart is its three splits"
+    },
+    {
+      "id": "stable_identifier",
+      "left": [
+        "stable_id_absent"
+      ],
+      "right": [
+        "no_counterpart"
+      ],
+      "statement": "Every no_counterpart target is absent from every crosswalk version"
+    },
+    {
+      "id": "counterparts",
+      "left": [
+        "version_exact",
+        "version_differs"
+      ],
+      "right": [
+        "transcript_absent",
+        "site_absent",
+        "allele_absent",
+        "exact_row"
+      ],
+      "statement": "The 13 counterparts are their version states"
+    },
+    {
+      "id": "h1_is_exact_row",
+      "left": [
+        "h1"
+      ],
+      "right": [
+        "exact_row"
+      ],
+      "statement": "H1's falsifiers are the exact-row observations"
+    },
+    {
+      "id": "h2_is_absent_product",
+      "left": [
+        "h2"
+      ],
+      "right": [
+        "transcript_absent"
+      ],
+      "statement": "H2's falsifiers are the counterpart-without-product observations"
+    },
+    {
+      "id": "receipt_pop",
+      "left": [
+        "receipt_a_pop"
+      ],
+      "right": [
+        "pop"
+      ],
+      "statement": "A's receipt counts the same population"
+    },
+    {
+      "id": "receipt_pc",
+      "left": [
+        "receipt_a_pc"
+      ],
+      "right": [
+        "pc"
+      ],
+      "statement": "A's tally finds the exact row for every positive control"
+    },
+    {
+      "id": "receipt_nc",
+      "left": [
+        "receipt_a_nc"
+      ],
+      "right": [
+        "nc"
+      ],
+      "statement": "A's tally finds no row for every negative control"
+    },
+    {
+      "id": "same_product_a",
+      "left": [
+        "receipt_a_rows"
+      ],
+      "right": [
+        "parent_publisher_rows"
+      ],
+      "statement": "A read the parent's AlphaMissense rows"
+    },
+    {
+      "id": "same_product_b",
+      "left": [
+        "receipt_b_rows"
+      ],
+      "right": [
+        "parent_publisher_rows"
+      ],
+      "statement": "B read the parent's AlphaMissense rows"
+    },
+    {
+      "id": "population_is_parent_reason",
+      "left": [
+        "pop"
+      ],
+      "right": [
+        "parent_reason_no_source_row"
+      ],
+      "statement": "The census population is the parent's no_source_row reason"
+    },
+    {
+      "id": "controls_are_parent_bound",
+      "left": [
+        "pc"
+      ],
+      "right": [
+        "parent_bound"
+      ],
+      "statement": "The positive controls are the parent's bound observations"
+    }
+  ],
+  "decision_sha256": "ed6f38389ea02ed4ef8ac6bf651c5bc855a816d78a17e59a94981b06e0a5358c",
+  "deleted": [
+    {
+      "deleted_on": "2026-11-30",
+      "digest_prefix": "",
+      "id": "records_b",
+      "reason": "byte-identical to records_A.jsonl (compared byte for byte before deletion); the one kept copy is the custody object with this digest",
+      "sha256": "2783cc90db8141002f60d523e2939ea91bfad009c7b841ea04227f36130179cc",
+      "size": 283131840,
+      "statement": "implementation B's records file, records_B.jsonl"
+    },
+    {
+      "deleted_on": "2026-11-30",
+      "digest_prefix": "3ad70d8a",
+      "id": "b_reference_database",
+      "reason": "an intermediate of implementation B, deleted after the result was delivered; only the first 8 hexadecimal characters of its SHA-256 were ever recorded, so this entry states that recorded identity, not a full digest, and nothing establishes that it can be recovered",
+      "sha256": "",
+      "size": 555495424,
+      "statement": "implementation B's SQLite reference database"
+    }
+  ],
+  "deviations": [
+    {
+      "added_lines": 4,
+      "decided_after": "after both record files existed, after A's tally had been seen and after A's and B's files were found byte-identical; the full frozen reconciliation had been started and was stopped after 11 minutes, having written nothing",
+      "equivalence": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/deviation-c0-d1/C0-D1_equivalence.txt",
+      "frozen_program": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/reconcile.py",
+      "id": "C0-D1",
+      "program_used": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/deviation-c0-d1/reconcile.py",
+      "removed_lines": 0,
+      "report_phrases": [
+        "I stopped the frozen run after 11 minutes; it had written nothing.",
+        "It is therefore a disclosed deviation, not a preregistered amendment.",
+        "| Reconciliation (C0-D1) | 60 s | |"
+      ],
+      "statement": "The frozen reconcile.py ran its anti-joins over an unindexed text column, quadratic in the record count (1.92 s, 7.54 s and 30.78 s at 5,000, 10,000 and 20,000 records; about 18 hours extrapolated for 918,414). C0-D1 adds two CREATE INDEX statements and two comment lines and changes nothing else."
+    }
+  ],
+  "executed_on": "2026-11-30",
+  "freeze": {
+    "manifest": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/freezes/C0_GVC-AM-NSR-CENSUS-1130.json",
+    "tsq": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/C0.tsq",
+    "tsr": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/C0.tsr"
+  },
+  "implementations": {
+    "A": {
+      "logs": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/A_started.txt",
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/A_stdout.txt",
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/A_time.txt"
+      ],
+      "program": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/census_stream.py",
+      "receipt": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/receipt_A.json"
+    },
+    "B": {
+      "logs": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/B_started.txt",
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/B_stdout.txt",
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/B_time.txt"
+      ],
+      "program": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/census_sql.py",
+      "receipt": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/receipt_B.json"
+    }
+  },
+  "inventory_preregistered": false,
+  "objects": [
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/stage2_config"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "configuration",
+      "route": "family",
+      "sha256": "010f54e77e302bd16e649c6078916f1b1691e88a4915a080db0d2f8017c14024",
+      "size": 4063
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/openssl-path.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "02ef01909606a02fb77d57f30fed6774abf84629c857da94af9828f29782e296",
+      "size": 20
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/alphamissense"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "upstream_product",
+      "route": "family",
+      "sha256": "0516cfd71c0767ac8f9c469252d429000e94e02c008b6e3a46d4b4646fcd3475",
+      "size": 642961469
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/stage2_receipt"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "receipt",
+      "route": "family",
+      "sha256": "09ebd677fc65830d8eb8247f4476281566788a56ec4f398de760f5630834cb5d",
+      "size": 10615
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/adjudication_gz"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "row_stream",
+      "route": "family",
+      "sha256": "163b7fefeda9023de7cd3cdffde651eb2bb8dd262f7dc52792a7789450740465",
+      "size": 3770574
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/root-as-used.pem",
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/trusted-root.pem"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "trust_anchor",
+      "route": "repository",
+      "sha256": "1863f05c96e2f53a01a80dcdee40dacafe0cd6b6a73b26082cca31fc23a5c835",
+      "size": 2878
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/package/members/census_sql.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/census_sql.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "1e86a3707b30a878fa8ec12cf1463b8078afab075ae613a28169c631d417bc21",
+      "size": 21039
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "f5184dc512dd6d69fc5be425085d444c7ec32f18",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the 918,414 census records (one per observation, both implementations' output, byte-identical), 283,131,840 bytes; held in owner custody like Stage 2's per-row streams (Downloads, GVC_census_custody_20261130)",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "2783cc90db8141002f60d523e2939ea91bfad009c7b841ea04227f36130179cc",
+      "size": 283131840
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/package/members/census_config_production.json"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/census_config_production.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "configuration",
+      "route": "repository",
+      "sha256": "2acf07d9d47aec7eb9dddd23655223031ca2438aab8135e445dca92550732fb5",
+      "size": 2801
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "result",
+      "route": "repository",
+      "sha256": "2e5231ee96350aa9406e2a8951b534d48eab460e2997a095bcff67d8a39d7b93",
+      "size": 6434
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "e74ca03ed3d0b3e71536b9b0cdd92d6890ce40e1",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "authenticated HTTP transport metadata retained in owner custody (the C0 anchor folder's GitHub comment-creation response; withheld like the parent record's two creation responses)",
+      "reference": "",
+      "role": "registration_capture",
+      "route": "custody",
+      "sha256": "2e81fd735ea94098dd8ece648397de3b47546f873dd56b5011a9c29723572022",
+      "size": 4016
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/deviation-c0-d1/C0-D1_equivalence.txt"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "2f86fe054adba740c3d12121930182042f81d5cffe9121211e78e5232c23ca3e",
+      "size": 1321
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/v32_pc_transcripts"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "upstream_product",
+      "route": "family",
+      "sha256": "34a37d17b102eb3769fe3ce7556c2f1e5d2b1560bbb39eea764f183cc8256b0f",
+      "size": 42943152
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "3078201a0cb8433bf739768d6e45ab80fa757d41",
+      "members": [],
+      "named_by": [
+        "C0:/authority/owner_ruling_2026-11-30_decision_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the owner's ruling of 2026-11-30 that authorised the census (C0 /authority); an owner decision file, held in owner custody",
+      "reference": "",
+      "role": "protocol",
+      "route": "custody",
+      "sha256": "3bebb5f6c0aca1cbcde2a27e28c9a4b11753e03c083a59e079196be9c33c72d9",
+      "size": 52032
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/openssl-version.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "3dddbb963de0dd1ae91f721d7881270a239dc3c44f44852f533a2ac06998651d",
+      "size": 721
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/manifest.sha256"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "3e52aed62cbde71bf7f4c609841afcb6a715800763e6dabfc8b0a2a15bdc56f4",
+      "size": 65
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/package/members/reconcile.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/reconcile.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "3f5d03ff85855841a3d51a154b1bb1df923d806780e4ad90b5225dfba091a7a5",
+      "size": 9838
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "215c0e8433a4fe6b18b3c5695c28b0ec098e4d88",
+      "members": [],
+      "named_by": [
+        "C0:/authority/owner_ruling_2026-11-30_integrated_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the owner's integrated ruling of 2026-11-30 that C0 cites (C0 /authority); an owner decision file, held in owner custody",
+      "reference": "",
+      "role": "protocol",
+      "route": "custody",
+      "sha256": "410b97659747a14862cbea82a8ed6dbfb45685dbe5b23e42cd28e37c48c19da4",
+      "size": 248483
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/package/members/mutation_census.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/mutation_census.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "48c4d9af96b3e82eeacce1defc57d1b3ae5eaac19dbe874a9232d10ab3e2b2ff",
+      "size": 5195
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/deviation-c0-d1/reconcile.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "5465c48e9ded71ae2c49cd835d771f6ffbc657c4be3c6a966baffaf9c8a61b26",
+      "size": 10196
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/receipt_A.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "5dfbe8fc2615f7077b2fc1fba52d0755eb0d65e828c7ed6f6ee7eeb1f66ab467",
+      "size": 972
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/B_stdout.txt"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "log",
+      "route": "repository",
+      "sha256": "6040446bb033895f5a463f1d89f924632eda1301789244a73132eb3b8ee30c9d",
+      "size": 438
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/c0-pre-anchor-check.json"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "65e8549a8e621839a1a1344d10df8b99dee795cf9910c14288902de1b54ed7a1",
+      "size": 422
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/B_started.txt"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "log",
+      "route": "repository",
+      "sha256": "6a60ac456af16cfda8b29632da1cde2d0b9668eb137de631be7821a9c2a36148",
+      "size": 42
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/package/members/tests~1test_census.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/tests/test_census.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "6e93f10153cf0b6d623ca8c7773d6dc1c9b9d80d5fc730a8eeb339e7ba52bfe6",
+      "size": 14210
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/receipt_B.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "receipt",
+      "route": "repository",
+      "sha256": "6fde21d1a1fac397004d81236711588047fa7e7b9073d4c784cfa7b076f6265a",
+      "size": 431
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/parent/f1_manifest_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "freeze",
+      "route": "family",
+      "sha256": "73ad951ff4848741c717cbdbcb568e73029b352182ef9504432e473c19e38990",
+      "size": 17509
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/A_started.txt"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "log",
+      "route": "repository",
+      "sha256": "75b6fdcd0fddfff40162292fb4e49e184afc1d2022a98798153419e8000fce93",
+      "size": 42
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/C0.tsr"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "timestamp_reply",
+      "route": "repository",
+      "sha256": "77b55fe6d150244ce2a0959cb21e940db19cdb7d501f5b3805c043264abeb05a",
+      "size": 4644
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "a06bcd2157f5aab7a9ea6acf1df5595fb299b9bd",
+      "members": [],
+      "named_by": [],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "implementation B's list of the 19,233 transcripts of the AlphaMissense canonical product, derived from the upstream product; held in owner custody (Downloads, GVC_census_custody_20261130)",
+      "reference": "",
+      "role": "derived_product",
+      "route": "custody",
+      "sha256": "839a8551dbc4dfdfafa9c4bd92276c58a61db55b403989425f692873898d0428",
+      "size": 443811
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/adjudication"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "row_stream",
+      "route": "family",
+      "sha256": "85872ef91a41408710fac684404a9467512b26833660efa5845997bfe8ce9802",
+      "size": 69872695
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/freezes/C0_GVC-AM-NSR-CENSUS-1130.json"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "freeze",
+      "route": "repository",
+      "sha256": "85889cf5c860e14ee7d826071a6d457f9963c60f3354223bd0bc546c75faf466",
+      "size": 6421
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/observation_manifest"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "row_stream",
+      "route": "family",
+      "sha256": "88229ae7f9f999e699b58a7b3a10afbc91ba368e8694484e3dae44099827084a",
+      "size": 189236657
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/b_n.tsv"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "derived_product",
+      "route": "repository",
+      "sha256": "8b101cba939d9480e843736fe32cf2985926463606fe1b032fc28ac3bec09dc6",
+      "size": 11
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/parent/f1_tsr_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "timestamp_reply",
+      "route": "family",
+      "sha256": "916b92efe63ceb1438b573d3750bd6519d183fac766d6bf999f5ae3b3003a2ce",
+      "size": 4642
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/package/members/record_multiset.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/record_multiset.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "94ca5cf95f4b70e07901e24ff86615c781280d5c62c467f0ed4c77ca8ac58484",
+      "size": 1784
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/freeze-anchor-verify.json"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "9773f7bb925cdc5e40d8c3b75b3792ef32cb996e50d78fef2dc86e639170d384",
+      "size": 1249
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/evidence"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "row_stream",
+      "route": "family",
+      "sha256": "99df0e491c98725d869ce5c57cf7468c4d95eec3988baa32f0f82016cda6614a",
+      "size": 661376722
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/package/members/mutation_run.txt"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/mutation_run.txt"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "log",
+      "route": "repository",
+      "sha256": "9afef312b4d1adf86f131354e2f5fa59562edfbbacaab4540d0ca21d950d842a",
+      "size": 2361
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "git_blob_sha1": "3027cad3ab627493a851f5a274c46701818cafe5",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/observation_manifest_gz"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "the gzip form of Stage 1's observation manifest (the decompressed manifest is inventoried in the parent record); held in owner custody (Downloads, GVC_aq_stage1_20261129T055543Z)",
+      "reference": "",
+      "role": "row_stream",
+      "route": "custody",
+      "sha256": "9cd5515e9bee7817d00e68ec0ee8362bdfda55702a45ebacacd24b2402038ea7",
+      "size": 22227231
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/B_time.txt"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "log",
+      "route": "repository",
+      "sha256": "a0a00f231fddd6308d32871ed04cf9b7f55b66d3db7eac8bfff848f73ca12618",
+      "size": 46
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/token-details.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "a1baebe5da7d3f15373a5feabefaec2b882ebba0b37a794c5de239c96e8dea04",
+      "size": 716
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/root.der"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "trust_anchor",
+      "route": "repository",
+      "sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+      "size": 2051
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/A_stdout.txt"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "log",
+      "route": "repository",
+      "sha256": "a95fcc638f51c33d5a5a76c288b419a0695f3d5ade4b674dc6f828cc73cc5fae",
+      "size": 979
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/request-details.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "ab8bca1bebf3cadfccbd5ebdf8764a52f15728853de463c0260e0a748737223f",
+      "size": 301
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/crosswalk"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "derived_product",
+      "route": "family",
+      "sha256": "bd102f6c14d84567253c06f274cdfe3e9f8ee13222a97d7f56e142b0326a5dbe",
+      "size": 6158178
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/github-comment-registration-7285226239.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "registration_capture",
+      "route": "repository",
+      "sha256": "bf825d2f551556db01c1a7e89577cf5a7852fc3e905236141c0fa5427b80b174",
+      "size": 297
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/package/members/tests~1census_fixture.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/tests/census_fixture.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "test",
+      "route": "repository",
+      "sha256": "c0d4eaac9adf6d82f09a528d3efb9be1db825117c986fe48d1b3e77a9d879105",
+      "size": 6948
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/http-status.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "c11e3f4837efde2441e23a7b9da02131f53bf59fddeb7147c4ab81afe400460f",
+      "size": 4
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/R_stdout.txt"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "log",
+      "route": "repository",
+      "sha256": "c421ddceb99e70caaeecf3ce707cf388dd110889a11ab9815f0dcc061661b062",
+      "size": 103
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/submitted-at-utc.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "c6bcb8800f5c28e06d41cf1a2c813f994bff1a83346cc43bd6383ccf15760b82",
+      "size": 21
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/comment-body.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "registration_capture",
+      "route": "repository",
+      "sha256": "c77ef1de714e74c4754d1462a2161fe03ab54690d4c5336a8e51b1e7d95ca415",
+      "size": 625
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/curl-version.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "cbb385b1385618d7e105c885f73ce5782bc64b86b9a9b239ae0422397df8e152",
+      "size": 470
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/v32_translations"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "upstream_product",
+      "route": "family",
+      "sha256": "cfc212cfa28022ec4a31e04e9b4377b04a6d1fc13343afb7fc9f651f82954704",
+      "size": 11643034
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/verify-manifest.txt",
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/verify-request.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "d3f8f3445b2b06c195c47c3c133e80ca2be42da7e469562eaa1187f40aa45d67",
+      "size": 92
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/package/members/census_stream.py"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/census_stream.py"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "code",
+      "route": "repository",
+      "sha256": "d5a784c22c689bce202bd2a1e7fb7d6877ae078bec1f790cb4389d08a3689cb4",
+      "size": 15908
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/stage2_py"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "code",
+      "route": "family",
+      "sha256": "d7a52d4d41a06c416991ac292823e61e61e42d73673829492fae7f2b52fb0f57",
+      "size": 39210
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/v32_gtf"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "upstream_product",
+      "route": "family",
+      "sha256": "da9dc827e9a111c9bde60c55f55b7d37ffebc4649fc01f0745a670240e939ed4",
+      "size": 43097815
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/package/members/test_run.txt"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/test_run.txt"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "log",
+      "route": "repository",
+      "sha256": "dc2164713512ae1185882dd325b49744ab842dfd5be5a27fa3908127b29726f3",
+      "size": 2150
+    },
+    {
+      "dated": "",
+      "disclosure": "hash_only_public",
+      "members": [],
+      "named_by": [
+        "C0:/inputs/evidence_gz"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "row_stream",
+      "route": "family",
+      "sha256": "dd2c31e60067c69c12e56d6c015007464120464e291cf524e6ace3d02e55ac8c",
+      "size": 39685628
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/python-version.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "e0eb4603f9d93305110e89b4e9c46b0d16b76b6c092987e60de2ef9af16c8904",
+      "size": 84
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/implementations/A_time.txt"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "log",
+      "route": "repository",
+      "sha256": "e5e0b50682fba398d27e832f707a6fc096a704070e11e73adb3172ecae598ae1",
+      "size": 42
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/receipt-sha256.txt"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "anchor_capture",
+      "route": "repository",
+      "sha256": "ea963fb86acaf89489d7760b9e2a32a468586ea93d3fc8e0863ad93680b7d5dd",
+      "size": 1456
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/package/members/PROTOCOL.md",
+        "C0:/protocol/PROTOCOL.md"
+      ],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/PROTOCOL.md"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "protocol",
+      "route": "repository",
+      "sha256": "ee17ecaba120e2cbafcf9eb01feba0efd6193c409dddf7ebf6e9e011be059f32",
+      "size": 10943
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/C0.tsq"
+      ],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "timestamp_request",
+      "route": "repository",
+      "sha256": "f3097f06be13bc259b52621328dc3ffcafeb2a63c871841c214be2ce0fb3628d",
+      "size": 70
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/parent/f0_manifest_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "freeze",
+      "route": "family",
+      "sha256": "f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d",
+      "size": 8753
+    },
+    {
+      "dated": "",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [
+        "C0:/parent/f0_tsr_sha256"
+      ],
+      "paths": [],
+      "provenance": [
+        "captured_from_external_tool",
+        "imported_from_staging"
+      ],
+      "reason": "inventoried, with its disposition and route, in the parent record REC-61d096aaf39043cda3a450d1a5ee1251 (one disposition per object across the family)",
+      "reference": "REC-61d096aaf39043cda3a450d1a5ee1251",
+      "role": "timestamp_reply",
+      "route": "family",
+      "sha256": "faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7",
+      "size": 4643
+    },
+    {
+      "dated": "2026-11-30",
+      "disclosure": "public_verbatim",
+      "members": [],
+      "named_by": [],
+      "paths": [
+        "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/R_time.txt"
+      ],
+      "provenance": [
+        "imported_from_staging"
+      ],
+      "reason": "",
+      "reference": "",
+      "role": "log",
+      "route": "repository",
+      "sha256": "fd5e592f7a76880500c0c4fe6642030fdd4150f8cb5a73e728d67851d5e1a301",
+      "size": 44
+    }
+  ],
+  "parent": {
+    "f1_manifest_sha256": "73ad951ff4848741c717cbdbcb568e73029b352182ef9504432e473c19e38990",
+    "record": "REC-61d096aaf39043cda3a450d1a5ee1251"
+  },
+  "ratios": [
+    {
+      "decimals": 5,
+      "denominator": "pop",
+      "denominator_population": "historically supported nuclear observations whose target transcript has no publisher row at the allele",
+      "display": "99.97357%",
+      "id": "explanatory_fraction",
+      "numerator": "no_counterpart",
+      "numerator_population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, no canonical counterpart",
+      "statement": "No canonical counterpart, among no_source_row observations"
+    },
+    {
+      "decimals": 5,
+      "denominator": "parent_supported",
+      "denominator_population": "historically supported nuclear observations (arm 00 reached a publisher row)",
+      "display": "25.95176%",
+      "id": "absence_burden",
+      "numerator": "pop",
+      "numerator_population": "historically supported nuclear observations whose target transcript has no publisher row at the allele",
+      "statement": "no_source_row, among historically supported nuclear observations"
+    },
+    {
+      "decimals": 5,
+      "denominator": "parent_supported",
+      "denominator_population": "historically supported nuclear observations (arm 00 reached a publisher row)",
+      "display": "25.94490%",
+      "id": "counterpart_burden",
+      "numerator": "no_counterpart",
+      "numerator_population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, no canonical counterpart",
+      "statement": "No canonical counterpart, among historically supported nuclear observations"
+    },
+    {
+      "decimals": 5,
+      "denominator": "pop",
+      "denominator_population": "historically supported nuclear observations whose target transcript has no publisher row at the allele",
+      "display": "0.59980%",
+      "id": "other_gene_share",
+      "numerator": "other_gene_only",
+      "numerator_population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, no canonical counterpart, other gene only",
+      "statement": "Other gene only, among no_source_row observations"
+    },
+    {
+      "decimals": 5,
+      "denominator": "parent_supported",
+      "denominator_population": "historically supported nuclear observations (arm 00 reached a publisher row)",
+      "display": "0.15566%",
+      "id": "other_gene_burden",
+      "numerator": "other_gene_only",
+      "numerator_population": "historically supported nuclear observations whose target transcript has no publisher row at the allele, no canonical counterpart, other gene only",
+      "statement": "Other gene only, among historically supported nuclear observations"
+    },
+    {
+      "decimals": 5,
+      "denominator": "parent_lost",
+      "denominator_population": "historically supported nuclear observations that lose support in arm 01",
+      "display": "95.81913%",
+      "id": "loss_coverage",
+      "numerator": "pop",
+      "numerator_population": "historically supported nuclear observations whose target transcript has no publisher row at the allele",
+      "statement": "Parent support losses covered by this census"
+    }
+  ],
+  "reconciliation": {
+    "frozen_program": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/package/reconcile.py",
+    "logs": [
+      "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/R_stdout.txt",
+      "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/R_time.txt"
+    ],
+    "program_used": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/deviation-c0-d1/reconcile.py",
+    "result": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/reconciliation/result_20261130.json"
+  },
+  "record_id": "REC-2cb5d60494664529ab711816d589d1a4",
+  "report": "docs/measurements/MEASUREMENT_2026-11-30_no-source-row-census.md",
+  "role": "execution_measurement",
+  "schema": "gvc.preregistered-census-record",
+  "schema_version": 1,
+  "study": "GVC-AM-NSR-CENSUS-1130",
+  "trust_anchor": {
+    "fingerprint_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+    "root_der": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/root.der",
+    "root_pem": "records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/c0-anchor/trusted-root.pem"
+  }
+}

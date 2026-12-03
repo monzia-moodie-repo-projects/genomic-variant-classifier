@@ -1,3 +1,59 @@
+## 2026-12-03 (tests, documentation) -- the census record's live runs on a runner without the analysis sandbox (revision 2)
+
+Pull request #94's two pytest checks failed on 2026-12-03: both live runs of the 17 frozen census tests stopped with
+`ModuleNotFoundError: No module named 'locus_plan'` (Python 3.11 and 3.12 alike; 9,902 other tests passed). The parent's frozen
+Stage 2 fixture, which the census fixture imports, names three paths of the analysis sandbox -- revision 4's planner, the aj
+package and the A4 adjudication -- and GitHub's runner has no sandbox. Every earlier run, the CI-shaped rehearsal included, ran
+where those paths existed. Reproduced exactly with the sandbox hidden in a private mount namespace (2 failed, 18 passed).
+
+- `tests/unit/test_preregistered_census_record.py`: the live runs' temporary copy points the three paths at the parent record's
+  published files (`artifacts/revision4`, `artifacts/crosswalk`, `artifacts/a4/adjudication.py`), each line replaced exactly
+  once and byte for byte; Stage 2 still imports the aj package and the adjudication only at its own pins. New test (+1, every
+  platform): no file the live run executes names a sandbox path, the planner has the parent manifest's F1 digest, and the aj
+  package and the adjudication equal Stage 2's pins (read without executing Stage 2). With the relocation removed it fails.
+- The reader guide: a dated reproducibility observation (2026-12-03), and the deviation section's sentence on the live runs
+  corrected (four sandbox paths are relocated, not one).
+- `docs/ROADMAP.md`, README badge, `tests/EXPECTED_SUITE_SIZE`: 9,964 -> 9,965 collected (+1 / -0). The record's frozen bytes
+  are unchanged.
+
+## 2026-12-02 (code, tests, records, documentation) -- the no_source_row census evidence record (Delivery 1)
+
+Built on main c403615d (pull request #93 merged; tree dde66c60). Owner decision of 2026-12-02 (decision file SHA-256
+ed6f3838...), Delivery 1: publish the completed census GVC-AM-NSR-CENSUS-1130 once, with the two ROADMAP corrections. No
+source, policy, deployment, feature, admission or production input changes; no score was read; scientific fitting and aa.3
+stay closed.
+
+- `src/genomic_variant_classifier/repository_records/preregistered_census.py` (new): the census profile, schema
+  `gvc.preregistered-census-record/1`, dispatched by `parse_study_record` from the manifest's declared schema (never inferred
+  from which parts are present). Required parts, each a stage of `verify`: one C0 anchor (RFC 3161 token verified offline
+  against its request, the C0 bytes and the published root; A started after it); implementations A and B (each receipt names a
+  C0 package member by digest, no score column decoded, both name the same records); one reconciliation (closed, controls
+  pass, 0 differences, C0's frozen populations); deviations (the producing program is the frozen one or exactly one declared
+  deviation's, whose line difference is re-measured, whose equivalence witness cites both programs, and whose full digest the
+  merged report quotes); deleted intermediates by their recorded identity only; a `family` route resolving in the parent
+  record (one disposition per object across the family); claims read from C0, the result, a receipt, the report or a
+  verified claim of the parent record (whose F1 digest C0 commits).
+- `preregistered_study.py`: the object contract takes its freeze order, pointer grammar and routes from class attributes
+  (the F0/F1 values unchanged), and stage 1 is the shared `read_published`. The F0/F1 record parses, verifies and refuses as
+  before.
+- `records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/` (new): 47 artifacts (C0, the C0 anchor
+  folder less its GitHub creation response, the 11 package members at C0's digests, A's and B's receipts and run logs, the
+  result and its log, C0-D1 and its equivalence witness) and a manifest of 68 objects (45 published, 6 custody, 17 resolved in
+  the parent record), 45 claims, 6 ratios (the owner's denominator table: 99.97357%, 25.95176%, 25.94490%, 0.59980%, 0.15566%,
+  95.81913%), 22 closures and 6 chronology events. B's records file (byte-identical to A's) and B's SQLite database are recorded
+  as deleted; the database only by the prefix `3ad70d8a`, which is all that was ever recorded. The 918,414 records (283,131,840
+  bytes), previously only in the analysis sandbox, were copied to owner custody on 2026-12-02 and verified there.
+- `docs/measurements/MEASUREMENT_2026-11-30_no-source-row-census.md`: the merged measurement, byte for byte as delivered on
+  2026-11-30. `docs/measurements/MEASUREMENT_2026-12-02_no-source-row-census-evidence-record-reader-guide.md` (new): what the
+  record holds and requires, C0-D1's provenance, the deleted intermediates, the result at the right scale, the dated
+  observation on the parent's frozen Stage 2 genome-receipt check, and the claims table rendered from the record.
+- `.gitignore`: preregistered-study artifacts are evidence whatever their extension (B's `b_n.tsv` would have been dropped by
+  `*.tsv`), the narrow rule the C2 qualification evidence already has.
+- `docs/ROADMAP.md` v17: the census row (completed 2026-11-30 under C0, C0-D1 disclosed; next the release-transfer census, T0
+  anchored, T1 next, execution separately authorized) and set bj MERGED AND VERIFIED at c403615d. README badge,
+  `tests/EXPECTED_SUITE_SIZE`: 9,941 -> 9,964 collected (+23 / -0): `tests/unit/test_preregistered_census_record.py` +20 (the
+  four decisive tests, the live census runs under both programs, the refusals), `tests/unit/test_gitattributes_contract.py` +3.
+
 ## 2026-12-02 (code, tests, documentation) -- set bj: issue #27 the decision register; the set-ay replay record; C2 maintenance
 
 Built on main 4f8030a9 (pull request #92 merged). Owner decision of 2026-12-02 on issue #27 (decision file SHA-256 9480b75a...):

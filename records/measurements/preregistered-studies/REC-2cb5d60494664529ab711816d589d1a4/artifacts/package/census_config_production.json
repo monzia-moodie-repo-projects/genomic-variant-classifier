@@ -1,0 +1,43 @@
+{
+ "author": "Monzia Moodie",
+ "paths": {
+  "adjudication_module": "/tmp/claude-0/s1x/an/a4/adjudication.py",
+  "aj_package_dir": "/tmp/claude-0/s1x/aj/pkg",
+  "alphamissense": "/tmp/claude-0/s1x/as/data/AlphaMissense_hg38.tsv.gz",
+  "canonical_segments": "/mnt/user-data/outputs/af/device/cds_segments_af.tsv",
+  "canonical_witness_json": "/tmp/claude-0/s1x/ah/data/wit/genome_witness_rows_canonical.json",
+  "canonical_witness_rows": "/tmp/claude-0/s1x/ah/data/wit/genome_witness_rows_canonical.tsv",
+  "crosswalk": "/tmp/claude-0/s1x/aj/out/build/partition_aj.tsv",
+  "observation_manifest": "/tmp/claude-0/s1x/aq/pkg/GVC_aq_stage1_20261129T055543Z/observation_manifest.jsonl.gz",
+  "stage2_config": "/tmp/claude-0/s1x/main764/records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/stage2_config.json",
+  "stage2_out": "/tmp/claude-0/s1x/as/run/out/stage2_20261129T083020Z",
+  "stage2_py": "/tmp/claude-0/s1x/main764/records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251/artifacts/stage2/stage2.py",
+  "stage2_receipt": "/tmp/claude-0/s1x/as/run/out/stage2_20261129T083020Z/stage2_receipt.json",
+  "v32_gtf": "/mnt/user-data/uploads/Downloads/gencode.v32.annotation.gtf.gz",
+  "v32_pc_transcripts": "/mnt/user-data/uploads/Downloads/gencode.v32.pc_transcripts.fa.gz",
+  "v32_translations": "/tmp/claude-0/s1x/ah/data/gencode.v32.pc_translations.fa.gz"
+ },
+ "pins": {
+  "adjudication": "85872ef91a41408710fac684404a9467512b26833660efa5845997bfe8ce9802",
+  "adjudication_gz": "163b7fefeda9023de7cd3cdffde651eb2bb8dd262f7dc52792a7789450740465",
+  "alphamissense": "0516cfd71c0767ac8f9c469252d429000e94e02c008b6e3a46d4b4646fcd3475",
+  "am_data_rows": 71697556,
+  "crosswalk": "bd102f6c14d84567253c06f274cdfe3e9f8ee13222a97d7f56e142b0326a5dbe",
+  "evidence": "99df0e491c98725d869ce5c57cf7468c4d95eec3988baa32f0f82016cda6614a",
+  "evidence_gz": "dd2c31e60067c69c12e56d6c015007464120464e291cf524e6ace3d02e55ac8c",
+  "expected": {
+   "NC": 731043,
+   "PC": 138188,
+   "POP": 49183
+  },
+  "observation_manifest": "88229ae7f9f999e699b58a7b3a10afbc91ba368e8694484e3dae44099827084a",
+  "observation_manifest_gz": "9cd5515e9bee7817d00e68ec0ee8362bdfda55702a45ebacacd24b2402038ea7",
+  "stage2_config": "010f54e77e302bd16e649c6078916f1b1691e88a4915a080db0d2f8017c14024",
+  "stage2_py": "d7a52d4d41a06c416991ac292823e61e61e42d73673829492fae7f2b52fb0f57",
+  "stage2_receipt": "09ebd677fc65830d8eb8247f4476281566788a56ec4f398de760f5630834cb5d",
+  "v32_gtf": "da9dc827e9a111c9bde60c55f55b7d37ffebc4649fc01f0745a670240e939ed4",
+  "v32_pc_transcripts": "34a37d17b102eb3769fe3ce7556c2f1e5d2b1560bbb39eea764f183cc8256b0f",
+  "v32_translations": "cfc212cfa28022ec4a31e04e9b4377b04a6d1fc13343afb7fc9f651f82954704"
+ },
+ "study": "GVC-AM-NSR-CENSUS-1130"
+}

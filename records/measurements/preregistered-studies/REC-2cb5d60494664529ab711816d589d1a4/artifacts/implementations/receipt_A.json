@@ -1,0 +1,30 @@
+{
+ "am_columns_8_10_decoded": false,
+ "am_data_rows": 71697556,
+ "author": "Monzia Moodie",
+ "binder_products_sealed": 10937,
+ "binder_seal_refusals": 0,
+ "product_transcripts": 19233,
+ "python": "3.13.18",
+ "records": "records_A.jsonl",
+ "records_sha256": "2783cc90db8141002f60d523e2939ea91bfad009c7b841ea04227f36130179cc",
+ "schema": "gvc.census.nsr-receipt-A/1",
+ "script_sha256": "d5a784c22c689bce202bd2a1e7fb7d6877ae078bec1f790cb4389d08a3689cb4",
+ "seconds": 245.273,
+ "tally": {
+  "NC|no_rows_at_allele|-": 731043,
+  "PC|exact_row_present|-": 138188,
+  "POP|allele_absent_at_site|stop_gained": 1,
+  "POP|allele_absent_at_site|synonymous": 1,
+  "POP|no_counterpart|other_gene_only": 295,
+  "POP|no_counterpart|same_gene_other_transcript": 48875,
+  "POP|site_absent_on_transcript|initiation_codon": 1,
+  "POP|site_absent_on_transcript|outside_cds": 7,
+  "POP|site_absent_on_transcript|synonymous": 3
+ },
+ "units": {
+  "NC": 731043,
+  "PC": 138188,
+  "POP": 49183
+ }
+}

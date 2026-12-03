@@ -1,0 +1,134 @@
+{
+ "amendment_numbering": "C0-A1, C0-A2, ...; never delete earlier text; each anchored before any outcome it affects",
+ "anchors": {
+  "github": "a dated comment on issue #88 holding this file's full SHA-256 and the token's SHA-256, created after the request",
+  "rfc3161": "one FreeTSA token over this file's SHA-256 (nonce on), verified against the request and the exact bytes with OpenSSL and freeze_anchor.py (c82aab2d...), under the root approved for F0 (DER SHA-256 a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc)"
+ },
+ "author": "Monzia Moodie",
+ "authority": {
+  "closed": [
+   "aa.3 (AlphaMissense score use)",
+   "scientific fitting"
+  ],
+  "open": [
+   "Q-y1"
+  ],
+  "owner_ruling_2026-11-30_decision_sha256": "3bebb5f6c0aca1cbcde2a27e28c9a4b11753e03c083a59e079196be9c33c72d9",
+  "owner_ruling_2026-11-30_integrated_sha256": "410b97659747a14862cbea82a8ed6dbfb45685dbe5b23e42cd28e37c48c19da4",
+  "sections": "3bebb5f6 section 5 and delivery order 1; 410b9765 section 53"
+ },
+ "dispositions": [
+  "no_counterpart",
+  "transcript_absent_from_product",
+  "site_absent_on_transcript",
+  "allele_absent_at_site",
+  "exact_row_present"
+ ],
+ "execution": {
+  "environment": "analysis sandbox: Python 3.13.18, SQLite 3.53.1, mawk",
+  "order": [
+   "anchor C0 (RFC 3161 token, then the dated comment on issue #88)",
+   "implementation A",
+   "implementation B",
+   "reconcile.py"
+  ],
+  "score_bearing_reads": "none: AlphaMissense columns 8-10 are never decoded; no Run 15 metadata is opened"
+ },
+ "freeze": "C0",
+ "hypotheses": {
+  "E1": "within no_counterpart, same_gene_other_transcript exceeds other_gene_only (reported regardless)",
+  "E2": "descriptive split between transcript coverage and product domain",
+  "H1": "exact_row_present = 0 in POP",
+  "H2": "transcript_absent_from_product = 0",
+  "H3": "no POP unit has reason missense"
+ },
+ "inputs": {
+  "adjudication": "85872ef91a41408710fac684404a9467512b26833660efa5845997bfe8ce9802",
+  "adjudication_gz": "163b7fefeda9023de7cd3cdffde651eb2bb8dd262f7dc52792a7789450740465",
+  "alphamissense": "0516cfd71c0767ac8f9c469252d429000e94e02c008b6e3a46d4b4646fcd3475",
+  "am_data_rows": 71697556,
+  "crosswalk": "bd102f6c14d84567253c06f274cdfe3e9f8ee13222a97d7f56e142b0326a5dbe",
+  "evidence": "99df0e491c98725d869ce5c57cf7468c4d95eec3988baa32f0f82016cda6614a",
+  "evidence_gz": "dd2c31e60067c69c12e56d6c015007464120464e291cf524e6ace3d02e55ac8c",
+  "observation_manifest": "88229ae7f9f999e699b58a7b3a10afbc91ba368e8694484e3dae44099827084a",
+  "observation_manifest_gz": "9cd5515e9bee7817d00e68ec0ee8362bdfda55702a45ebacacd24b2402038ea7",
+  "stage2_config": "010f54e77e302bd16e649c6078916f1b1691e88a4915a080db0d2f8017c14024",
+  "stage2_py": "d7a52d4d41a06c416991ac292823e61e61e42d73673829492fae7f2b52fb0f57",
+  "stage2_receipt": "09ebd677fc65830d8eb8247f4476281566788a56ec4f398de760f5630834cb5d",
+  "v32_gtf": "da9dc827e9a111c9bde60c55f55b7d37ffebc4649fc01f0745a670240e939ed4",
+  "v32_pc_transcripts": "34a37d17b102eb3769fe3ce7556c2f1e5d2b1560bbb39eea764f183cc8256b0f",
+  "v32_translations": "cfc212cfa28022ec4a31e04e9b4377b04a6d1fc13343afb7fc9f651f82954704"
+ },
+ "known_prior_results": "PROTOCOL.md section 9",
+ "package": {
+  "folder": "GVC_az_C0_package_20261130",
+  "members": {
+   "PROTOCOL.md": "ee17ecaba120e2cbafcf9eb01feba0efd6193c409dddf7ebf6e9e011be059f32",
+   "census_config_production.json": "2acf07d9d47aec7eb9dddd23655223031ca2438aab8135e445dca92550732fb5",
+   "census_sql.py": "1e86a3707b30a878fa8ec12cf1463b8078afab075ae613a28169c631d417bc21",
+   "census_stream.py": "d5a784c22c689bce202bd2a1e7fb7d6877ae078bec1f790cb4389d08a3689cb4",
+   "mutation_census.py": "48c4d9af96b3e82eeacce1defc57d1b3ae5eaac19dbe874a9232d10ab3e2b2ff",
+   "mutation_run.txt": "9afef312b4d1adf86f131354e2f5fa59562edfbbacaab4540d0ca21d950d842a",
+   "reconcile.py": "3f5d03ff85855841a3d51a154b1bb1df923d806780e4ad90b5225dfba091a7a5",
+   "record_multiset.py": "94ca5cf95f4b70e07901e24ff86615c781280d5c62c467f0ed4c77ca8ac58484",
+   "test_run.txt": "dc2164713512ae1185882dd325b49744ab842dfd5be5a27fa3908127b29726f3",
+   "tests/census_fixture.py": "c0d4eaac9adf6d82f09a528d3efb9be1db825117c986fe48d1b3e77a9d879105",
+   "tests/test_census.py": "6e93f10153cf0b6d623ca8c7773d6dc1c9b9d80d5fc730a8eeb339e7ba52bfe6"
+  }
+ },
+ "parent": {
+  "f0_manifest_sha256": "f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d",
+  "f0_tsr_sha256": "faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7",
+  "f1_anchor_folder": "GVC_F1_anchor_20261129T122334Z",
+  "f1_manifest_sha256": "73ad951ff4848741c717cbdbcb568e73029b352182ef9504432e473c19e38990",
+  "f1_tsr_sha256": "916b92efe63ceb1438b573d3750bd6519d183fac766d6bf999f5ae3b3003a2ce",
+  "record": "REC-61d096aaf39043cda3a450d1a5ee1251",
+  "repository_main": "764baeabf328c5c16a4b38fd7efcb23d0726dd91",
+  "study": "GVC-SHADOW-RUN15-0606"
+ },
+ "populations": {
+  "NC": 731043,
+  "PC": 138188,
+  "POP": 49183
+ },
+ "protocol": {
+  "PROTOCOL.md": "ee17ecaba120e2cbafcf9eb01feba0efd6193c409dddf7ebf6e9e011be059f32"
+ },
+ "question_order": [
+  "Q1 counterpart: canonical crosswalk publisher transcripts whose v50 image is the target",
+  "Q2 transcript: counterparts with a row anywhere in the product",
+  "Q3 site: counterparts with a row at (contig, position)",
+  "Q4 allele: counterparts with a row at (contig, position, reference, alternate)"
+ ],
+ "reasons": {
+  "no_counterpart": [
+   "same_gene_other_transcript",
+   "gene_unresolved",
+   "other_gene_only",
+   "no_rows_at_allele"
+  ],
+  "site_and_allele": [
+   "missense",
+   "synonymous",
+   "stop_gained",
+   "initiation_codon",
+   "stop_codon",
+   "terminal_or_partial_codon",
+   "outside_cds",
+   "ref_base_mismatch",
+   "unsealable",
+   "counterparts_disagree"
+  ]
+ },
+ "reports": "PROTOCOL.md section 7",
+ "schema": "gvc.census.freeze/1",
+ "stop_rules": [
+  "a population count other than the frozen one stops before any record is written",
+  "any primary-key difference between implementations A and B leaves the census not closed",
+  "any positive- or negative-control failure leaves the census not closed",
+  "an exact_row_present POP unit (H1 falsified) leaves the census not closed",
+  "no summary is reported as a finding while the census is not closed"
+ ],
+ "study": "GVC-AM-NSR-CENSUS-1130",
+ "title": "Score-free census of the 49,183 no_source_row observations of GVC-SHADOW-RUN15-0606: protocol freeze before any census outcome is derived"
+}

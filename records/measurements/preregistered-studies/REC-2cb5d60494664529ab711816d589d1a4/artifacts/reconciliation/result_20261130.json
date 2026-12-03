@@ -1,0 +1,232 @@
+{
+ "author": "Monzia Moodie",
+ "controls": {
+  "NC_rows_at_allele_present": 0,
+  "NC_units": 731043,
+  "NC_unreconciled": 0,
+  "PC_consequence_not_missense": 0,
+  "PC_exact_rows_not_the_adjudicated_row": 0,
+  "PC_not_exact_row_present": 0,
+  "PC_units": 138188,
+  "PC_unreconciled": 0
+ },
+ "controls_pass": true,
+ "inputs": {
+  "records_A_sha256": "2783cc90db8141002f60d523e2939ea91bfad009c7b841ea04227f36130179cc",
+  "records_B_sha256": "2783cc90db8141002f60d523e2939ea91bfad009c7b841ea04227f36130179cc"
+ },
+ "population": {
+  "by_class": {
+   "allele_absent_at_site|stop_gained": 1,
+   "allele_absent_at_site|synonymous": 1,
+   "no_counterpart|other_gene_only": 295,
+   "no_counterpart|same_gene_other_transcript": 48875,
+   "site_absent_on_transcript|initiation_codon": 1,
+   "site_absent_on_transcript|outside_cds": 7,
+   "site_absent_on_transcript|synonymous": 3
+  },
+  "by_disposition": {
+   "allele_absent_at_site": 2,
+   "exact_row_present": 0,
+   "no_counterpart": 49170,
+   "site_absent_on_transcript": 11,
+   "transcript_absent_from_product": 0
+  },
+  "by_split": {
+   "test": {
+    "no_counterpart": 9344,
+    "site_absent_on_transcript": 6
+   },
+   "train": {
+    "allele_absent_at_site": 1,
+    "no_counterpart": 34762,
+    "site_absent_on_transcript": 2
+   },
+   "val": {
+    "allele_absent_at_site": 1,
+    "no_counterpart": 5064,
+    "site_absent_on_transcript": 3
+   }
+  },
+  "counterpart_states": {
+   "AM_VERSION_DIFFERS_NOT_EQUIVALENT": 7,
+   "AM_VERSION_EXACT": 6
+  },
+  "counterparts_per_unit": {
+   "0": 49170,
+   "1": 13
+  },
+  "entrants": 49183,
+  "flow": [
+   {
+    "continue": 13,
+    "entrants": 49183,
+    "excluded": 49170,
+    "excluded_as": "no_counterpart",
+    "step": "Q1 counterpart in the canonical crosswalk"
+   },
+   {
+    "continue": 13,
+    "entrants": 13,
+    "excluded": 0,
+    "excluded_as": "transcript_absent_from_product",
+    "step": "Q2 counterpart has rows in the product"
+   },
+   {
+    "continue": 2,
+    "entrants": 13,
+    "excluded": 11,
+    "excluded_as": "site_absent_on_transcript",
+    "step": "Q3 counterpart has rows at the site"
+   },
+   {
+    "continue": 0,
+    "entrants": 2,
+    "excluded": 2,
+    "excluded_as": "allele_absent_at_site",
+    "step": "Q4 counterpart has the exact allele"
+   },
+   {
+    "continue": 0,
+    "entrants": 0,
+    "excluded": 0,
+    "excluded_as": "exact_row_present",
+    "step": "located (Stage 2 is contradicted)"
+   }
+  ],
+  "hypotheses": {
+   "H1_exact_row_present": 0,
+   "H2_transcript_absent_from_product": 0,
+   "H3_missense_absent": 0
+  },
+  "reconciled": 49183,
+  "stable_id_in_crosswalk_by_disposition": {
+   "allele_absent_at_site": {
+    "true": 2
+   },
+   "exact_row_present": {},
+   "no_counterpart": {
+    "false": 49170
+   },
+   "site_absent_on_transcript": {
+    "true": 11
+   },
+   "transcript_absent_from_product": {}
+  },
+  "units_of_analysis": {
+   "allele": {
+    "units": 49183,
+    "units_by_class": {
+     "allele_absent_at_site|stop_gained": 1,
+     "allele_absent_at_site|synonymous": 1,
+     "no_counterpart|other_gene_only": 295,
+     "no_counterpart|same_gene_other_transcript": 48875,
+     "site_absent_on_transcript|initiation_codon": 1,
+     "site_absent_on_transcript|outside_cds": 7,
+     "site_absent_on_transcript|synonymous": 3
+    },
+    "units_with_mixed_classes": 0,
+    "units_with_one_class": 49183
+   },
+   "gene": {
+    "units": 3761,
+    "units_by_class": {
+     "allele_absent_at_site|stop_gained": 1,
+     "allele_absent_at_site|synonymous": 1,
+     "no_counterpart|other_gene_only": 31,
+     "no_counterpart|same_gene_other_transcript": 3726,
+     "site_absent_on_transcript|initiation_codon": 1,
+     "site_absent_on_transcript|outside_cds": 2,
+     "site_absent_on_transcript|synonymous": 2
+    },
+    "units_with_mixed_classes": 2,
+    "units_with_one_class": 3759
+   },
+   "locus": {
+    "units": 47242,
+    "units_by_class": {
+     "allele_absent_at_site|stop_gained": 1,
+     "allele_absent_at_site|synonymous": 1,
+     "no_counterpart|other_gene_only": 286,
+     "no_counterpart|same_gene_other_transcript": 46943,
+     "site_absent_on_transcript|initiation_codon": 1,
+     "site_absent_on_transcript|outside_cds": 7,
+     "site_absent_on_transcript|synonymous": 3
+    },
+    "units_with_mixed_classes": 0,
+    "units_with_one_class": 47242
+   },
+   "observation": {
+    "units": 49183,
+    "units_by_class": {
+     "allele_absent_at_site|stop_gained": 1,
+     "allele_absent_at_site|synonymous": 1,
+     "no_counterpart|other_gene_only": 295,
+     "no_counterpart|same_gene_other_transcript": 48875,
+     "site_absent_on_transcript|initiation_codon": 1,
+     "site_absent_on_transcript|outside_cds": 7,
+     "site_absent_on_transcript|synonymous": 3
+    },
+    "units_with_mixed_classes": 0,
+    "units_with_one_class": 49183
+   },
+   "target_transcript": {
+    "units": 3761,
+    "units_by_class": {
+     "allele_absent_at_site|stop_gained": 1,
+     "allele_absent_at_site|synonymous": 1,
+     "no_counterpart|other_gene_only": 31,
+     "no_counterpart|same_gene_other_transcript": 3726,
+     "site_absent_on_transcript|initiation_codon": 1,
+     "site_absent_on_transcript|outside_cds": 2,
+     "site_absent_on_transcript|synonymous": 2
+    },
+    "units_with_mixed_classes": 2,
+    "units_with_one_class": 3759
+   },
+   "transcript_consequence": {
+    "units": 49183,
+    "units_by_class": {
+     "allele_absent_at_site|stop_gained": 1,
+     "allele_absent_at_site|synonymous": 1,
+     "no_counterpart|other_gene_only": 295,
+     "no_counterpart|same_gene_other_transcript": 48875,
+     "site_absent_on_transcript|initiation_codon": 1,
+     "site_absent_on_transcript|outside_cds": 7,
+     "site_absent_on_transcript|synonymous": 3
+    },
+    "units_with_mixed_classes": 0,
+    "units_with_one_class": 49183
+   }
+  }
+ },
+ "reconciliation": {
+  "differences": [],
+  "primary_reconciled": true,
+  "records_A": 918414,
+  "records_B": 918414,
+  "records_differing": 0,
+  "records_reconciled": 918414,
+  "screen_A": [
+   918414,
+   "f44c5e2a1aa4a8c4150a102cf271f053561cf49b60201d5ee54557c6c4c4d261"
+  ],
+  "screen_B": [
+   918414,
+   "f44c5e2a1aa4a8c4150a102cf271f053561cf49b60201d5ee54557c6c4c4d261"
+  ],
+  "screen_equal": true,
+  "set_differences": {
+   "full_A_not_B": 0,
+   "full_B_not_A": 0
+  },
+  "sql_anti_joins": {
+   "full_A_not_B": 0,
+   "full_B_not_A": 0,
+   "primary_A_not_B": 0,
+   "primary_B_not_A": 0
+  }
+ },
+ "schema": "gvc.census.nsr-result/1",
+ "status": "closed"
+}
