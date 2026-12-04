@@ -1,0 +1,138 @@
+{
+ "adapter": {
+  "distinct_eligible_alleles": 4098783,
+  "grch38_rows_by_disposition": {
+   "accession_incompatible": 0,
+   "conflicting_representation": 0,
+   "contig_mt_out_of_scope": 3121,
+   "contig_out_of_scope": 2,
+   "eligible_snv": 4098783,
+   "missing_placement": 0,
+   "not_snv": 297183,
+   "primary_not_snv_legacy_snv": 0
+  },
+  "rss_mb": 871,
+  "seconds": 54.7
+ },
+ "archive": {
+  "rows_written_per_assembly": 4399089,
+  "seconds": 23.7
+ },
+ "execute": {
+  "receipt": {
+   "author": "Monzia Moodie",
+   "findings_issued": true,
+   "flow_all": {
+    "C": 630156,
+    "G": 2399710,
+    "N": 630274,
+    "S": 2411089,
+    "endpoints": {
+     "counterpart_but_no_row_given_support": {
+      "events": 118,
+      "population": 2411089,
+      "rate": "118/2411089"
+     },
+     "no_counterpart_given_no_source": {
+      "events": 630156,
+      "population": 630274,
+      "rate": "315078/315137"
+     },
+     "no_counterpart_given_support": {
+      "events": 630156,
+      "population": 2411089,
+      "rate": "630156/2411089"
+     },
+     "no_source_given_support": {
+      "events": 630274,
+      "population": 2411089,
+      "rate": "630274/2411089"
+     },
+     "no_source_given_target_and_reference": {
+      "events": 630274,
+      "population": 2399710,
+      "rate": "315137/1199855"
+     },
+     "target_and_reference_given_support": {
+      "events": 2399710,
+      "population": 2411089,
+      "rate": "2399710/2411089"
+     }
+    },
+    "other_gene_only_among_C": {
+     "events": 3321,
+     "population": 630156,
+     "rate": "1107/210052"
+    },
+    "other_gene_only_among_N": {
+     "events": 3321,
+     "population": 630274,
+     "rate": "3321/630274"
+    }
+   },
+   "outputs": {
+    "census_A/records_A.jsonl": "e8db8d82913deacab1731ae3383fb8b2bff6eadc220e789dcdf859bdb8ebcb82",
+    "census_B/records_B.jsonl": "e8db8d82913deacab1731ae3383fb8b2bff6eadc220e789dcdf859bdb8ebcb82",
+    "entry_manifest_check.json": "847dd2cb4baf6d186d19c9604e6f0c5a80fe9ac4eb7dc391d2c34ab154c5ebfb",
+    "reconcile/reconcile_result.json": "06649ed3be84a38a1b35d05827951b1702ebc1229b4cdcacb63df885d2e91adc",
+    "report.json": "1f902563364a4f0d8395b7e11743c88934695925b41493ea63e1aded7a3e0489",
+    "selected/decisions.jsonl.gz": "0d4e4320ba9d98484cc5aa81507230119b91c95c98eb35cd5918548f9ac58a0b"
+   },
+   "python": "3.12.3",
+   "reconciliation_status": "closed",
+   "schema": "gvc.transfer.run/1",
+   "selected_wrapper": "/home/claude/t1/rehearsal/selected_rehearsal_wrapper.py",
+   "step": "execute",
+   "steps": {
+    "census_A": {
+     "exit": 0,
+     "peak_rss_mb": 4808,
+     "script": "t1_census_a.py",
+     "script_sha256": "192504c5466323d6f5069907eccbf1f198e3a4b651f4d935c2c3f0d2f3da80ea",
+     "seconds": 321.5
+    },
+    "census_B": {
+     "exit": 0,
+     "peak_rss_mb": 2449,
+     "script": "t1_census_b.py",
+     "script_sha256": "d59545dbed60edc5107daa485a8196d10d529939d61ec7673e9027b462e4a675",
+     "seconds": 909.9
+    },
+    "reconcile": {
+     "exit": 0,
+     "peak_rss_mb": 1995,
+     "script": "t1_reconcile_sharded.py",
+     "script_sha256": "ea79da0055f4989f42c23222ac8302d9919975ab25f712ad855820979484d00a",
+     "seconds": 435.7
+    },
+    "report": {
+     "exit": 0,
+     "peak_rss_mb": 2827,
+     "script": "t1_report.py",
+     "script_sha256": "b9d3dbd706531536bac764d0d0a65bf650708aef261edb8f1b3336cadadf81b0",
+     "seconds": 222.4
+    },
+    "selected": {
+     "exit": 0,
+     "peak_rss_mb": 3872,
+     "script": "selected_rehearsal_wrapper.py",
+     "script_sha256": "6733aac5cab823809d42de66dc99114e4e2123f5cb4d37664f889ed8f725c686",
+     "seconds": 625.2
+    }
+   }
+  },
+  "rss_mb": 1400,
+  "seconds": 2591.8
+ },
+ "label": "REHEARSAL on historical B as a stand-in December; genome base PATCHED to REF; not a study result",
+ "prepare": {
+  "rss_mb": 871,
+  "seconds": 64.7,
+  "strata": {
+   "absent_from_both": 0,
+   "baseline_only": 2685201,
+   "split_only_reconcile": 0,
+   "split_replay": 1413582
+  }
+ }
+}

@@ -1,3 +1,34 @@
+## 2026-12-04 (study freeze, tests, documentation) -- the T1 protocol freeze published byte for byte (T1 delivery, commit 2)
+
+Owner ruling 49f93bc6 puts the protocol, code, synthetic controls and frozen manifest in the second commit of the T1 delivery;
+the placement ruling b007a8f3 (2026-12-04, decision file SHA-256 3d77d89857ac57e4ab91461c69bb4c2e8efc058efc5c9236cb1ea2eceebf5147)
+chose option (a), with the manifest BESIDE the package folder under its original name. T1 is anchored (commit 1). Nothing under
+`src/` changes; no dependency, record role or application import is added; no December row was read.
+
+- `studies/GVC-AM-NSR-TRANSFER-2612/T1/`: `T1_GVC-AM-NSR-TRANSFER-2612.json` (SHA-256
+  2c04079ef0b8c538c2d9f1569dc46459d4aac26bc16391c34b2d1e20b6bc014f, 11,171 bytes) beside `GVC_T1_package_20261203/` (26 members:
+  `PROTOCOL.md`, 12 modules, `mutation_t1.py`, `t1_config_production.json`, 8 frozen test files, `REHEARSAL_LOG.json`,
+  `test_run.txt`, `mutation_run.txt`), byte-identical to the anchored package (each member's SHA-256 equals the manifest's). The
+  longest path is 87 characters (the budget is 150); no path is git-ignored (`git check-ignore`, measured); no member carries a
+  carriage return. Git's subtree for the folder is cbd8a97cfb6d2cb96c56a51e8d50053078cb116d, computed from the anchored bytes by
+  a pure-Python tree builder and by `git write-tree --prefix` before this commit existed (every file mode 100644).
+- `.gitattributes`: `studies/GVC-AM-NSR-TRANSFER-2612/T1/** -text` after the general rules (STUDY-FREEZE-PRESERVED-1). Every
+  member is LF already, so the rule changes no byte today; it keeps a preservation from depending on the corpus staying
+  friendly (RECORDS-EOL-NORMALIZATION-1).
+- `.dockerignore`: `studies/` -- the trainer stage's `COPY . .` would otherwise carry the package's code and configuration into
+  that image (`*.md` and `tests/` in `.dockerignore` match at the context root only).
+- `tests/unit/test_transfer_t1_freeze.py` (new, 2 tests): the checkout -- the manifest's size and its SHA-256 pinned in the
+  test (an unpinned manifest would accept a coordinated edit of a member and the manifest), its identity fields, exact
+  membership with no link or cache, every member's SHA-256, standard library only; the index -- every path under T1 an ordinary
+  100644 file whose blob is the checkout's bytes, forming the predicted subtree (a mode change or a member missing from the commit
+  is invisible to the first test; both planted and caught). `tests/unit/test_gitattributes_contract.py` +6: the rule pins the
+  manifest, the protocol, a module and a frozen test, and does not reach another freeze or study (deleting the rule changes no
+  byte today, so only this test can detect it; planted and caught).
+- The 73 frozen synthetic tests stay outside `testpaths` and are run, with the mutation check, in a disposable copy under the
+  declared interpreter; the repository verifies custody of their bytes.
+- ROADMAP (snapshot row; the T1 entry: a link to the protocol and the three reproducibility claims), README badge, `tests/EXPECTED_SUITE_SIZE`:
+  9,965 -> 9,973 collected (+8 / -0).
+
 ## 2026-12-04 (documentation) -- the census record merged and verified; the December acquisition; the T1 anchor; two registrations (T1 delivery, commit 1)
 
 Built on main 6641882d (pull request #94 merged; tree 81d0212b). Owner ruling 49f93bc6 (decision file SHA-256

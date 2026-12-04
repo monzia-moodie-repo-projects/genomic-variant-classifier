@@ -70,3 +70,7 @@ models/
 
 # Repository records: durable evidence, not runtime code (ADR-0004)
 records/
+
+# Preregistered-study freezes: frozen protocol packages published byte for byte for replay, not runtime code (2026-12-04).
+# The trainer stage's `COPY . .` would otherwise carry the T1 package's code and configuration into that image.
+studies/

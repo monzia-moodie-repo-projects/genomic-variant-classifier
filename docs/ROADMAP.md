@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **9,965 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **9,973 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -467,6 +467,17 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   implementation, with eight negative controls refused, the comment by an unauthenticated read-back equal to its creation
   response (verification record `82ab1c3d...`, in the owner's custody). The second commit of this delivery publishes the
   manifest and its package byte for byte; execution needs a separate written authorization.
+  Commit 2: `studies/GVC-AM-NSR-TRANSFER-2612/T1/` holds the manifest beside `GVC_T1_package_20261203/` (26 members, the
+  original name, so the owner's verifier's folder-name and exact-membership rules both hold), `-text` (STUDY-FREEZE-PRESERVED-1)
+  and outside the Docker context; the protocol is
+  [`PROTOCOL.md`](../studies/GVC-AM-NSR-TRANSFER-2612/T1/GVC_T1_package_20261203/PROTOCOL.md).
+  A reader can reproduce three different things, and they are not the same claim: (1) from a clone, that these are the frozen
+  bytes -- the manifest's SHA-256, every member's, and Git's subtree `cbd8a97c...` (computed
+  from the anchored bytes before the commit existed; `tests/unit/test_transfer_t1_freeze.py`); (2) in a disposable copy under
+  the declared interpreter, the frozen code's behaviour on its synthetic inputs (73 tests, 35 of 35 mutants killed) and the
+  rehearsal's feasibility -- development evidence, not a result (the rehearsal used historical B as a stand-in December with the
+  genome base set to REF); (3) after an authorized execution, the December measurements, by replaying the pinned source and
+  custody inputs. 9,965 -> 9,973 collected (+8 / -0).
 - **2026-12-02 -- set bj: issue #27 the decision register, the set-ay replay record, C2 maintenance (owner decision of
   2026-12-02, file 9480b75a).** The 2026-12-01 instruction to close #27 after a clean run missed that the publisher's destination
   check requires #27 open; the owner kept #27 as the register (retitled, a standing notice, the label reserved; owner-run block

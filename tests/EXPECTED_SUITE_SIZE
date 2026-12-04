@@ -8683,4 +8683,11 @@
 #   manifest's F1 digest; the aj package and the adjudication at Stage 2's own pins). The two live runs now relocate the parent
 #   Stage 2 fixture's three sandbox paths in their copy, as they already did the census fixture's one.
 #   (tests_drift/: unchanged, 22.)
-9965
+# 2026-12-04  THE T1 PROTOCOL FREEZE PUBLISHED BYTE FOR BYTE (study GVC-AM-NSR-TRANSFER-2612; owner placement ruling b007a8f3)
+#   -- +8 / -0 (collected against 9,965). tests/unit/test_transfer_t1_freeze.py +2 (the checkout: the manifest's size and
+#   independently pinned SHA-256, exact membership and every member's digest; the index: every path an ordinary 100644 file whose
+#   blob is the checkout's bytes, forming the subtree cbd8a97c... computed from the anchored bytes before the commit existed).
+#   tests/unit/test_gitattributes_contract.py +6 (STUDY-FREEZE-PRESERVED-1: the manifest, the protocol, a module and a frozen test
+#   byte-pinned; another freeze and another study not). The 73 frozen synthetic tests under studies/ are outside testpaths and
+#   are not collected. (tests_drift/: unchanged, 22.)
+9973
