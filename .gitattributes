@@ -212,3 +212,15 @@ records/verification/environment-qualification/artifact-inventory/REC-*.json -te
 # the family test, which admits nothing else in the directory. After the records rules because later rules win.
 # BRANCH-EQUIVALENCE-RECORDS-PINNED-1.
 records/verification/repository-history/branches/REC-*.json -text
+
+# ---------------------------------------------------------------------------
+# PREREGISTERED-STUDY FREEZES: published before execution, byte for byte (added 2026-12-04, owner ruling on T1 placement).
+# ---------------------------------------------------------------------------
+# studies/GVC-AM-NSR-TRANSFER-2612/T1/ holds the T1 manifest beside its package folder. A time-stamp token (FreeTSA, RFC 3161
+# (Request for Comments 3161), reply 37d14bad...) signs the SHA-256 of the manifest's exact bytes, and the manifest pins the
+# SHA-256 of every member, so git must never rewrite one. `*.py`, `*.json`, `*.md` and `*.txt text eol=lf` (lines 10, 11, 15
+# and 16) match every member and would normalise it on commit; that is a no-op today only because the 27 files carry no
+# carriage return (measured 2026-12-04) -- the reasoning rejected at RECORDS-EOL-NORMALIZATION-1: a preservation must not
+# depend on the corpus staying friendly. After the general rules because later rules win. Narrow on purpose: this one freeze,
+# not the studies/ tree. tests/unit/test_transfer_t1_freeze.py checks the bytes and the published tree. STUDY-FREEZE-PRESERVED-1.
+studies/GVC-AM-NSR-TRANSFER-2612/T1/** -text

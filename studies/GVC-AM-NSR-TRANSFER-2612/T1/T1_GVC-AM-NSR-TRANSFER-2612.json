@@ -1,0 +1,184 @@
+{
+ "acceptance": {
+  "mutation": "mutation_run.txt",
+  "rehearsal": "REHEARSAL_LOG.json (historical B as a stand-in December; genome base patched to REF; time and memory only; not a study result)",
+  "tests": "tests/ (see test_run.txt)"
+ },
+ "author": "Monzia Moodie",
+ "authority": {
+  "closed": [
+   "aa.3 (AlphaMissense score use)",
+   "scientific fitting"
+  ],
+  "execution": "requires the T1 anchor (RFC 3161 token over this file and an issue #88 comment) AND a separate written owner authorization",
+  "open": [
+   "Q-y1"
+  ],
+  "rulings": {
+   "1ce92909": "92373112a5e77bac8bdf8a79366b5c465e7829ad8e337e649c07c63a325c4f46",
+   "378f3a41": "57fbb179608fbed2e9ea0d1180852a432d2c5d7e051720ad1604240b3c11755e",
+   "41855e2c": "c105fe613ea3777436c2d5c8d25a4cbe9f01ba65d3448b96ec441ace63566d58",
+   "49f93bc6": "e56412fdf2dd7105339d31eab56c911592092a78d7e1068e092adfe169e6d5ce",
+   "b032a7e2": "11bf1831a87a03c64d09683b4dbdf515dae5ff85866a2ad118b3023b4772710b",
+   "owner addendum 2026-12-03 12:57 Eastern": "reporting order: exact primary; leave-one-target-out; uniform target resampling (secondary, observed pool, paired shared targets)",
+   "owner_decision_2026-12-02a (9262298a)": "ed6f38389ea02ed4ef8ac6bf651c5bc855a816d78a17e59a94981b06e0a5358c",
+   "owner_decision_2026-12-02b (403b48c9)": "feb8ccc5009e3126f31b1f29162d374cd0c2b2de4bf9fa7a36ccaf6193fb58d9"
+  },
+  "t0_bytes": 13373,
+  "t0_comment": "issue #88 comment 7349719180",
+  "t0_sha256": "064a579349bd22d1edda5c05960c48461de823d1ef8ca7184e63db15e6a3e3f7",
+  "t0_tsr_sha256": "d7c02fa79953400b889d0bb2b2f28d952b0549b8e63184c42f8fc45ebfa367ae"
+ },
+ "environment": {
+  "adapter_on_device": "Python 3.10.12 (measured)",
+  "ci_pinned": "Python 3.12.3, pytest 9.0.3, numpy 2.4.4, pandas 2.3.3, scipy 1.17.1",
+  "python": "3.12 or 3.13 (below 3.14: the pinned C0 implementation B binds a sequence to the ?1 SQLite placeholder)"
+ },
+ "fixed_inputs": {
+  "decompressed_pins": [
+   "c0_records",
+   "stage1_plan",
+   "stage1_ledger",
+   "stage1_manifest",
+   "stage2_evidence"
+  ],
+  "pins": {
+   "adjudication": "8656599ad3d4878a84c67e3c20280864e5d87643ac5051bb471da8a145b61bc7",
+   "aj_modules": {
+    "__init__.py": "146d400be3318e479067426544613814e5811b5a39a85e3456db2172dc793c83",
+    "build4.py": "e5b74b8c371cb8daea8273760263fd3d1fdbf31f4f6c756779eb4f40864c96c3",
+    "codec.py": "5baa6faa5234ef0b5b9a6804a21b1d2de169c293c02f27086e00e7f880e84180",
+    "context.py": "9f244dafd2936fa073ff71bbfeb6edf426a0c032efc4b7872f1380a9834f0927",
+    "coverage.py": "2844e56acc7d3fc1126ba7b7ef5e7a05c2a7ec324be3ae9a3c35da70a4bb0aa0",
+    "facts_independent.py": "8d639ce2ed75912a2888bb15e26e8e3b820318809ecd8ffcc9022fe0e15faffc",
+    "initiators.py": "1d90b5df6a51a0f3e02dd80bab74c538bffe79054399f72dc48e656bdf47ec4c",
+    "isolation.py": "bdc92ba38f7d02b82c20c16c57953d69f9a1555fedfa0aa4e7f2e6cfb7bd11c9",
+    "policy4.py": "90675a87f86acfd034c18394bcb056153bdccf4d784ddf65da682b1f54997c82",
+    "sources.py": "966197f7efd25d6f17a92b552331002b8d4e642a1251b2b74dd253d30621f4a7",
+    "translation.py": "a19851015b443e13f62f578b24e34591eab3add2e78519295294ddf0bbd3ba1b",
+    "translator.py": "cc83a02f40ed4cbe125b7b8f56408600490a18fcc133fe670a71628e2f17757a"
+   },
+   "alphamissense": "0516cfd71c0767ac8f9c469252d429000e94e02c008b6e3a46d4b4646fcd3475",
+   "am_data_rows": 71697556,
+   "archive": "7d914c8f4bb038110e3a3f79ae6771459a0c4df5b457f72a484fd16cc0cbf647",
+   "archive_bytes": 458604222,
+   "baseline": "8d8747eb741cecd960ae3118d2b0b844a1cf55662ab617a1fd2b5dfc4f6e2c2c",
+   "c0_records": "2783cc90db8141002f60d523e2939ea91bfad009c7b841ea04227f36130179cc",
+   "canonical_segments": "58c5597233a2beaabc50934d1198cd22c6da14a460fb3a8d1a77865a33d5d6f5",
+   "canonical_witness_json": "fa173287243cf26d4de4d542859863c40143db658c01bb7b249a03f9ea56b51d",
+   "canonical_witness_rows": "14769302e46ee63e3813e0f9becb477efb8b01f5e477ce3948e81f058dd7eba4",
+   "census_sql_py": "1e86a3707b30a878fa8ec12cf1463b8078afab075ae613a28169c631d417bc21",
+   "census_stream_py": "d5a784c22c689bce202bd2a1e7fb7d6877ae078bec1f790cb4389d08a3689cb4",
+   "crosswalk": "bd102f6c14d84567253c06f274cdfe3e9f8ee13222a97d7f56e142b0326a5dbe",
+   "fai": "1411003e3a78242551943185c3a4158920270c7564fae336200384e9e411e813",
+   "fasta": "1e74081a49ceb9739cc14c812fbb8b3db978eb80ba8e5350beb80d8ad8dfef3b",
+   "gencode_v50_gtf": "83fba3e9b03f0b8c958f3595c6c350adc55f468abf8b0e47b6d5284cfe13a453",
+   "genome_bases_script": "f09f04e3873fcf57e5e0f9ff2c57119e0432fd36d848bbad384b107faad8ac5b",
+   "meta_test": "43fe2694a662935aa94a401375d3886901ff4af743d5461c956843b33c7a7295",
+   "meta_train": "d2c733940331479d0c92e1ce833c6f2dabe73a4b7239664a8904f82e4aa027a1",
+   "meta_val": "f385c6e3be5888afe7cf029df6b60e16ed9108cb7620ce6173b4f939207dfa4b",
+   "planner": "5370b9df2eb0f0050a911fa3b31e6c54ec054ee2ec82a5c3159f48915d028b1f",
+   "reconcile_py": "5465c48e9ded71ae2c49cd835d771f6ffbc657c4be3c6a966baffaf9c8a61b26",
+   "record_multiset_py": "94ca5cf95f4b70e07901e24ff86615c781280d5c62c467f0ed4c77ca8ac58484",
+   "revision4_zip": "4d7ada93b940878521710a821841f9a6cc65c5ebb013afe88979d4955600f484",
+   "split_rows": {
+    "test": 304711,
+    "train": 1038974,
+    "val": 146329
+   },
+   "stage1_ledger": "bee611733042067e021cf6735725082e6803460953e1c2dcc1e0034b6ff2c9e7",
+   "stage1_manifest": "88229ae7f9f999e699b58a7b3a10afbc91ba368e8694484e3dae44099827084a",
+   "stage1_observations": 1490014,
+   "stage1_plan": "067dfaa36df04111a0f291d3e54a78705816af2440e6062809fc353a8abef41f",
+   "stage1_plan_lines": 1490014,
+   "stage2_evidence": "99df0e491c98725d869ce5c57cf7468c4d95eec3988baa32f0f82016cda6614a",
+   "stage2_py": "d7a52d4d41a06c416991ac292823e61e61e42d73673829492fae7f2b52fb0f57",
+   "structural": "173eb8adab5097a0f8e4dae9022c398e5a99a6aad87a0e7f63f2728a4230794f",
+   "v32_gtf": "da9dc827e9a111c9bde60c55f55b7d37ffebc4649fc01f0745a670240e939ed4",
+   "v32_pc_transcripts": "34a37d17b102eb3769fe3ce7556c2f1e5d2b1560bbb39eea764f183cc8256b0f",
+   "v32_translations": "cfc212cfa28022ec4a31e04e9b4377b04a6d1fc13343afb7fc9f651f82954704"
+  }
+ },
+ "freeze": "T1",
+ "kind": "protocol",
+ "outcome_rule": "a result is issued even when the prior finding does not recur; interpretation is limited to the measured release",
+ "package": {
+  "folder": "GVC_T1_package_20261203",
+  "members": {
+   "PROTOCOL.md": "a7587fdf65daa7efd0efaeece6c4074868db172e5a27616e6c175674b9ce8190",
+   "REHEARSAL_LOG.json": "629062aee2c4e2b661ceec9e9bb89f2b2a71c91a92ea5029d7fcae39ea5e6b73",
+   "mutation_run.txt": "7f9c7fdc4ceccc2132bd9cd603cd1162429ba38f787f950a28bbc6d94ad4997e",
+   "mutation_t1.py": "14db0846efc031cf84671893111670ceb2507057a650ff93eb4909e6d0d57835",
+   "t1_adapter.py": "70493fd70534cdd3a8078279450a5192ad57f8e4a56c813b051b06a1f87c14cd",
+   "t1_census_a.py": "192504c5466323d6f5069907eccbf1f198e3a4b651f4d935c2c3f0d2f3da80ea",
+   "t1_census_b.py": "d59545dbed60edc5107daa485a8196d10d529939d61ec7673e9027b462e4a675",
+   "t1_config_production.json": "fa7e83e7dc477e398afbcb67df8312d9d9fb44c62fded7938167758f446bbd88",
+   "t1_estimands.py": "5f33e48dafa2750b6fc9a46ae9d3961c7ece0dbbcb21efb3ec57ab2d4ec5caed",
+   "t1_genome_driver.py": "c573738d51e6606bc3a90c1304a7a2767c2f1f7606811773fb91a621c4e27b55",
+   "t1_membership.py": "c3c9024a91c53787676c322cd54253db4c211486b169aa354a3b63895fa066a4",
+   "t1_panel.py": "4cfa04ee8852abf556e7bd6cffc79c6ad470aa67de19ffc52aaaa2ddf3ff29c4",
+   "t1_reconcile_inputs.py": "2b022bc6a558800b83d41cbd63fb3df2baae7e573b76c57c2a29d97fbb213dbd",
+   "t1_reconcile_sharded.py": "ea79da0055f4989f42c23222ac8302d9919975ab25f712ad855820979484d00a",
+   "t1_report.py": "b9d3dbd706531536bac764d0d0a65bf650708aef261edb8f1b3336cadadf81b0",
+   "t1_run.py": "2a1df0c4a874101d3902d7e11a4028fdbf0356deb6c95ce8a0613f7f625fdef5",
+   "t1_selected.py": "9a0d09dfbac6a96f348fa46a1ef4af3d328340c22ba2070068192e802f2f9aae",
+   "test_run.txt": "7c6a77115d4ed92610fa070ce7765ec34adfd9d157413844bdeea5d0a118190d",
+   "tests/test_t1_adapter.py": "83aaf2e23ff9ec1d34c622d2981c1435486891910f3aceed9e796ababa251097",
+   "tests/test_t1_census.py": "3627a4de2fdad8b80de856506708d4881b02dab1a2095b9b3abdc577a2eecac7",
+   "tests/test_t1_estimands.py": "c9fe3eac39942217d1c1883a528805d8827f7f066d66f03b1e670b4e1fc31aa4",
+   "tests/test_t1_membership.py": "c562082ffca0097db550dbf4d605332efd130bd46a41bd66fb2103077f50cd2e",
+   "tests/test_t1_panel.py": "200b2326b5520e0e60013940503a2f0c381782c05c2cf4fbf5f8cb5543731223",
+   "tests/test_t1_report.py": "9fb4c9aa9d073fbe37da0a093aef9a65b14f6180c32d5750dad10ece51dc9f91",
+   "tests/test_t1_run.py": "de85ea4a345401cc95b3fdd2e0dc9f6d6a0a4f4a158cabda1fbc8898da985951",
+   "tests/test_t1_selected.py": "776393e5bb8d65d0beac5ddd38cd1b4f6c337ec3e509caec068154c237c6bef9"
+  }
+ },
+ "r3_panel": {
+  "acquired": "after this anchor; each under its own acquisition receipt; December is the T1 archive",
+  "months": [
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10",
+   "2026-11",
+   "2026-12"
+  ],
+  "never_reassigns_strata": true,
+  "series": "official monthly variant_summary archive"
+ },
+ "reporting": {
+  "order": [
+   "primary exact counts and fractions",
+   "leave-one-target-out influence",
+   "uniform target resampling (target-composition sensitivity range)"
+  ],
+  "rates": "numerator/denominator with integer counts; zero denominator undefined; no float",
+  "resampling": {
+   "generator": "numpy.random.PCG64",
+   "levels": [
+    "1/40",
+    "39/40"
+   ],
+   "paired_seed": 20261204,
+   "quantile_rule": "smallest order statistic k with k/B >= p",
+   "replicates": 10000,
+   "seed": 20261203
+  }
+ },
+ "schema": "gvc.transfer.freeze/1",
+ "source": {
+  "acquisition_client": "Git for Windows curl 8.23.0 (debug-enabled libcurl); acquisition provenance only",
+  "acquisition_receipt_sha256": "13d192de52c45303fdcbc973d42f975b8445a1c3e01361a84174c8004030ae3b",
+  "basename": "variant_summary_2026-12.txt.gz",
+  "bytes": 458604222,
+  "custody_folder": "Downloads\\GVC_T0_source_20261203T145554Z (sealed read-only, owner's computer)",
+  "custody_inventory_sha256": "b212dd307fc8a9647a2f7da4766ff62c98fcc22723565d9250de7aeaa15cbf5e",
+  "edition": "first verified acquisition",
+  "execution_reader": "t1_adapter.py rehashes the archive through its own file handle and publishes nothing unless the digest and size equal this pin; it runs on the owner's computer because the archive exceeds the 400 MB transfer limit",
+  "official_url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/archive/variant_summary_2026-12.txt.gz",
+  "provenance_statement": "The first verified acquisition from the official NCBI URL had the recorded size and SHA-256. Pre-download, download and post-download metadata agreed. Two gzip implementations accepted the stream. The adjacent publisher MD5 URL returned 404. The study pins the acquired bytes and records the client's debug-build warning.",
+  "sha256": "7d914c8f4bb038110e3a3f79ae6771459a0c4df5b457f72a484fd16cc0cbf647"
+ },
+ "study": "GVC-AM-NSR-TRANSFER-2612",
+ "title": "Protocol freeze of the score-free temporal transfer of the no_source_row census to the December 2026 ClinVar variant_summary archive; execution requires this anchor and a separate written owner authorization"
+}

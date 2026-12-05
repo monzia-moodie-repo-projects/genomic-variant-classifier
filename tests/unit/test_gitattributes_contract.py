@@ -367,3 +367,18 @@ def test_transition_evidence_is_byte_pinned_and_its_manifest_is_not(path, expect
     """TRANSITION-EVIDENCE-PRESERVED-1 (2026-12-02). A receipt's checksum and a comment's byte-exact replay are the record's claim;
     git must never rewrite those bytes. The manifest is authored text; another verification family is not swept in."""
     assert _attrs(path).get("text") == expected, (path, _attrs(path))
+
+
+@pytest.mark.parametrize("path,expected", [
+    ("studies/GVC-AM-NSR-TRANSFER-2612/T1/T1_GVC-AM-NSR-TRANSFER-2612.json", "unset"),
+    ("studies/GVC-AM-NSR-TRANSFER-2612/T1/GVC_T1_package_20261203/PROTOCOL.md", "unset"),
+    ("studies/GVC-AM-NSR-TRANSFER-2612/T1/GVC_T1_package_20261203/t1_adapter.py", "unset"),
+    ("studies/GVC-AM-NSR-TRANSFER-2612/T1/GVC_T1_package_20261203/tests/test_t1_report.py", "unset"),
+    ("studies/GVC-AM-NSR-TRANSFER-2612/T2/not_yet_added.json", "set"),
+    ("studies/ANOTHER-STUDY/T1/not_yet_added.py", "set"),
+])
+def test_the_t1_freeze_is_byte_pinned_narrowly(path, expected):
+    """STUDY-FREEZE-PRESERVED-1 (2026-12-04, owner ruling on the T1 placement). A time-stamp token signs the T1 manifest's SHA-256
+    and the manifest pins every member's, so git must never rewrite those bytes. Measured: every member is LF already, so deleting
+    the rule changes no byte today and only this test can detect it. Narrow: another freeze or study is not swept in."""
+    assert _attrs(path).get("text") == expected, (path, _attrs(path))

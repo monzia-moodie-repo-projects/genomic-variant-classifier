@@ -1,6 +1,6 @@
 # GenAssoc / genomic-variant-classifier - Living Roadmap
 
-**Version: 2026-12-03 (v17: the no_source_row census evidence record; set bj merged and verified)  |  Owner: Monzia Moodie**
+**Version: 2026-12-04 (v18: the census record merged and verified; the December 2026 ClinVar archive acquired; the transfer protocol T1 anchored)  |  Owner: Monzia Moodie**
 
 Repo: github.com/monzia-moodie-repo-projects/genomic-variant-classifier
 
@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **9,965 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **9,973 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -136,7 +136,7 @@ mixed, unfiltered, ClinVar-ascertained extract; strict admission does not certif
 | 1D-1c.2A set "aw" -- the computational-predictor source audit (owner ruling e755519d): the publisher's REVEL v1.3 acquired and verified (MD5 as published, SHA-256 measured), the full dbNSFP index and the pilot's join measured, ABSENCE-AS-EVIDENCE-1 corrected (revision c, owner ruling ace92e09: 1,299,101 positives from no index score or an unmatched 0.5, of which 1,242,065 have no publisher score in the GRCh38 view -- 1,238,371 of those outside REVEL's domain -- and 57,036 have one), four defects registered with witnesses, three datasets registered, two label-blind CANDIDATE selections measured (ClinVar's preferred name by allele and amino-acid pair, 191,427 missense rows; the MANE Select transcript of the cohort's gene, 160,973; the 163 differing rows are policy disagreements, all with another amino-acid change), the append-only state SOURCE_ROW_WITHOUT_VALUE (counted only where it occurs, so no sealed record changes); the record `docs/census/PREDICTOR_SOURCES_1D1c2.json` | MERGED 2026-11-19 (pull request #81) |
 | 1D-1c.2A the dbNSFP containment (the owner's containment ruling of 2026-11-21) -- the legacy reader refuses a configured source it cannot read, a raw table with repeated allele keys and a non-numeric, non-finite or out-of-domain score (`DbNSFPSourceError`) instead of returning defaults (DBNSFP-PARSE-FAILURE-SILENT-DEFAULTS-1 retired); an explicit source takes precedence over a sibling index and no cache is written; one chromosome normaliser in both interfaces, so a chromosome read first no longer hides the others | MERGED 2026-11-22 (pull request #82) |
 | 1D-1c.2A the dbNSFP read follow-up (decision C of that ruling) -- chromosome membership by one normalisation, read by a literal set of the stored spellings (row groups pruned); stored keys normalised once; every source failure one error type with its cause; the index validated once per distinct value; every answer equal to the containment's | MERGED 2026-11-23 (pull request #83) |
-| 1D-1c.2B the allele -> transcript -> protein-consequence qualification and transcript-aware REVEL (owner ruling ace92e09: a clinical-context arm from ClinVar's preferred name and a prespecified arm from the GRCh38 locus, candidates kept apart from qualified contexts, agreement a sensitivity cohort; the ruling of 2026-11-21: a publisher row binds only on the full consequence for the identical versioned transcript, and source observation, release consequence, protein comparison, selection and use are five separately auditable facts; research record aa.2 (2026-11-25 to 2026-11-27; research packages outside `src/`, nothing admitted): the AlphaMissense transcript partition of 82,332 product-transcript keys (82,213 distinct publisher transcripts) frozen, 78,325 keys compared on six facts by an independent reader that derives its own key universe, the other 4,007 keys excluded with a keyed reason (534 no publisher-release coding model, 2,864 no target model, 609 a non-coding target), the product census and the Run 15 AlphaMissense column measured (section 10); the Run 15 AlphaMissense four-arm feature shadow comparison (study GVC-SHADOW-RUN15-0606, 2026-11-28 to 2026-11-29; no model fitted): one verified publisher row for the MANE Select coding-sequence target keeps 138,188 of 189,517 historically supported nuclear values, never a higher one (section 10); its evidence record published 2026-11-30 -- the freezes, their RFC 3161 tokens, the approved root, the receipts and the frozen code and tests, with a disposition for every object the freezes name and a machine-checkable claims table (`records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251`, reader guide `docs/measurements/MEASUREMENT_2026-11-30_run15-shadow-evidence-family-reader-guide.md`); the Run 15 score-free `no_source_row` census (study GVC-AM-NSR-CENSUS-1130) completed 2026-11-30 under C0: 49,183 study observations, 918,414 records including controls; deviation C0-D1 disclosed (evidence record `records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4`, reader guide `docs/measurements/MEASUREMENT_2026-12-02_no-source-row-census-evidence-record-reader-guide.md`); next proposed science is the preregistration of one release-transfer census (its release selection T0 anchored 2026-12-02; the protocol T1 next); execution requires separate authorization); 2C SIFT, PolyPhen-2 and CADD source qualification (from dbNSFP 5.4a, acquired 2026-11-18); 2D derived-feature semantics (epoch `gvc.features/3`); 2E qualification. 1D-1c.3 EVE identity and the 310-row population reconciliation; 1D-1c.4 enforced admission; 1D-1c.5 train-serve certification | AFTER |
+| 1D-1c.2B the allele -> transcript -> protein-consequence qualification and transcript-aware REVEL (owner ruling ace92e09: a clinical-context arm from ClinVar's preferred name and a prespecified arm from the GRCh38 locus, candidates kept apart from qualified contexts, agreement a sensitivity cohort; the ruling of 2026-11-21: a publisher row binds only on the full consequence for the identical versioned transcript, and source observation, release consequence, protein comparison, selection and use are five separately auditable facts; research record aa.2 (2026-11-25 to 2026-11-27; research packages outside `src/`, nothing admitted): the AlphaMissense transcript partition of 82,332 product-transcript keys (82,213 distinct publisher transcripts) frozen, 78,325 keys compared on six facts by an independent reader that derives its own key universe, the other 4,007 keys excluded with a keyed reason (534 no publisher-release coding model, 2,864 no target model, 609 a non-coding target), the product census and the Run 15 AlphaMissense column measured (section 10); the Run 15 AlphaMissense four-arm feature shadow comparison (study GVC-SHADOW-RUN15-0606, 2026-11-28 to 2026-11-29; no model fitted): one verified publisher row for the MANE Select coding-sequence target keeps 138,188 of 189,517 historically supported nuclear values, never a higher one (section 10); its evidence record published 2026-11-30 -- the freezes, their RFC 3161 tokens, the approved root, the receipts and the frozen code and tests, with a disposition for every object the freezes name and a machine-checkable claims table (`records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251`, reader guide `docs/measurements/MEASUREMENT_2026-11-30_run15-shadow-evidence-family-reader-guide.md`); the Run 15 score-free `no_source_row` census (study GVC-AM-NSR-CENSUS-1130) completed 2026-11-30 under C0: 49,183 study observations, 918,414 records including controls; deviation C0-D1 disclosed (evidence record `records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4`, reader guide `docs/measurements/MEASUREMENT_2026-12-02_no-source-row-census-evidence-record-reader-guide.md`); the release-transfer census GVC-AM-NSR-TRANSFER-2612: its release selection T0 anchored 2026-12-02, the selected December 2026 `variant_summary` archive acquired 2026-12-03 and sealed in owner custody (section 10), its protocol T1 anchored 2026-12-04 (FreeTSA genTime 06:25:39 UTC; issue #88 comment 7403446567) and published by the second commit of the T1 delivery at `studies/GVC-AM-NSR-TRANSFER-2612/T1/` (protocol `GVC_T1_package_20261203/PROTOCOL.md`); execution requires a separate written authorization); 2C SIFT, PolyPhen-2 and CADD source qualification (from dbNSFP 5.4a, acquired 2026-11-18); 2D derived-feature semantics (epoch `gvc.features/3`); 2E qualification. 1D-1c.3 EVE identity and the 310-row population reconciliation; 1D-1c.4 enforced admission; 1D-1c.5 train-serve certification | AFTER |
 | 1D-1d canonical leakage-disjoint evaluation (components on the full identity graph before any eligibility projection) | AFTER 1D-1c |
 | 1D-2 the corrected strict baseline and the controlled comparisons (P, C, B, AF-free; source-shift; rare benign) | AFTER 1D-1d |
 
@@ -248,6 +248,16 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   variant-score key omits the peptide (two sequences share it) and storing a second model's embedding for one sequence
   evicted the first. The repair is one selected publisher observation supplying both score and coordinate, chosen
   before any value is read; nothing currently runnable is affected, because no scientific fit is reachable.
+- **Registered 2026-12-03 (verified on tree `81d0212b`; executable witnesses join the next defect delivery).**
+  GENOMICLM-CACHE-KEY-CONTEXT-1: observed -- `data/genomic_lm.py` keys the score cache's STORED rows with the current
+  connector's `model_name` (`_cache_lookup`, `_cache_append`), not the row's own `model_name` column, so a row computed by one
+  model is returned for another and, on append, a second model's row at a coordinate deletes the first's; the key also omits
+  the window content and the checkpoint revision. Possible effect: a score attributed to the wrong model. Historical impact:
+  untraced (it needs two model names sharing one cache file). REPRESENTATION-ROW-ORDER-FRAMING-1: observed --
+  `evaluation/representation_artifact.py` `hash_row_order` hashes the newline-joined keys, so `['a\nb','c']` and
+  `['a','b\nc']` (equal row count) share a digest, as do `[]` and `['']`; empty and duplicate keys are not refused. Possible
+  effect: two different row orders bound to one identity. Historical impact: untraced. Both repairs belong to one
+  representation-identity contract (length-framed keys, refused empty, control-character and duplicate keys).
 - **Scheduled.** The legacy-roadmap carry-forward audit: 47 of the 55 item identifiers in the first archive were not
   mentioned in the roadmap when measured on 2026-09-28; absence is not resolution.
 
@@ -439,6 +449,35 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   parent's frozen Stage 2 fixture names three sandbox paths (revision 4's planner, the aj package, the A4 adjudication), now
   relocated in the test's temporary copy to the parent record's published, byte-verified files, with a test that no executed
   file names a sandbox path; the CI-shaped rehearsal now runs with the sandbox hidden. 9,964 -> 9,965 collected (+1 / -0).
+  MERGED AND VERIFIED via pull request #94 at `6641882d`, tree `81d0212b`; the after-merge verification (record `06d9bf25`),
+  the branch deletion (`e2b677e2`) and the cleanup (`85a6ba1a`) passed on the owner's machine 2026-12-03.
+- **2026-12-03 to 2026-12-04 -- the December acquisition and the T1 anchor (owner rulings 49f93bc6, 378f3a41, b032a7e2,
+  41855e2c, 1ce92909 and the placement ruling b007a8f3 of 2026-12-04).** The census record above merged and verified (pull
+  request #94). The selected object of T0 was acquired once: `variant_summary_2026-12.txt.gz` from the official NCBI URL,
+  458,604,222 bytes, SHA-256 `7d914c8f4bb038110e3a3f79ae6771459a0c4df5b457f72a484fd16cc0cbf647`, acquisition receipt
+  `13d192de52c45303fdcbc973d42f975b8445a1c3e01361a84174c8004030ae3b`, custody inventory
+  `b212dd307fc8a9647a2f7da4766ff62c98fcc22723565d9250de7aeaa15cbf5e`, sealed read-only in the owner's custody; no row has been
+  read. The first verified acquisition from the official NCBI URL had the recorded size and SHA-256. Pre-download, download and
+  post-download metadata agreed. Two gzip implementations accepted the stream. The adjacent publisher MD5 URL returned 404. The
+  study pins the acquired bytes and records the client's debug-build warning (Git for Windows curl 8.23.0, a debug-enabled
+  libcurl). The SHA-256 identifies what arrived and lets T1 detect any later change; it is not an independently authenticated
+  publisher digest. T1 (protocol, code, synthetic controls, frozen manifest `2c04079e...`, 11,171 bytes) was anchored on
+  2026-12-04: FreeTSA reply `37d14bad...` (genTime 06:25:39 UTC, after the request at 06:25:37 and before the comment) and
+  issue #88 comment 7403446567 (06:26:12 UTC), both verified independently -- the reply by OpenSSL and by a second
+  implementation, with eight negative controls refused, the comment by an unauthenticated read-back equal to its creation
+  response (verification record `82ab1c3d...`, in the owner's custody). The second commit of this delivery publishes the
+  manifest and its package byte for byte; execution needs a separate written authorization.
+  Commit 2: `studies/GVC-AM-NSR-TRANSFER-2612/T1/` holds the manifest beside `GVC_T1_package_20261203/` (26 members, the
+  original name, so the owner's verifier's folder-name and exact-membership rules both hold), `-text` (STUDY-FREEZE-PRESERVED-1)
+  and outside the Docker context; the protocol is
+  [`PROTOCOL.md`](../studies/GVC-AM-NSR-TRANSFER-2612/T1/GVC_T1_package_20261203/PROTOCOL.md).
+  A reader can reproduce three different things, and they are not the same claim: (1) from a clone, that these are the frozen
+  bytes -- the manifest's SHA-256, every member's, and Git's subtree `cbd8a97c...` (computed
+  from the anchored bytes before the commit existed; `tests/unit/test_transfer_t1_freeze.py`); (2) in a disposable copy under
+  the declared interpreter, the frozen code's behaviour on its synthetic inputs (73 tests, 35 of 35 mutants killed) and the
+  rehearsal's feasibility -- development evidence, not a result (the rehearsal used historical B as a stand-in December with the
+  genome base set to REF); (3) after an authorized execution, the December measurements, by replaying the pinned source and
+  custody inputs. 9,965 -> 9,973 collected (+8 / -0).
 - **2026-12-02 -- set bj: issue #27 the decision register, the set-ay replay record, C2 maintenance (owner decision of
   2026-12-02, file 9480b75a).** The 2026-12-01 instruction to close #27 after a clean run missed that the publisher's destination
   check requires #27 open; the owner kept #27 as the register (retitled, a standing notice, the label reserved; owner-run block

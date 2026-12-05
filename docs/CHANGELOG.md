@@ -1,3 +1,79 @@
+## 2026-12-04 (study freeze, tests, documentation) -- the T1 protocol freeze published byte for byte (T1 delivery, commit 2)
+
+Owner ruling 49f93bc6 puts the protocol, code, synthetic controls and frozen manifest in the second commit of the T1 delivery;
+the placement ruling b007a8f3 (2026-12-04, decision file SHA-256 3d77d89857ac57e4ab91461c69bb4c2e8efc058efc5c9236cb1ea2eceebf5147)
+chose option (a), with the manifest BESIDE the package folder under its original name. T1 is anchored (commit 1). Nothing under
+`src/` changes; no dependency, record role or application import is added; no December row was read.
+
+- `studies/GVC-AM-NSR-TRANSFER-2612/T1/`: `T1_GVC-AM-NSR-TRANSFER-2612.json` (SHA-256
+  2c04079ef0b8c538c2d9f1569dc46459d4aac26bc16391c34b2d1e20b6bc014f, 11,171 bytes) beside `GVC_T1_package_20261203/` (26 members:
+  `PROTOCOL.md`, 12 modules, `mutation_t1.py`, `t1_config_production.json`, 8 frozen test files, `REHEARSAL_LOG.json`,
+  `test_run.txt`, `mutation_run.txt`), byte-identical to the anchored package (each member's SHA-256 equals the manifest's). The
+  longest path is 87 characters (the budget is 150); no path is git-ignored (`git check-ignore`, measured); no member carries a
+  carriage return. Git's subtree for the folder is cbd8a97cfb6d2cb96c56a51e8d50053078cb116d, computed from the anchored bytes by
+  a pure-Python tree builder and by `git write-tree --prefix` before this commit existed (every file mode 100644).
+- `.gitattributes`: `studies/GVC-AM-NSR-TRANSFER-2612/T1/** -text` after the general rules (STUDY-FREEZE-PRESERVED-1). Every
+  member is LF already, so the rule changes no byte today; it keeps a preservation from depending on the corpus staying
+  friendly (RECORDS-EOL-NORMALIZATION-1).
+- `.dockerignore`: `studies/` -- the trainer stage's `COPY . .` would otherwise carry the package's code and configuration into
+  that image (`*.md` and `tests/` in `.dockerignore` match at the context root only).
+- `tests/unit/test_transfer_t1_freeze.py` (new, 2 tests): the checkout -- the manifest's size and its SHA-256 pinned in the
+  test (an unpinned manifest would accept a coordinated edit of a member and the manifest), its identity fields, exact
+  membership with no link or cache, every member's SHA-256, standard library only; the index -- every path under T1 an ordinary
+  100644 file whose blob is the checkout's bytes, forming the predicted subtree (a mode change or a member missing from the commit
+  is invisible to the first test; both planted and caught). `tests/unit/test_gitattributes_contract.py` +6: the rule pins the
+  manifest, the protocol, a module and a frozen test, and does not reach another freeze or study (deleting the rule changes no
+  byte today, so only this test can detect it; planted and caught).
+- The 73 frozen synthetic tests stay outside `testpaths` and are run, with the mutation check, in a disposable copy under the
+  declared interpreter; the repository verifies custody of their bytes.
+- ROADMAP (snapshot row; the T1 entry: a link to the protocol and the three reproducibility claims), README badge, `tests/EXPECTED_SUITE_SIZE`:
+  9,965 -> 9,973 collected (+8 / -0).
+
+## 2026-12-04 (documentation) -- the census record merged and verified; the December acquisition; the T1 anchor; two registrations (T1 delivery, commit 1)
+
+Built on main 6641882d (pull request #94 merged; tree 81d0212b). Owner ruling 49f93bc6 (decision file SHA-256
+e56412fdf2dd7105339d31eab56c911592092a78d7e1068e092adfe169e6d5ce): the closure of set bm and the custody of the acquired
+December archive go in the first commit of the T1 delivery; the protocol, code, synthetic controls and frozen manifest in the
+second, at the place the owner's placement ruling b007a8f3 (2026-12-04, decision file SHA-256
+3d77d89857ac57e4ab91461c69bb4c2e8efc058efc5c9236cb1ea2eceebf5147) chose. No source, policy, deployment, feature, admission or
+production input changes; no December row was read; no score was read; scientific fitting and aa.3 stay closed.
+
+- Set bm closed: pull request #94 merged at 6641882d, tree 81d0212b; the after-merge verification passed (record
+  06d9bf25ff98477258bfb7d03ead1d6d648837ef873c151b247a10ce39c4734f), the branch was deleted under lease (record
+  e2b677e2e9886d4d75e4aeb57a07f4da92f623e6428bc7141b065db504700af7) and the cleanup passed (record
+  85a6ba1a79795be676f411c1cee9a50d88e10a66e4292de36c6192b02dc13ea0), all on the owner's machine 2026-12-03.
+- The selected object of T0 (anchored 2026-12-02; issue #88 comment 7349719180): `variant_summary_2026-12.txt.gz`, retrieved
+  once from https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/archive/ on 2026-12-03 14:56:01-14:56:20 UTC; 458,604,222
+  bytes; SHA-256 7d914c8f4bb038110e3a3f79ae6771459a0c4df5b457f72a484fd16cc0cbf647; publisher Last-Modified Thu, 03 Dec 2026
+  05:05:03 GMT on the HEAD before, the GET and the HEAD after; the listing row 458,604,222; acquisition receipt
+  13d192de52c45303fdcbc973d42f975b8445a1c3e01361a84174c8004030ae3b; custody inventory
+  b212dd307fc8a9647a2f7da4766ff62c98fcc22723565d9250de7aeaa15cbf5e (24 members verify); the folder is sealed read-only in the
+  owner's custody and no row has been read. The first verified acquisition from the official NCBI URL had the recorded size and
+  SHA-256. Pre-download, download and post-download metadata agreed. Two gzip implementations accepted the stream. The adjacent
+  publisher MD5 URL returned 404. The study pins the acquired bytes and records the client's debug-build warning. The client was
+  Git for Windows curl 8.23.0, a debug-enabled libcurl (acquisition provenance only: T1's execution depends on the local reader,
+  decompressor, parser and study code, and rehashes the archive through the reader's own file handle).
+- The T1 anchor (2026-12-04, the owner's two blocks): manifest `T1_GVC-AM-NSR-TRANSFER-2612.json`, SHA-256
+  2c04079ef0b8c538c2d9f1569dc46459d4aac26bc16391c34b2d1e20b6bc014f, 11,171 bytes, 26 package members. One FreeTSA RFC 3161
+  (Request for Comments 3161) request, submitted 06:25:37 UTC: reply SHA-256
+  37d14bad326bbdf4fcddf34176d6a21ab34d37fc0e2e26042001e541fe3abe74, genTime 06:25:39 UTC, serial 0x0B08EA6A, nonce equal to the
+  request's, the root byte-identical to T0's (DER (Distinguished Encoding Rules) SHA-256 a6379e7c...). Issue #88 comment
+  7403446567, created 06:26:12 UTC. Verified independently the same morning: OpenSSL (empty configuration) against the manifest
+  and against the request; the owner's `freeze_anchor.py` (c82aab2d) reproduced every digest; a second implementation
+  (asn1crypto and cryptography) checked the imprint, the nonce, the signed attributes, the signature, the timeStamping-only
+  signer and its issuance by the root; eight negative controls (wrong data, wrong reply, wrong request, one flipped signature
+  bit, a foreign root) were refused and T0's folder passed as a positive control; an unauthenticated read-back of the comment
+  (rate limit 60) equals the creation response, never edited. Verification record T1_anchor_verification_20261204.json,
+  SHA-256 82ab1c3dd01d5a88e2167ac7d4395145dcd1d1c6ec35962cf5e8eea083350f1f (owner custody,
+  Downloads\GVC_T1_verification_20261204). The order archive acquired < T1 request < genTime < comment < read-back is
+  checked from the files' own bytes. Execution needs a separate written authorization.
+- Registered (verified on tree 81d0212b; executable witnesses join the next defect delivery): GENOMICLM-CACHE-KEY-CONTEXT-1 (the
+  genomic language-model score cache keys stored rows with the current model name) and REPRESENTATION-ROW-ORDER-FRAMING-1 (the
+  row-order identity hashes newline-joined keys, so different orders can share a digest); each with what was observed, its
+  possible effect and an untraced historical impact (`docs/ROADMAP.md` section 6).
+- `docs/ROADMAP.md` v17 -> v18: the version line, the stage 1D-1c.2B row, the census record's changelog entry (merged and
+  verified), section 6 and a new changelog entry. 9,965 collected, unchanged.
+
 ## 2026-12-03 (tests, documentation) -- the census record's live runs on a runner without the analysis sandbox (revision 2)
 
 Pull request #94's two pytest checks failed on 2026-12-03: both live runs of the 17 frozen census tests stopped with
