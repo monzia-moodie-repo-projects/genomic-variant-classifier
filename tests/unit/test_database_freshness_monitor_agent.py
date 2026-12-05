@@ -16,7 +16,7 @@ def _agent(tmp_path, probe):
     return DatabaseFreshnessMonitorAgent(ss, probe=probe, root=str(tmp_path)), ss
 
 
-def test_dry_run_scans_writes_report_records_state(tmp_path):
+def test_dry_run_scans_writes_report_records_no_state(tmp_path):
     agent, ss = _agent(tmp_path, probe=lambda s: ("fp-1", "mock"))
     res = agent.run(dry_run=True)
     assert res["action"] == "registry_freshness_scan"
@@ -24,10 +24,11 @@ def test_dry_run_scans_writes_report_records_state(tmp_path):
     # report written under tmp (no real reports/ touched)
     reports = list((tmp_path / "reports" / "data_freshness").glob("FRESHNESS_*.md"))
     assert len(reports) == 1 and "Upstream" in reports[0].read_text()
-    # state recorded for every source
-    sec = ss.get_section(_SECTION)
-    assert set(sec) == {s.key for s in R.all_sources()}
-    assert all("last_checked" in v for v in sec.values())
+    # AMS-M1 (finding F11): a dry run records NO state. This test used to require that it recorded the new
+    # fingerprint for every source -- the very write that consumed the change, so the next real run saw
+    # 'unchanged' and never notified TrainingLifecycleAgent (AMS-M0 witness W14).
+    assert ss.get_section(_SECTION) == {}
+    assert not (tmp_path / "state.json").exists()
 
 
 def test_change_emits_data_updated_and_is_hitl_gated(tmp_path, monkeypatch):

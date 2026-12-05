@@ -74,7 +74,7 @@ Message approval workflow
 from __future__ import annotations
 
 import argparse
-import sys   # still required: sys.exit() is called 12 times in main() (lines ~295-351).
+import sys   # still required: main() ends every command with sys.exit().
             # `from pathlib import Path` was removed with the sys.path hack below -- it had no
             # other use in this file. `sys` DOES have other uses, and deleting it with the hack
             # would have turned every CLI exit into a NameError. Blast radius measured, not
@@ -303,17 +303,20 @@ def main() -> None:
         orchestrator.print_reviews()
         sys.exit(0)
 
+    # EXIT STATUS (AMS-M1, finding F02): 0 only when the command did what it was asked. A pipeline in
+    # which any agent reported 'error', and an approve / reject / resolve / mark of an identifier that
+    # does not exist, exit 1. Every one of these used to exit 0 (AMS-M0 witness W02), so a scheduler
+    # or a wrapping script could not tell a failed run from a clean one.
+
     if args.resolve is not None:
-        orchestrator.resolve_review_item(args.resolve)
-        sys.exit(0)
+        sys.exit(0 if orchestrator.resolve_review_item(args.resolve) else 1)
 
     if args.candidates:
         orchestrator.print_candidates()
         sys.exit(0)
 
     if args.mark_candidate is not None:
-        orchestrator.mark_candidate_reviewed(args.mark_candidate)
-        sys.exit(0)
+        sys.exit(0 if orchestrator.mark_candidate_reviewed(args.mark_candidate) else 1)
 
     # ── NEW: message bus commands ─────────────────────────────────────
 
@@ -327,15 +330,11 @@ def main() -> None:
 
     if args.approve_msg:
         full_id = _resolve_msg_id(shared_state, args.approve_msg)
-        if full_id:
-            orchestrator.approve_message(full_id)
-        sys.exit(0)
+        sys.exit(0 if full_id and orchestrator.approve_message(full_id) else 1)
 
     if args.reject_msg:
         full_id = _resolve_msg_id(shared_state, args.reject_msg)
-        if full_id:
-            orchestrator.reject_message(full_id)
-        sys.exit(0)
+        sys.exit(0 if full_id and orchestrator.reject_message(full_id) else 1)
 
     if args.msg_history is not None:
         agent_name = None if args.msg_history == "__all__" else args.msg_history
@@ -348,7 +347,12 @@ def main() -> None:
     # ── Pipeline execution ────────────────────────────────────────────
 
     if args.pipeline:
-        orchestrator.run_pipeline(args.pipeline)
+        results = orchestrator.run_pipeline(args.pipeline)
+        errored = Orchestrator.errored_agents(results)
+        if errored:
+            print(f"PIPELINE {args.pipeline} FAILED: {len(errored)} agent(s) reported an error: "
+                  f"{', '.join(errored)}", file=sys.stderr)
+            sys.exit(1)
         sys.exit(0)
 
     # No arguments given — print help

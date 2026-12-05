@@ -103,15 +103,22 @@ class InfrastructureDriftAgent:
             if old != new:
                 changes[pkg] = (old, new)
         dag_changed = self._hash_dag(current_dag_spec) != self.expected_dag_hash
+        # A LEFT join on the golden set, with an indicator: a golden variant the replay did not produce is
+        # a divergence in every one of its feature cells. The inner join used here before dropped those
+        # rows, so a replay that produced NOTHING compared zero cells and read 'green' (AMS-M0 finding
+        # F20, witness W24).
         merged = self.golden_set.merge(
-            replayed_features, on="variant_id", suffixes=("_ref", "_replay")
+            replayed_features, on="variant_id", how="left", suffixes=("_ref", "_replay"),
+            indicator=True,
         )
+        present = (merged["_merge"] == "both").to_numpy()
         divergence = 0
         for col in self.golden_set.columns:
             if col == "variant_id":
                 continue
-            ref = merged[f"{col}_ref"].to_numpy()
-            rep = merged[f"{col}_replay"].to_numpy()
+            divergence += int(np.sum(~present))       # each missing golden variant, this feature cell
+            ref = merged[f"{col}_ref"].to_numpy()[present]
+            rep = merged[f"{col}_replay"].to_numpy()[present]
             if np.issubdtype(ref.dtype, np.number):
                 divergence += int(np.sum(~np.isclose(ref, rep, equal_nan=True)))
             else:

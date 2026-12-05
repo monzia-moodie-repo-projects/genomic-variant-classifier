@@ -104,6 +104,53 @@ APPROVAL_REQUIRED_SUBJECTS = {
 }
 
 # ---------------------------------------------------------------------------
+# Payload contracts (AMS-M1, finding F12)
+# ---------------------------------------------------------------------------
+# Each subject's REQUIRED payload keys and their types, checked at send() (a producer cannot emit a
+# message its consumer cannot read) and again at receipt (BaseAgent.get_actionable(): a message written
+# before this contract, or edited by hand, is set aside with a review item instead of being consumed).
+# MEASURED 2026-12-05 (AMS-M0 witnesses W12, W13): ModelInsightsAgent sent FEATURE_INSTABILITY with
+# 'flags' where TrainingLifecycleAgent reads 'flagged_features', so serious integrity flags (leakage
+# suspicion, gene-disjoint violation) were recorded as nothing and the message was marked read; and
+# DatabaseFreshnessMonitorAgent sent DATA_UPDATED with no 'ingest_approved'. Extra keys are allowed.
+_STR = (str,)
+_BOOL = (bool,)
+PAYLOAD_SCHEMAS: dict[str, dict[str, tuple]] = {
+    DATA_UPDATED: {"source": _STR, "ingest_approved": _BOOL},
+    CHECKPOINT_READY: {"checkpoint_path": _STR},
+    FEATURE_INSTABILITY: {"flagged_features": (list,), "severity": _STR, "reason": _STR},
+    FEATURE_CANDIDATE_ADDED: {"candidate_name": _STR, "literature_source": _STR},
+    # The ScienceClaw gate inspects a message only when BOTH keys are present; an artifact message
+    # without its digest would pass the gate unexamined.
+    ARTIFACT_PUBLISHED: {"artifact_id": _STR, "artifact_sha256": _STR},
+}
+FEATURE_INSTABILITY_SEVERITIES = ("low", "medium", "high")
+
+
+class PayloadContractError(ValueError):
+    """A message payload does not meet its subject's contract (PAYLOAD_SCHEMAS)."""
+
+
+def payload_violations(subject: str, payload: Any) -> list[str]:
+    """Every way `payload` breaks the contract of `subject`; an empty list means it meets it."""
+    if not isinstance(payload, dict):
+        return [f"payload is a {type(payload).__name__}, not an object"]
+    problems = []
+    for key, types in PAYLOAD_SCHEMAS.get(subject, {}).items():
+        if key not in payload:
+            problems.append(f"missing '{key}'")
+        elif not isinstance(payload[key], types) or (types == _STR and not payload[key].strip()):
+            problems.append(f"'{key}' must be a non-empty {'/'.join(t.__name__ for t in types)}, "
+                            f"got {payload[key]!r}")
+    if subject == FEATURE_INSTABILITY and not problems:
+        if not all(isinstance(f, str) and f for f in payload["flagged_features"]):
+            problems.append("'flagged_features' must be a list of non-empty strings")
+        if payload["severity"] not in FEATURE_INSTABILITY_SEVERITIES:
+            problems.append(f"'severity' must be one of {FEATURE_INSTABILITY_SEVERITIES}, got {payload['severity']!r}")
+    return problems
+
+
+# ---------------------------------------------------------------------------
 # Priority constants
 # ---------------------------------------------------------------------------
 
@@ -121,8 +168,11 @@ class MessageBus:
     """
     Thin wrapper around SharedState that provides typed inter-agent messaging.
 
-    All reads and writes go through the SharedState atomic-write mechanism, so
-    the bus is safe across concurrent processes and survives crashes mid-write.
+    All reads and writes go through the SharedState atomic-write mechanism, and
+    every write is one SharedState.mutate() (one exclusive lock around load,
+    change and save), so the bus is safe across concurrent processes and
+    survives crashes mid-write. Before AMS-M1 the first claim was false: two
+    concurrent senders kept 147 of 300 messages (AMS-M0 witness W05).
 
     Usage (from inside a BaseAgent subclass via the inherited helpers):
 
@@ -167,11 +217,13 @@ class MessageBus:
         state = self._state.load()
         return state.get(self._MESSAGES_KEY, {})
 
-    def _save_all(self, messages: dict[str, list[dict]]) -> None:
-        """Persist the full agent_messages dict back to SharedState."""
-        state = self._state.load()
-        state[self._MESSAGES_KEY] = messages
-        self._state.save(state)
+    def _mutate_messages(self, fn):
+        """Apply fn(messages) to the agent_messages dict under SharedState's one read-modify-write lock.
+
+        The earlier _load_all() then _save_all() pair read the file twice and wrote it once with no lock,
+        so a concurrent sender's message was overwritten (AMS-M0 finding F05: 147 of 300 kept).
+        """
+        return self._state.mutate(lambda state: fn(state.setdefault(self._MESSAGES_KEY, {})))
 
     def _ensure_inbox(
         self, messages: dict[str, list[dict]], agent_name: str
@@ -224,6 +276,12 @@ class MessageBus:
                 f"Use one of: {sorted(ALL_SUBJECTS)}"
             )
 
+        problems = payload_violations(subject, payload if payload is not None else {})
+        if problems:
+            raise PayloadContractError(
+                f"{from_agent} -> {to_agent} [{subject}] not sent: " + "; ".join(problems)
+                + f". The contract is message_bus.PAYLOAD_SCHEMAS[{subject!r}].")
+
         if requires_approval is None:
             requires_approval = subject in APPROVAL_REQUIRED_SUBJECTS
 
@@ -241,16 +299,18 @@ class MessageBus:
             "approved": None,  # None=pending, True=approved, False=rejected
         }
 
-        messages = self._load_all()
-        # Monotonic per-message sequence for deterministic history ordering when
-        # two messages share a timestamp (equal-microsecond tie). Derived from the
-        # current total message count, so it is persisted in state and survives
-        # reloads. ASSUMPTION: messages are append-only (no deletion); if a delete
-        # path is ever added, switch to a persisted counter to avoid seq collisions.
-        message["seq"] = sum(len(_inbox) for _inbox in messages.values())
-        self._ensure_inbox(messages, to_agent)
-        messages[to_agent].append(message)
-        self._save_all(messages)
+        def _append(messages: dict[str, list[dict]]) -> None:
+            # Monotonic per-message sequence for deterministic history ordering when
+            # two messages share a timestamp (equal-microsecond tie). Derived from the
+            # current total message count, so it is persisted in state and survives
+            # reloads. ASSUMPTION: messages are append-only (no deletion); if a delete
+            # path is ever added, switch to a persisted counter to avoid seq collisions.
+            # Counted INSIDE the lock, so two concurrent senders cannot share a value.
+            message["seq"] = sum(len(_inbox) for _inbox in messages.values())
+            self._ensure_inbox(messages, to_agent)
+            messages[to_agent].append(message)
+
+        self._mutate_messages(_append)
 
         logger.info(
             "[MSG]  %s -> %s  [%s]  id=%s  approval_required=%s",
@@ -304,27 +364,26 @@ class MessageBus:
 
         Returns True if found and updated, False if not found.
         """
-        messages = self._load_all()
-        inbox = messages.get(agent_name, [])
-        for msg in inbox:
-            if msg["id"] == msg_id:
-                msg["read"] = True
-                self._save_all(messages)
-                return True
-        return False
+        def _mark(messages: dict[str, list[dict]]) -> bool:
+            for msg in messages.get(agent_name, []):
+                if msg["id"] == msg_id:
+                    msg["read"] = True
+                    return True
+            return False
+
+        return self._mutate_messages(_mark)
 
     def mark_all_read(self, agent_name: str) -> int:
         """Mark all messages for agent_name as read. Returns count marked."""
-        messages = self._load_all()
-        inbox = messages.get(agent_name, [])
-        count = 0
-        for msg in inbox:
-            if not msg["read"]:
-                msg["read"] = True
-                count += 1
-        if count:
-            self._save_all(messages)
-        return count
+        def _mark_all(messages: dict[str, list[dict]]) -> int:
+            count = 0
+            for msg in messages.get(agent_name, []):
+                if not msg["read"]:
+                    msg["read"] = True
+                    count += 1
+            return count
+
+        return self._mutate_messages(_mark_all)
 
     def approve(self, msg_id: str) -> bool:
         """
@@ -343,22 +402,25 @@ class MessageBus:
         return self._set_approval(msg_id, approved=False)
 
     def _set_approval(self, msg_id: str, approved: bool) -> bool:
-        messages = self._load_all()
-        for inbox in messages.values():
-            for msg in inbox:
-                if msg["id"] == msg_id:
-                    msg["approved"] = approved
-                    self._save_all(messages)
-                    verb = "[OK] approved" if approved else "[X] rejected"
-                    logger.info(
-                        "Message %s -> %s  [%s]  %s",
-                        msg_id[:8],
-                        msg["to_agent"],
-                        msg["subject"],
-                        verb,
-                    )
-                    return True
-        return False
+        def _set(messages: dict[str, list[dict]]):
+            for inbox in messages.values():
+                for msg in inbox:
+                    if msg["id"] == msg_id:
+                        msg["approved"] = approved
+                        return msg["to_agent"], msg["subject"]
+            return None
+
+        found = self._mutate_messages(_set)
+        if found is None:
+            return False
+        logger.info(
+            "Message %s -> %s  [%s]  %s",
+            msg_id[:8],
+            found[0],
+            found[1],
+            "[OK] approved" if approved else "[X] rejected",
+        )
+        return True
 
     # ------------------------------------------------------------------
     # Inspection (analogous to OpenClaw's sessions_history)

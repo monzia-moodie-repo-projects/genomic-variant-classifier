@@ -50,9 +50,13 @@ class CalibrationDriftAgent:
         mce = 0.0
         n = len(conf)
         for lo, hi in zip(edges[:-1], edges[1:]):
-            mask = (
-                (conf > lo) & (conf <= hi) if hi < 1.0 else (conf >= lo) & (conf <= hi)
-            )
+            # Bins are (lo, hi], except the FIRST, which is [0, hi], and the last, which is [lo, 1].
+            # A probability of exactly 0 used to fall in no bin at all, so a class predicted at p=0 for
+            # every one of its true members read as perfectly calibrated (AMS-M0 finding F20, witness W23).
+            if lo == 0.0 or hi >= 1.0:
+                mask = (conf >= lo) & (conf <= hi)
+            else:
+                mask = (conf > lo) & (conf <= hi)
             count = int(mask.sum())
             if count == 0:
                 continue
@@ -90,6 +94,20 @@ class CalibrationDriftAgent:
           - 'p_<class>': posterior probability for each class
         """
         n = len(labeled_predictions)
+        if n == 0:
+            # Nothing was measured, so nothing is green (AMS-M0 finding F20, witness W22: an empty window
+            # read 'green'). The errors are NaN, never 0.0.
+            nan = float("nan")
+            return CalibrationResult(
+                timestamp=datetime.now(timezone.utc).isoformat(),
+                ece_top_label=nan,
+                mce_top_label=nan,
+                per_class_ece={c: nan for c in self.classes},
+                delta_ece_vs_baseline=nan,
+                severity="unmeasured",
+                n_samples=0,
+                bins_used=self.n_bins,
+            )
         top_conf = (
             labeled_predictions[[f"p_{c}" for c in self.classes]].to_numpy().max(axis=1)
         )

@@ -52,10 +52,11 @@ def temp_state():
     try:
         yield SharedState(path)
     finally:
-        try:
-            os.unlink(path)
-        except FileNotFoundError:
-            pass
+        for leftover in (path, path + ".lock"):   # the lock sidecar exists since AMS-M1 (finding F05)
+            try:
+                os.unlink(leftover)
+            except FileNotFoundError:
+                pass
 
 
 @pytest.fixture()
@@ -190,10 +191,11 @@ def test_gate_allows_valid_artifact(temp_state, temp_artifact):
 
 def test_gate_noop_for_non_artifact_message(temp_state):
     bus = mb.MessageBus(temp_state)
-    # FEATURE_CANDIDATE_ADDED carries no artifact keys; requires_approval False.
+    # FEATURE_CANDIDATE_ADDED carries no artifact keys; requires_approval False. (Its payload contract,
+    # since AMS-M1, also requires literature_source.)
     msg_id = bus.send(
         "LiteratureScoutAgent", _AGENT, mb.FEATURE_CANDIDATE_ADDED,
-        {"candidate_name": "SplicePAS"}, requires_approval=False,
+        {"candidate_name": "SplicePAS", "literature_source": "PubMed"}, requires_approval=False,
     )
     before = bus.get_inbox(_AGENT)[0]["approved"]
 

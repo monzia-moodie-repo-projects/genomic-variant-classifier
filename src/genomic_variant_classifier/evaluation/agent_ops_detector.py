@@ -13,10 +13,13 @@ persists -- NOTHING is fabricated:
   4. Surfaced flags- problems an agent already recorded: a data_readiness verdict != GO, non-empty
                      instability_flags / model-insights flags, etc.
 
-NOT covered (no data source -- documented gap, not a silent stub): per-agent ERROR-RATE and run-DURATION /
-perf-drift. agent_state.json records no per-run status/duration/error telemetry; computing those would require a
-separate orchestrator change to persist run telemetry (a future 'agent_runs' section). This detector never
-invents those numbers. No BaseAgent / no SharedState -> unit-testable.
+  5. Run telemetry -- per-agent error rate, duration perf-drift, and (AMS-M1, finding F01) the runs whose agent
+                     REPORTED a red severity or a 'degraded' status, from the orchestrator's 'agent_runs'
+                     section. (This paragraph used to say no run telemetry exists, while scan_run_telemetry read
+                     it; the telemetry itself recorded every status-reporting agent as "ok", so a red drift and a
+                     degraded version monitor never reached this pane.)
+
+This detector never invents numbers. No BaseAgent / no SharedState -> unit-testable.
 """
 from __future__ import annotations
 
@@ -53,6 +56,8 @@ class RunTelemetry:
     error_rate: float
     median_ms: float | None
     drift_pct: float | None
+    n_red: int = 0              # runs whose reported severity was 'red'
+    n_degraded: int = 0         # runs whose reported status was 'degraded'
 
 
 def _as_utc(dt: datetime) -> datetime:
@@ -151,7 +156,9 @@ def scan_run_telemetry(state: dict, recent_n: int = 20, min_for_drift: int = 6) 
             rec = statistics.median(durs[half:])
             if base > 0:
                 drift = round((rec - base) / base * 100.0, 1)
-        out.append(RunTelemetry(agent, n, n_err, round(n_err / n, 3), median_ms, drift))
+        n_red = sum(1 for r in h if r.get("severity") == "red")
+        n_degraded = sum(1 for r in h if r.get("status") == "degraded")
+        out.append(RunTelemetry(agent, n, n_err, round(n_err / n, 3), median_ms, drift, n_red, n_degraded))
     return out
 
 
@@ -161,6 +168,10 @@ def telemetry_flags(telemetry: list[RunTelemetry]) -> list[str]:
         if t.n_errors:
             flags.append(f"AGENT_ERRORS[{t.agent}]: {t.n_errors}/{t.n_runs} recent runs errored "
                          f"(rate={t.error_rate:.0%})")
+        if t.n_red:
+            flags.append(f"AGENT_SEVERITY_RED[{t.agent}]: {t.n_red}/{t.n_runs} recent runs reported severity red")
+        if t.n_degraded:
+            flags.append(f"AGENT_DEGRADED[{t.agent}]: {t.n_degraded}/{t.n_runs} recent runs reported status degraded")
         if t.drift_pct is not None and t.drift_pct >= PERF_DRIFT_PCT:
             flags.append(f"PERF_DRIFT[{t.agent}]: recent median +{t.drift_pct:.0f}% vs baseline")
     return flags

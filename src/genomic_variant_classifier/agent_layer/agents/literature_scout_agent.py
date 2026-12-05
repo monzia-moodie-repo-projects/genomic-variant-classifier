@@ -276,15 +276,18 @@ class LiteratureScoutAgent(BaseAgent):
         # Step 4a: Write new candidates to SharedState (existing logic)
         # ----------------------------------------------------------
         if new_candidates:
-            state = self._state.load()
-            lit = state.setdefault("literature", {})
-            queue = lit.setdefault("feature_candidates", [])
-            queue.extend(new_candidates)
-            lit["last_run"] = datetime.now(timezone.utc).isoformat()
-            self._state.save(state)
-            self.logger.info(
-                "%d new feature candidate(s) added to queue.", len(new_candidates)
-            )
+            if not dry_run:
+                # One locked read-modify-write; a dry run writes no candidate and no last_run (AMS-M1,
+                # finding F11: a dry run used to queue candidates and reset the 7-day interval).
+                def _queue(state: dict) -> None:
+                    lit = state.setdefault("literature", {})
+                    lit.setdefault("feature_candidates", []).extend(new_candidates)
+                    lit["last_run"] = datetime.now(timezone.utc).isoformat()
+
+                self._state.mutate(_queue)
+                self.logger.info(
+                    "%d new feature candidate(s) added to queue.", len(new_candidates)
+                )
 
             # ----------------------------------------------------------
             # Step 4b [NEW]: Emit FEATURE_CANDIDATE_ADDED per new candidate
@@ -303,11 +306,12 @@ class LiteratureScoutAgent(BaseAgent):
                     )
         else:
             self.logger.info("No new feature candidates found.")
-            # Still update last_run so the interval resets
-            self._update_section(
-                "literature",
-                {"last_run": datetime.now(timezone.utc).isoformat()},
-            )
+            # Still update last_run so the interval resets (not in a dry run)
+            if not dry_run:
+                self._update_section(
+                    "literature",
+                    {"last_run": datetime.now(timezone.utc).isoformat()},
+                )
 
         # ----------------------------------------------------------
         # Step 5: Render HTML digest (existing logic)

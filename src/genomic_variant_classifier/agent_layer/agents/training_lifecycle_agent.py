@@ -127,8 +127,9 @@ class TrainingLifecycleAgent(BaseAgent):
         # ----------------------------------------------------------
         # Step 2: Decide whether to retrain
         # ----------------------------------------------------------
-        retrained = False
+        retrained = False          # NOTHING in this agent trains: see _run_training
         checkpoint_path = None
+        operator_review_item = None
 
         if self._retrain_flag:
             prompt = (
@@ -144,35 +145,35 @@ class TrainingLifecycleAgent(BaseAgent):
             approved = self._require_approval(prompt, dry_run=dry_run)
 
             if approved:
-                checkpoint_path = self._run_training(dry_run)
-                retrained = checkpoint_path is not None
-
-                # --------------------------------------------------
-                # Step 3 [NEW]: Emit CHECKPOINT_READY to InterpretabilityAgent
-                # --------------------------------------------------
-                if retrained and not dry_run:
-                    self._emit_checkpoint_ready(checkpoint_path, dry_run)
-                elif dry_run:
-                    self.logger.info(
-                        "  [dry-run] Would emit CHECKPOINT_READY -> %s",
-                        _INTERPRETABILITY_AGENT,
-                    )
+                # The approved retraining is handed to the operator: no training runs here, so no
+                # checkpoint is announced (AMS-M0 finding F10: the newest PRE-EXISTING .pt file was
+                # announced as CHECKPOINT_READY with ewc_applied=True and trained_at=now).
+                operator_review_item = self._run_training(dry_run)
+            elif dry_run:
+                self.logger.info("  [dry-run] Retraining would be requested (reason: %s).",
+                                 self._trigger_reason)
             else:
                 self.logger.info("Retraining deferred (approval not granted).")
         else:
             self.logger.info("No retrain trigger -- skipping training run.")
 
-        # Mark inbox messages as read now that we've acted (or decided not to)
-        for msg_id in processed_ids:
-            self.mark_message_read(msg_id)
+        # Mark inbox messages as read now that we've acted (or decided not to). A dry run consumes
+        # nothing (AMS-M1, finding F11): the next real run must see the same messages.
+        if not dry_run:
+            for msg_id in processed_ids:
+                self.mark_message_read(msg_id)
 
         result = {
             "action": "ewc_lifecycle",
+            "dry_run": dry_run,
             "retrain_triggered": self._retrain_flag,
             "retrained": retrained,
+            "training_executed": False,
+            "operator_retraining_requested": operator_review_item is not None,
+            "operator_review_item": operator_review_item,
             "checkpoint": checkpoint_path,
             "trigger_reason": self._trigger_reason,
-            "inbox_processed": len(processed_ids),
+            "inbox_processed": 0 if dry_run else len(processed_ids),
         }
         self._log_finish(result)
         return result
@@ -188,7 +189,7 @@ class TrainingLifecycleAgent(BaseAgent):
         Returns a list of message IDs that were processed, so run() can
         mark them as read after the training decision is made.
         """
-        messages = self.get_actionable()
+        messages = self.get_actionable(dry_run=dry_run)
         processed_ids: list[str] = []
 
         for msg in messages:
@@ -225,10 +226,21 @@ class TrainingLifecycleAgent(BaseAgent):
                         "retrain deferred until ingest completes.",
                         source,
                     )
-                    self._update_section(
-                        "training",
-                        {"pending_data_source": source},
-                    )
+                    if not dry_run:
+                        # EVERY deferred source is kept (AMS-M0 finding F12, witness W13: the single
+                        # 'pending_data_source' value was overwritten by each later source).
+                        entry = {"source": source, "message_id": msg_id, "from": sender,
+                                 "previous": payload.get("previous"), "current": payload.get("current"),
+                                 "deferred_at": datetime.now(timezone.utc).isoformat()}
+
+                        def _defer(state: dict, entry=entry) -> None:
+                            training = state.setdefault("training", {})
+                            pending = training.setdefault("pending_data_sources", [])
+                            if entry["message_id"] not in {p.get("message_id") for p in pending}:
+                                pending.append(entry)
+                            training["pending_data_source"] = entry["source"]   # the latest, kept for readers
+
+                        self._state.mutate(_defer)
 
             # ── FEATURE_INSTABILITY ────────────────────────────────
             elif subject == FEATURE_INSTABILITY:
@@ -242,29 +254,46 @@ class TrainingLifecycleAgent(BaseAgent):
                 for f in flagged:
                     self.logger.info("  -> Flagged feature: %s", f)
 
-                # Persist instability flags into SharedState for next EWC run
-                state = self._state.load()
-                existing = state.get("training", {}).get("instability_flags", [])
-                new_flags = [
-                    {
-                        "feature": f,
-                        "reason": reason,
-                        "flagged_at": datetime.now(timezone.utc).isoformat(),
-                        "resolved": False,
-                    }
-                    for f in flagged
-                    if f not in [x.get("feature") for x in existing]
-                ]
-                if new_flags:
+                # Persist instability flags into SharedState for next EWC run (one locked
+                # read-modify-write; nothing in a dry run)
+                def _flag(state: dict) -> int:
+                    existing = state.setdefault("training", {}).setdefault("instability_flags", [])
+                    known = {x.get("feature") for x in existing}
+                    new_flags = [
+                        {
+                            "feature": f,
+                            "reason": reason,
+                            "severity": payload.get("severity"),
+                            "integrity": payload.get("integrity") is True,
+                            "from": sender,
+                            "flagged_at": datetime.now(timezone.utc).isoformat(),
+                            "resolved": False,
+                        }
+                        for f in flagged
+                        if f not in known
+                    ]
                     existing.extend(new_flags)
-                    self._update_section("training", {"instability_flags": existing})
-                    self.logger.info(
-                        "  -> %d new instability flag(s) written to SharedState.",
-                        len(new_flags),
-                    )
+                    return len(new_flags)
 
+                if not dry_run:
+                    n_new = self._state.mutate(_flag)
+                    if n_new:
+                        self.logger.info(
+                            "  -> %d new instability flag(s) written to SharedState.",
+                            n_new,
+                        )
+
+                if payload.get("integrity") is True:
+                    # A MODEL-INTEGRITY flag (ModelInsightsAgent: leakage suspicion, gene-disjoint
+                    # violation, degenerate out-of-fold column) is a reason NOT to promote that run, never
+                    # a reason to retrain: it is recorded above and put in front of a human.
+                    if not dry_run:
+                        self._state.add_review_item(
+                            f"TrainingLifecycleAgent: model-integrity flag(s) from {sender} for "
+                            f"{payload.get('run_dir', 'an unnamed run')}: {'; '.join(flagged)} -- do not "
+                            f"promote that run until reviewed (report: {payload.get('report')})")
                 # If SHAP found serious instability, flag for retrain
-                if payload.get("severity") == "high":
+                elif payload.get("severity") == "high":
                     self._retrain_flag = True
                     self._trigger_reason = "feature_instability"
                     self.logger.info("  -> High-severity instability -- retrain flagged.")
@@ -279,25 +308,21 @@ class TrainingLifecycleAgent(BaseAgent):
                     candidate,
                     source,
                 )
-                # Log to SharedState for the next feature-engineering review
-                state = self._state.load()
-                candidates = state.get("training", {}).get(
-                    "pending_feature_candidates", []
-                )
-                candidates.append(
-                    {
+                # Log to SharedState for the next feature-engineering review (one locked
+                # read-modify-write; nothing in a dry run)
+                if not dry_run:
+                    record = {
                         "name": candidate,
                         "source": source,
                         "added_at": datetime.now(timezone.utc).isoformat(),
                         "reviewed": False,
                     }
-                )
-                self._update_section(
-                    "training", {"pending_feature_candidates": candidates}
-                )
-                self.logger.info(
-                    "  -> Feature candidate '%s' queued for review.", candidate
-                )
+                    self._state.mutate(
+                        lambda state, record=record: state.setdefault("training", {})
+                        .setdefault("pending_feature_candidates", []).append(record))
+                    self.logger.info(
+                        "  -> Feature candidate '%s' queued for review.", candidate
+                    )
 
             else:
                 self.logger.warning(
@@ -314,16 +339,22 @@ class TrainingLifecycleAgent(BaseAgent):
     # Emit CHECKPOINT_READY — NEW
     # ------------------------------------------------------------------
 
-    def _emit_checkpoint_ready(self, checkpoint_path: str, dry_run: bool) -> None:
+    def _emit_checkpoint_ready(self, checkpoint_path: str, dry_run: bool, *,
+                               trained_at: str, ewc_applied: bool) -> None:
         """
         Notify InterpretabilityAgent that a new checkpoint is ready for
         SHAP analysis.
+
+        Not called while training is retired (see _run_training). trained_at
+        and ewc_applied are REQUIRED from the training run that produced the
+        checkpoint: they used to be filled in here as "now" and True whatever
+        had happened (AMS-M0 finding F10).
         """
         payload = {
             "checkpoint_path": checkpoint_path,
             "trigger_reason": self._trigger_reason,
-            "trained_at": datetime.now(timezone.utc).isoformat(),
-            "ewc_applied": True,
+            "trained_at": trained_at,
+            "ewc_applied": ewc_applied,
             "data_sources": self._data_sources,
         }
         self.send_message(
@@ -344,37 +375,37 @@ class TrainingLifecycleAgent(BaseAgent):
 
     def _run_training(self, dry_run: bool) -> str | None:
         """
-        Execute the EWC retraining script and return the checkpoint path,
-        or None if training failed.
+        Hand an approved retraining to the operator and return the review-item
+        text, or None in a dry run. Nothing is trained here.
+
+        RETIRED 2026-04-29 (INCIDENT_2026-04-29): remote Dataproc training was
+        decommissioned with the GCP project; EWC retraining is operator-driven
+        on Vast.ai per the run gates. This method used to record
+        training.last_run and then return the newest .pt file already in
+        CHECKPOINT_DIR as if this run had produced it, and run() announced it
+        as CHECKPOINT_READY with ewc_applied=True (AMS-M0 finding F10; the
+        witness used a 90-day-old checkpoint). It now records only that
+        retraining was REQUESTED, and asks a human to do it.
         """
         if dry_run:
-            self.logger.info("  [dry-run] Would run: %s", _MODEL_RETRAIN_SCRIPT)
+            self.logger.info("  [dry-run] Would request operator retraining (reason: %s).", self._trigger_reason)
             return None
 
         self._log_section("EWC Training")
-        self.logger.info("Running: %s", _MODEL_RETRAIN_SCRIPT)
-
-        # Record the start of this training run
+        now = datetime.now(timezone.utc).isoformat()
+        text = (
+            f"TrainingLifecycleAgent: EWC retraining approved (reason: {self._trigger_reason}"
+            + (f"; sources: {', '.join(self._data_sources)}" if self._data_sources else "")
+            + "). Nothing was trained: remote retraining is RETIRED (INCIDENT_2026-04-29). Run EWC "
+            "retraining on Vast.ai per the run gates; no CHECKPOINT_READY is sent until a run produces one."
+        )
         self._update_section(
             "training",
-            {
-                "last_run": datetime.now(timezone.utc).isoformat(),
-                "trigger_reason": self._trigger_reason,
-            },
+            {"retrain_requested_at": now, "trigger_reason": self._trigger_reason},
         )
-
-        # RETIRED 2026-04-29 (INCIDENT_2026-04-29): remote Dataproc training was decommissioned with the
-        # GCP project. EWC retraining is operator-driven on Vast.ai per the run gates; this agent no longer
-        # executes the dead gcloud command. It surfaces the most recent LOCAL checkpoint (if any) without
-        # launching a remote job.
-        self.logger.warning(
-            "Remote Dataproc EWC retraining is RETIRED (INCIDENT_2026-04-29); no remote job launched. "
-            "Run EWC retraining on Vast.ai per the run gates, then rclone the checkpoint to genvarcla:."
-        )
-        checkpoint_path = self._locate_latest_checkpoint()
-        if checkpoint_path:
-            self._update_section("training", {"last_checkpoint": checkpoint_path})
-        return checkpoint_path
+        self._state.add_review_item(text)
+        self.logger.warning(text)
+        return text
 
     def _locate_latest_checkpoint(self) -> str | None:
         """

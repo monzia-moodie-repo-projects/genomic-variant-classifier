@@ -69,6 +69,26 @@ if not logger.handlers:
 _DIVIDER = "=" * 60
 
 
+def reported_outcome(result, error=None) -> tuple[str, str]:
+    """(outcome, key): what an agent's run REPORTED, and under which key.
+
+    ONE vocabulary for every agent (AMS-M1, finding F01). Eleven agents (the ten drift monitors
+    and VersionMonitorAgent) report under 'status', the others under 'action'; run telemetry used to
+    read str(result.get("action", "ok")), so every status-reporting agent was recorded "ok" whatever
+    it reported -- 'awaiting_baseline', a red schema drift, a 'degraded' version monitor (AMS-M0
+    witness W01). An outcome is never invented: a result with neither key is 'unreported'.
+    """
+    if error is not None:
+        return "error", "exception"
+    if not isinstance(result, dict):
+        return "unreported", "none"
+    if "action" in result:
+        return str(result["action"]), "action"
+    if "status" in result:
+        return str(result["status"]), "status"
+    return "unreported", "none"
+
+
 # ---------------------------------------------------------------------------
 # Pipeline definitions — unchanged
 # ---------------------------------------------------------------------------
@@ -228,7 +248,9 @@ class Orchestrator:
         for agent_name in agent_names:
             agent_cls = self._agent_registry.get(agent_name)
             if not agent_cls:
-                logger.error("Unknown agent '%s' -- skipping.", agent_name)
+                logger.error("Unknown agent '%s' -- not run.", agent_name)
+                # Recorded as an error, not skipped silently: the pipeline asked for it (AMS-M1, F02).
+                results[agent_name] = {"action": "error", "error": f"unknown agent '{agent_name}'"}
                 continue
 
             # >>> PHASE1_GUARDED_CONSTRUCTION <<<
@@ -269,11 +291,21 @@ class Orchestrator:
         logger.info(_DIVIDER)
         logger.info("Pipeline complete. Agents run: %d", len(results))
         for name, res in results.items():
-            action = res.get("action", "unknown")
-            logger.info("  [OK] %-30s action=%-25s", name, action)
+            # The label is DERIVED from what the agent reported: it used to print "[OK]" for every agent,
+            # an agent that raised included ("[OK] ... action=error"; AMS-M0 finding F02, witness W02).
+            outcome, key = reported_outcome(res)
+            label = "[ERROR]" if outcome == "error" else "[OK]"
+            severity = res.get("severity") if isinstance(res, dict) else None
+            logger.info("  %-7s %-30s %s=%-25s%s", label, name, key, outcome,
+                        f" severity={severity}" if severity is not None else "")
         logger.info(_DIVIDER)
 
         return results
+
+    @staticmethod
+    def errored_agents(results: dict[str, dict]) -> list[str]:
+        """The agents of a run_pipeline() result whose reported outcome is 'error'."""
+        return [name for name, res in results.items() if reported_outcome(res)[0] == "error"]
 
     def _record_run_telemetry(self, agent_name: str, result: dict,
                               duration_ms: float, error) -> None:
@@ -284,16 +316,22 @@ class Orchestrator:
         records only real (non-dry-run) executions.
         """
         try:
-            status = "error" if error is not None else str(result.get("action", "ok"))
-            section = self._state.get_section("agent_runs")
-            history = list(section.get(agent_name, []))
-            history.append({
+            status, key = reported_outcome(result, error)
+            severity = result.get("severity") if isinstance(result, dict) else None
+            record = {
                 "ts": datetime.now(timezone.utc).isoformat(),
-                "status": status,
+                "status": status,                      # what the agent REPORTED (see reported_outcome)
+                "outcome_key": key,                    # 'action' | 'status' | 'exception' | 'none'
+                "severity": severity if isinstance(severity, str) else None,
                 "duration_ms": round(float(duration_ms), 1),
                 "error": error,
-            })
-            self._state.update_section("agent_runs", {agent_name: history[-_TELEMETRY_CAP:]})
+            }
+
+            def _append(state: dict) -> None:          # one locked read-modify-write
+                runs = state.setdefault("agent_runs", {})
+                runs[agent_name] = (list(runs.get(agent_name, [])) + [record])[-_TELEMETRY_CAP:]
+
+            self._state.mutate(_append)
         except Exception as exc:  # telemetry must never break a pipeline run
             logger.warning("run-telemetry record failed for %s: %s", agent_name, exc)
 
@@ -457,25 +495,27 @@ class Orchestrator:
     # NEW: MessageBus CLI delegates
     # ------------------------------------------------------------------
 
-    def approve_message(self, msg_id: str) -> None:
-        """Approve a pending message by ID. Called by --approve-msg."""
+    def approve_message(self, msg_id: str) -> bool:
+        """Approve a pending message by ID. Called by --approve-msg. Returns whether it was found."""
         if self._bus.approve(msg_id):
             logger.info("Message %s approved.", msg_id[:8])
-        else:
-            logger.warning(
-                "Message ID '%s' not found -- check --pending-msgs for IDs.",
-                msg_id,
-            )
+            return True
+        logger.error(
+            "Message ID '%s' not found -- check --pending-msgs for IDs.",
+            msg_id,
+        )
+        return False
 
-    def reject_message(self, msg_id: str) -> None:
-        """Reject a pending message by ID. Called by --reject-msg."""
+    def reject_message(self, msg_id: str) -> bool:
+        """Reject a pending message by ID. Called by --reject-msg. Returns whether it was found."""
         if self._bus.reject(msg_id):
             logger.info("Message %s rejected.", msg_id[:8])
-        else:
-            logger.warning(
-                "Message ID '%s' not found -- check --pending-msgs for IDs.",
-                msg_id,
-            )
+            return True
+        logger.error(
+            "Message ID '%s' not found -- check --pending-msgs for IDs.",
+            msg_id,
+        )
+        return False
 
     def print_inbox(self, agent_name: str) -> None:
         """Pretty-print an agent's full inbox. Called by --inbox."""
@@ -555,12 +595,13 @@ class Orchestrator:
             logger.info("Pipeline aborted by user (unresolved review items).")
             sys.exit(0)
 
-    def resolve_review_item(self, index: int) -> None:
-        """Mark a review item as resolved. Called by --resolve."""
+    def resolve_review_item(self, index: int) -> bool:
+        """Mark a review item as resolved. Called by --resolve. Returns whether it was found."""
         if self._state.resolve_review_item(index):
             logger.info("Review item [%d] marked as resolved.", index)
-        else:
-            logger.warning("Review item [%d] not found.", index)
+            return True
+        logger.error("Review item [%d] not found.", index)
+        return False
 
     # ------------------------------------------------------------------
     # Existing: status / reviews / candidates — extended for messages
@@ -601,17 +642,22 @@ class Orchestrator:
                 f"relevance={c.get('relevance_score', 0):.2f}"
             )
 
-    def mark_candidate_reviewed(self, index: int) -> None:
-        """Mark a feature candidate as reviewed. Called by --mark-candidate."""
-        state = self._state.load()
-        candidates = state.get("training", {}).get("pending_feature_candidates", [])
-        if 0 <= index < len(candidates):
-            candidates[index]["reviewed"] = True
-            self._state.save(state)
+    def mark_candidate_reviewed(self, index: int) -> bool:
+        """Mark a feature candidate as reviewed. Called by --mark-candidate. Returns whether it was found."""
+        def _mark(state: dict):
+            candidates = state.get("training", {}).get("pending_feature_candidates", [])
+            if 0 <= index < len(candidates):
+                candidates[index]["reviewed"] = True
+                return candidates[index].get("name", "?")
+            return None
+
+        name = self._state.mutate(_mark)
+        if name is not None:
             logger.info(
                 "Feature candidate [%d] '%s' marked as reviewed.",
                 index,
-                candidates[index].get("name", "?"),
+                name,
             )
         else:
             logger.warning("Candidate index [%d] not found.", index)
+        return name is not None

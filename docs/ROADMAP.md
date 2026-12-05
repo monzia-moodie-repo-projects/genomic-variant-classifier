@@ -1,6 +1,6 @@
 # GenAssoc / genomic-variant-classifier - Living Roadmap
 
-**Version: 2026-12-04 (v18: the census record merged and verified; the December 2026 ClinVar archive acquired; the transfer protocol T1 anchored)  |  Owner: Monzia Moodie**
+**Version: 2026-12-05 (v19: the agent-layer census AMS-M0 and its containment AMS-M1)  |  Owner: Monzia Moodie**
 
 Repo: github.com/monzia-moodie-repo-projects/genomic-variant-classifier
 
@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **9,973 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **10,009 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -229,9 +229,37 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   stays recoverable from the projected AF with the other features, witnessed).
 - **Engineering, recorded.** DRIFT-SOURCE-KERNEL-HAS-NO-PRODUCTION-CALLER-1, SILENT-FALLBACKS-1, REPORT-PROVENANCE-ABSENT-1,
   WINDOWS-RSCRIPT-NOT-ON-PATH-1, SOURCE-SCANS-ENTER-IGNORED-DIRS-1, DATA-CENSUS-TOOL-1, INSTRUMENT-DIR-FD-AUDIT-EVENTS-1,
-  ESM2-REAL-MODE-FIXTURE-1, ESM2-LIVE-UNIPROT-DEFAULT-1, FRESHNESS-DRY-RUN-1, AGENT-LOGGING-IN-LIBRARY-1,
+  ESM2-REAL-MODE-FIXTURE-1, ESM2-LIVE-UNIPROT-DEFAULT-1, AGENT-LOGGING-IN-LIBRARY-1,
   CI-INSTALLS-DEV-RANGES-1, METRICORIGIN-1, TEARDOWN-1, the S4Vectors 0.50.1 known limitation (requalification triggers in
-  the predecessor archive).
+  the predecessor archive). FRESHNESS-DRY-RUN-1 was retired by AMS-M1 (next item).
+- **The agent layer: census AMS-M0 and containment AMS-M1 (2026-12-05; the owner's two authorizations of that day).**
+  The census of `agent_layer/` at 6641882d (27 findings, F01 to F27, each reproduced by an executable witness or read in
+  the code; record `CENSUS_2026-12-05_AMS-M0_agent-layer-defects_6641882d`, SHA-256 a2ae6fa4..., owner custody) is
+  contained for its two Critical and ten High findings, each by an inverted test in
+  `tests/unit/test_ams_m1_containment.py` that fails on 6641882d and passes after the repair: telemetry records what each
+  agent reported (F01); a failed pipeline or an unknown identifier exits non-zero (F02); a damaged state file raises and is
+  never overwritten (F04: it read as the default state, and the next write would have replaced every review item and the
+ScienceClaw ledger); every state write is one locked
+  read-modify-write (F05); the approval switch fails closed (F06); no retraining or CHECKPOINT_READY is reported that did not
+  happen (F10); dry runs consume no obligation (F11, which extends and retires FRESHNESS-DRY-RUN-1; F13 with it); message
+  payloads have contracts checked at send and at receipt (F12); a failed SHAP audit is reported as failed and keeps its request
+  (F14); cross-sample SHAP dispersion is recorded, not flagged (F15); the ClinVar header is read from the archive's first line
+  (F17); detectors report "unmeasured" instead of green without input (F20). Awaiting the owner's scientific review: a
+  run-to-run SHAP stability statistic, and the 42 of 51 expected high-importance names that are not model features (pinned by
+  the test). Open, registered from the census (its witnesses join the next agent-layer delivery): F03 (unresolved review
+  items do not stop an unattended run; an interactive refusal exits 0), F07 (three authorities name the state file; the
+  carried item and CONFIG-DEAD-PATHS-1), F08 (a DENY leaves a message that needs no approval actionable), F09 (the gate does
+  not verify the ledger's chain), F16 (a total literature fetch outage recorded as a completed scout; case-insensitive
+  patterns extract common words), F18 (the version monitor's "degraded" counts 3 of 8 targets), F19 (plan mode re-plans the
+  same candidates every run; a "python" candidate measures the running interpreter), F21 (drift baselines resolved against
+  the working directory; extends AGENT-ROOT-ANCHOR-1), F22 (an unknown urgency maps to green; latent), F23 (the Vast offer
+  normaliser reads memory bandwidth as video memory), F24 (four agents ignore the artifact root; provisioning writes
+  `docs/provisioning/` on every run; extends OUTPUT-ROOT-CONFLATION-1), F25 (logging configured in seven library modules;
+  extends AGENT-LOGGING-IN-LIBRARY-1), F26 (the correctness harness's determinism stage fits two random forests, not the
+  ensemble, and an unrunnable stage leaves it passed), F27 (documentation that contradicts the code: the AgentOps
+  agent's header says no run telemetry exists, the version monitor's header names it `literature_scout_agent.py` and it logs
+  and stores under that name, `run_agents.py` says "full: All four agents"; the AgentOps detector's header and the version
+  monitor's header-hash key were corrected with F01 and F17).
 - **Repaired at reliability set 1R (2026-11-24, tests/unit/test_conformal_reliability_1r.py).** COVERAGE-SILENT-COERCION-1,
   CALIBRATE-NULL-GENE-POOL-1, CALIBRATE-SILENT-ROW-DROP-1, RISK-CONTROL-CP-GRADED-ROUNDING-1, RISK-CONTROL-CP-DOCSTRING-1;
   each was measured on 2b55f06f first (docs/CHANGELOG.md, 2026-11-24).
@@ -478,6 +506,13 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   rehearsal's feasibility -- development evidence, not a result (the rehearsal used historical B as a stand-in December with the
   genome base set to REF); (3) after an authorized execution, the December measurements, by replaying the pinned source and
   custody inputs. 9,965 -> 9,973 collected (+8 / -0).
+- **2026-12-05 -- the agent-layer census AMS-M0 and the containment AMS-M1 (the owner's authorizations of 2026-12-05:
+  measurement only, then a narrow repair unit with one inverted test per Critical and High finding).** Recorded in section
+  6. The orchestrator's state file, which also holds the messages, is now read and written under one inter-process lock
+  (standard library: `fcntl` or `msvcrt` on a `<state>.lock` sidecar), a damaged file raises `StateCorruptionError`, and each
+  message subject has a payload contract (`PAYLOAD_SCHEMAS`). No source file outside `agent_layer/` and the AgentOps detector
+  changes; no model, feature, source or admission changes; no agent trains anything. 9,973 -> 10,009 collected (+37 / -1 by
+  node identity; the one removed identity is a renamed test).
 - **2026-12-02 -- set bj: issue #27 the decision register, the set-ay replay record, C2 maintenance (owner decision of
   2026-12-02, file 9480b75a).** The 2026-12-01 instruction to close #27 after a clean run missed that the publisher's destination
   check requires #27 open; the owner kept #27 as the register (retitled, a standing notice, the label reserved; owner-run block

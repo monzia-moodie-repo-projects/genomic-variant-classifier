@@ -1,3 +1,65 @@
+## 2026-12-05 (code, tests, documentation) -- the agent-layer containment AMS-M1
+
+The owner authorized, on 2026-12-05, the census AMS-M0 (measurement only) and then AMS-M1: a narrow repair unit with one
+inverted test per Critical and High finding (it fails on the census commit 6641882d and passes after the repair), the
+repository reached only through the owner's installer, and T1 first. The census record
+`CENSUS_2026-12-05_AMS-M0_agent-layer-defects_6641882d` (SHA-256
+a2ae6fa42ec09f3ed2fb93e4559bb1d48f511e0d02437454ad8d9057a69e0f3e, owner custody) found 27 defects with 31 executable witnesses.
+Built on the T1 delivery (fe8ca84c). No model, feature, source, admission or deployment changes; no agent trains anything.
+
+- `tests/unit/test_ams_m1_containment.py` (new, 35 tests): each Critical and High finding -- F01, F02, F04, F05, F06, F10, F11,
+  F12, F14, F15, F17, F20 -- as an inverted witness. All 35 fail on 6641882d for the behaviour they describe (no import error and
+  no missing name; two tests were rewritten until that held) and all 35 pass here.
+- F01, F02 (`orchestrator.py`, `run_agents.py`, `evaluation/agent_ops_detector.py`): `reported_outcome()` records the agent's
+  own `action`, else its `status`, else "unreported", with the key it came from and the reported severity (it recorded
+  `action` or "ok", so the eleven status-reporting agents were always "ok"); an unknown agent is an error; the summary prints
+  [ERROR] for one; the AgentOps detector adds AGENT_SEVERITY_RED and AGENT_DEGRADED flags. `run_agents` exits 1 when any
+  agent of a pipeline reported an error (and names them on standard error) and when approve, reject, resolve or mark names an
+  identifier that does not exist; each of these exited 0.
+- F04, F05 (`shared_state.py`, `message_bus.py`, `science_claw/ledger.py`): a state file that cannot be read, decoded or is not
+  a JSON object raises `StateCorruptionError` (reused from `state/json_state_store.py`) and is never overwritten; it read as
+  the default state, and the next write replaced every review item, message and ledger row. Every write is one
+  read-modify-write under an inter-process lock on `<state>.lock` (`fcntl` or `msvcrt`, no new dependency; 120 s timeout, then
+  `TimeoutError` with nothing written; a nested read-modify-write raises instead of losing the inner write; nothing is written
+  when nothing changed). Two concurrent senders of 150 messages each had kept 147 to 164 of 300; MessageBus's "safe across
+  concurrent processes" is now true. `.gitignore`: the two state paths' `.lock` sidecars.
+- F06 (`config.py`): `GVC_REQUIRE_HUMAN_APPROVAL` accepts true, 1, yes, on and false, 0, no, off (case and surrounding space
+  ignored) and raises on anything else; "1", "yes", "on" and "TRUE " had disabled approval.
+- F10, F12 (`training_lifecycle_agent.py`, `model_insights_agent.py`, `database_freshness_monitor_agent.py`, `message_bus.py`,
+  `base_agent.py`): an approved retrain is an operator review item and the request time; the result says
+  `training_executed: False` and `retrained: False`, and CHECKPOINT_READY is sent only for a checkpoint with `trained_at` and
+  `ewc_applied` from a real run (the agent had announced the newest pre-existing `.pt` file as newly trained, EWC applied).
+  `PAYLOAD_SCHEMAS` gives DATA_UPDATED, CHECKPOINT_READY, FEATURE_INSTABILITY, FEATURE_CANDIDATE_ADDED and ARTIFACT_PUBLISHED
+  their required fields; `send` refuses a violating payload (`PayloadContractError`, a `ValueError`), and a stored message
+  that breaks its contract is set aside with a review item at receipt. ModelInsights' integrity flags now carry
+  `flagged_features`, severity "high" and `integrity: True`, and become a "do not promote" review item, never a retrain; the
+  database monitor's DATA_UPDATED carries `ingest_approved`; deferred sources accumulate instead of overwriting one another.
+- F11, F13 (training lifecycle, database monitor, data freshness, literature scout, interpretability): a dry run writes no
+  fingerprint, interval, candidate, read-mark or section (FRESHNESS-DRY-RUN-1 retired; it was registered for one of the
+  five). DataFreshnessAgent no longer reports `triggered: True` for an ingest that only logged a warning.
+- F14, F15 (`interpretability_agent.py`): a failed SHAP audit returns `audit_failed`, adds a review item and leaves its
+  CHECKPOINT_READY unread (it returned a clean audit and consumed the request); `torch.load(..., weights_only=True)` on the
+  payload's path; a quarantine refusal propagates. The cross-sample coefficient of variation is recorded
+  (`importance_dispersion_cv`), never flagged: on one stable model it had flagged every feature at severity "high". Only the
+  expected names the model has are compared; the 42 of 51 that are not model features are reported and pinned by the test,
+  for the owner's scientific review.
+- F17 (`version_monitor_agent.py`): the ClinVar header is decompressed as a stream from the archive's first bytes and only
+  the header line is hashed (with its column count); the old code always failed on the truncated stream and hashed the empty
+  string, and a stored MD5 of the empty string is no longer a baseline; the module header's description of the stored key is
+  corrected.
+- F20 (calibration, label shift, infrastructure, adversarial submission, fairness detectors): an empty window or unlabeled
+  input is "unmeasured", not green; the first calibration bin includes probability 0; missing golden rows count as divergence
+  (left join); rule R2 counts only variants with an aggregate classification; the docstring states the five implemented
+  rules (it claimed seven); `auroc_below_overall_sigma` other than 2.0 is refused (it had no effect).
+- Existing tests updated to the repaired contracts: `test_message_bus.py` (valid payloads; the DATA_UPDATED test expects an
+  operator review item and no CHECKPOINT_READY; the full chain's checkpoint comes from an operator run),
+  `test_database_freshness_monitor_agent.py` (a dry run records no state), `test_science_claw_ledger.py` (+1: a missing digest
+  is not sendable), `test_science_claw_orchestrator_gate.py`; temporary state files remove their lock sidecar.
+- Open from the census, registered in `docs/ROADMAP.md` section 6: F03, F07, F08, F09, F16, F18, F19, F21 to F27.
+- `docs/ROADMAP.md` v18 -> v19, README badge, `tests/EXPECTED_SUITE_SIZE`: 9,973 -> 10,009
+  collected (+37 / -1 by node identity: 35 in `test_ams_m1_containment.py`, 1 in `test_science_claw_ledger.py`, and the renamed
+  `test_dry_run_scans_writes_report_records_no_state`, formerly `..._records_state`, which counts once on each side).
+
 ## 2026-12-04 (study freeze, tests, documentation) -- the T1 protocol freeze published byte for byte (T1 delivery, commit 2)
 
 Owner ruling 49f93bc6 puts the protocol, code, synthetic controls and frozen manifest in the second commit of the T1 delivery;

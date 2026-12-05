@@ -245,8 +245,11 @@ SHAP_IMPORTANCE_DELTA  = float(os.getenv("GVC_SHAP_DELTA", "0.50"))
 
 # Features expected to dominate importance for pathogenicity prediction.
 # Any feature NOT in this list appearing in the top-K is flagged for review.
-# Verified against actual model output — update after each major feature
-# engineering change.
+# NOT verified against model output. MEASURED 2026-12-05 (AMS-M0 witness W17): 42 of these 51 names are
+# not among the 91 model features (TABULAR_FEATURES), so they can never match an audited feature. They
+# are kept VERBATIM for the owner's scientific review; InterpretabilityAgent compares only the names the
+# audited model has and reports the rest, and tests/unit/test_ams_m1_containment.py pins the 42 so the
+# list cannot drift further from the model unseen.
 EXPECTED_HIGH_IMPORTANCE_FEATURES: list[str] = [
     # --- Tier 1: confirmed top features from production model ---
     # Gene-level clinical prior (was #1 feature; nearly lost to Pydantic silent drop)
@@ -341,8 +344,31 @@ GTEX_API_BASE          = "https://gtexportal.org/api/v2"
 # Human-in-the-loop
 # ---------------------------------------------------------------------------
 
+#: The values GVC_REQUIRE_HUMAN_APPROVAL may take (case and surrounding spaces ignored). Any other value
+#: RAISES at import. MEASURED 2026-12-05 (AMS-M0 witness W06): the old test `.lower() == "true"` read "1",
+#: "yes", "on" and "TRUE " (a trailing space) as FALSE, so a misspelt attempt to keep the approval gate
+#: on switched it off. A safety switch must fail closed and loudly, never open and quietly.
+_APPROVAL_ON = frozenset({"true", "1", "yes", "on"})
+_APPROVAL_OFF = frozenset({"false", "0", "no", "off"})
+
+
+def _parse_require_human_approval(raw: "str | None") -> bool:
+    """True unless the variable explicitly says off; ValueError for anything in neither set."""
+    if raw is None:
+        return True
+    value = raw.strip().lower()
+    if value in _APPROVAL_ON:
+        return True
+    if value in _APPROVAL_OFF:
+        return False
+    raise ValueError(
+        f"GVC_REQUIRE_HUMAN_APPROVAL={raw!r} is not recognised. Use one of "
+        f"{sorted(_APPROVAL_ON)} to keep human approval on, or one of {sorted(_APPROVAL_OFF)} to turn it "
+        "off. An unrecognised value is refused rather than guessed: guessing 'off' is how the gate failed open.")
+
+
 # If True, all state-mutating actions require a human confirmation prompt
-REQUIRE_HUMAN_APPROVAL = os.getenv("GVC_REQUIRE_HUMAN_APPROVAL", "true").lower() == "true"
+REQUIRE_HUMAN_APPROVAL = _parse_require_human_approval(os.getenv("GVC_REQUIRE_HUMAN_APPROVAL"))
 
 # Email to notify on pending review items (optional — leave None to skip)
 REVIEW_NOTIFY_EMAIL    = os.getenv("GVC_REVIEW_EMAIL", None)

@@ -8690,4 +8690,11 @@
 #   tests/unit/test_gitattributes_contract.py +6 (STUDY-FREEZE-PRESERVED-1: the manifest, the protocol, a module and a frozen test
 #   byte-pinned; another freeze and another study not). The 73 frozen synthetic tests under studies/ are outside testpaths and
 #   are not collected. (tests_drift/: unchanged, 22.)
-9973
+# 2026-12-05  THE AGENT-LAYER CONTAINMENT AMS-M1 (the owner's authorization of 2026-12-05) -- +37 / -1 (collected against
+#   9,973). tests/unit/test_ams_m1_containment.py +35 (new: one inverted witness per Critical and High finding of the census
+#   AMS-M0 -- F01, F02, F04, F05, F06, F10, F11, F12, F14, F15, F17, F20 -- each failing on 6641882d and passing after the repair).
+#   tests/unit/test_science_claw_ledger.py +1 (an ARTIFACT_PUBLISHED without its digest is not sendable).
+#   tests/unit/test_database_freshness_monitor_agent.py: test_dry_run_scans_writes_report_records_state renamed
+#   test_dry_run_scans_writes_report_records_no_state (a dry run records no state; finding F11), +1 / -1 by node identity.
+#   (tests_drift/: unchanged, 22.)
+10009

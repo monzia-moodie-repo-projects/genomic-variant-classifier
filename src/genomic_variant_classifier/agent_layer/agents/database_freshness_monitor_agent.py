@@ -54,7 +54,10 @@ class DatabaseFreshnessMonitorAgent(BaseAgent):
             if u.status == D.CHANGED and u.current is not None:
                 entry["last_seen"] = u.current
             updates[u.key] = entry
-        self._update_section(_SECTION, updates)
+        if not dry_run:
+            # A dry run stores no fingerprint: storing it consumed the change, so the next real run saw
+            # 'unchanged' and never notified TrainingLifecycleAgent (AMS-M0 finding F11, witness W14).
+            self._update_section(_SECTION, updates)
 
         report_path = self._write_report(report)
         changes = report["changes"]
@@ -65,17 +68,22 @@ class DatabaseFreshnessMonitorAgent(BaseAgent):
                 self.logger.info("  [dry-run] would request approval to re-acquire %s via: %s",
                                  src.key, src.acquire)
                 continue
-            if self._require_approval(
+            reacquire_approved = self._require_approval(
                 f"Re-acquire {src.name} ({u.previous} -> {u.current})? operator step: {src.acquire}",
                 dry_run=False,
-            ):
+            )
+            if reacquire_approved:
                 approved.append(src.key)
                 self.logger.info("  Re-acquisition approved for %s. Operator step: %s", src.key, src.acquire)
-            # notify regardless of approval -- TrainingLifecycle decides independently
+            # notify regardless of approval -- TrainingLifecycle decides independently. ingest_approved is
+            # STATED, and it is False: this agent detects a change and an approval only RE-ACQUIRES by an
+            # operator step; the data are not in the pipeline (AMS-M0 finding F12, witness W13: the key was
+            # absent). The consumer therefore records the source as pending, every one of them.
             self.send_message(
                 to=_RECIPIENT, subject=DATA_UPDATED,
                 payload={"source": src.key, "previous": u.previous, "current": u.current,
-                         "detected_at": self._now_iso(), "acquire": src.acquire},
+                         "detected_at": self._now_iso(), "acquire": src.acquire,
+                         "ingest_approved": False, "reacquire_approved": reacquire_approved},
                 priority=PRIORITY_HIGH,
             )
 

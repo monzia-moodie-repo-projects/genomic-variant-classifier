@@ -55,7 +55,10 @@ class AdversarialSubmissionAgent:
         aggregate_classifications: pd.DataFrame,
         submitter_metadata: pd.DataFrame,
     ) -> AdversarialResult:
-        """Run all 7 rules on a single weekly ClinVar release."""
+        """Run the FIVE implemented rules (R1, R2, R4, R5, R6) on a single weekly ClinVar release.
+
+        R3 and R7 are not implemented. This line used to claim all seven (AMS-M0 finding F20, witness W25).
+        """
         findings: list[AdversarialFinding] = []
         quarantine: set[str] = set()
 
@@ -84,10 +87,16 @@ class AdversarialSubmissionAgent:
             how="left",
             suffixes=("", "_agg"),
         )
-        merged["is_outlier"] = merged["classification"] != merged["classification_agg"]
-        outlier_rate = merged.groupby("submitter_id", sort=False)["is_outlier"].mean()
+        # An outlier DISAGREES with the aggregate, so only variants that HAVE an aggregate classification
+        # can be one. A variant absent from the aggregate used to count as an outlier (NaN != value), so a
+        # submitter of new variants read as anomalous (AMS-M0 finding F20, witness W25). A submitter with
+        # no aggregate-present variant has no measured rate (NaN), and NaN exceeds no threshold.
+        merged["has_agg"] = merged["classification_agg"].notna()
+        merged["is_outlier"] = merged["has_agg"] & (merged["classification"] != merged["classification_agg"])
+        outlier_rate = (merged[merged["has_agg"]].groupby("submitter_id", sort=False)["is_outlier"].mean()
+                        .reindex(merged["submitter_id"].drop_duplicates()))
         for submitter, rate in outlier_rate.items():
-            if rate > self.outlier_rate_amber:
+            if pd.notna(rate) and rate > self.outlier_rate_amber:
                 findings.append(
                     AdversarialFinding(
                         "R2", str(submitter), f"outlier_rate={rate:.3f}", "amber"
