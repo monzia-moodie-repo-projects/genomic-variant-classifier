@@ -1,3 +1,11 @@
+## 2026-12-05 (documentation) -- T1 executed, locked and released (study GVC-AM-NSR-TRANSFER-2612)
+
+- `docs/ROADMAP.md` v20 -> v21: the stage 1D-1c.2B row and the dated log record the execution authorization E0
+  (`95fdd02a...`, FreeTSA genTime 12:05:46 UTC), attempt A1 (completed and reconciled), the result lock R0 (`d3d68a92...`,
+  FreeTSA genTime 14:05:01 UTC, verified independently) and its release, and the primary result under E0's interpretation rule:
+  C/N = 29,229/29,229 in `absent_from_both` (November 49,170/49,183), with the two R4 extension cells reported separately
+  (195 of 195; 189 of 189). No code, test, source, feature or admission changes; no score was read.
+
 ## 2026-12-05 (code, tests, documentation) -- the data-freshness monitor can fail (AMS-M2)
 
 The owner's ruling of 2026-12-05 on monitoring obligations: reuse the source monitor's separation of observation, scientific
