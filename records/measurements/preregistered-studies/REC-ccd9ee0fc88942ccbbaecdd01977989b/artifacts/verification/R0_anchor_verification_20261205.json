@@ -1,0 +1,155 @@
+{
+ "anchor_folder": {
+  "files": {
+   "R0.tsq": "d05fbe8cd2eb1aa6fe6606b0362230462f38157c5c9e14e2bcae5923b6eee58b",
+   "R0.tsr": "776cebfb62f85a7d4cae6f893d5c46bf669a0b6d83c209e7b081130b352bffc3",
+   "curl-version.txt": "162f31cbf9c07d4b7cdd1cf9bf6b12a654a687d39a249b48c465032e5076cb1d",
+   "freeze-anchor-verify.json": "c615d56821d682b4299d27dac147592b1f0cd7beacc99ec4a569da0cc8cecd62",
+   "http-status.txt": "c11e3f4837efde2441e23a7b9da02131f53bf59fddeb7147c4ab81afe400460f",
+   "manifest.sha256": "495083fb99f5d912a72bc984a745997f0fccf9302331488b46297074279d5fe3",
+   "openssl-path.txt": "02ef01909606a02fb77d57f30fed6774abf84629c857da94af9828f29782e296",
+   "openssl-version.txt": "514be4dc0c4fba1109bce62286a2576d8f4a7fb34ca2701238e6cc3f1cde5a3d",
+   "python-version.txt": "e0eb4603f9d93305110e89b4e9c46b0d16b76b6c092987e60de2ef9af16c8904",
+   "r0-pre-anchor-check.json": "ce466e2505d05c12746ef7a139bb12f7d1b628f0290341220a693cf8ffeba8dd",
+   "receipt-sha256.txt": "cc5fb11721c860c8b71e7aa6b629d84c90066296670f0e41709e89bea3690b23",
+   "request-details.txt": "9d70b925b79e8f305661c21196b5a4580c0fc529ebe15659c922f739ae4c8fa7",
+   "root-as-used.pem": "1863f05c96e2f53a01a80dcdee40dacafe0cd6b6a73b26082cca31fc23a5c835",
+   "root.der": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+   "submitted-at-utc.txt": "34ef375c68865516dde927fa94c2b0e931bca64869e29c49c5239e2d5eacc495",
+   "token-details.txt": "e025b1f3c9ee4fabbe1a2f544a767cab1074429e9bae7951f428ea6ea27376f4",
+   "trusted-root.pem": "1863f05c96e2f53a01a80dcdee40dacafe0cd6b6a73b26082cca31fc23a5c835",
+   "verify-manifest.txt": "d3f8f3445b2b06c195c47c3c133e80ca2be42da7e469562eaa1187f40aa45d67",
+   "verify-request.txt": "d3f8f3445b2b06c195c47c3c133e80ca2be42da7e469562eaa1187f40aa45d67"
+  },
+  "name": "GVC_R0_anchor_20261205T140457Z",
+  "outside_receipt": [
+   "curl-version.txt",
+   "openssl-path.txt",
+   "openssl-version.txt",
+   "python-version.txt",
+   "receipt-sha256.txt"
+  ],
+  "receipt_entries_verified": 14
+ },
+ "attempt_id": "A1",
+ "author": "Monzia Moodie",
+ "document": "R0",
+ "owner_copy_equals_workspace_copy": true,
+ "owner_environment": {
+  "curl": "curl 8.23.0 (x86_64-w64-mingw32) libcurl/8.23.0 Schannel zlib/1.4 brotli/1.2.1 zstd/1.6.0 libidn2/2.3.8 libpsl/0.21.5 libssh2/1.11.1 WinLDAP",
+  "notes": [
+   "the inherited OPENSSL_CONF named PostgreSQL's psqlODBC openssl.cnf; the block replaced it for the run with the empty gvc_anchor_openssl.cnf and restored it",
+   "curl printed 'this libcurl is Debug-enabled'; the reply is verified here independently"
+  ],
+  "openssl": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+  "openssl_path": "/ucrt64/bin/openssl",
+  "python_of_the_anchor_tools": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]"
+ },
+ "r0_bytes": 25421,
+ "r0_commits_to": {
+  "e0_reply_sha256": "33d5d7c4efb97f9ccee2a1548ce87d54e82b757a6b832e0055494b45192585aa",
+  "e0_sha256": "95fdd02af4118553eae3192d33084c1b24eccb98d1cfd2c46398618c6e84a523",
+  "ledger_head_sha256": "0d80a118f9e6b6d2b3541427b1c1ccaf3ddbb5f2fc054dc164d6f66ce51d62b5",
+  "outputs": 118
+ },
+ "r0_sha256": "d3d68a924889eabe88bc75c8a955326d85877ebce37a605c9213181945994514",
+ "release": {
+  "interpretation_header_sha256": "4c8c91cf5beb09613739dc48a5c8499677d2148e069b7a42fd9fe2740e27afac",
+  "outputs_reverified": 118,
+  "release_receipt_sha256": "0de94c8c1e1bb30133198ded2bb3a368e337fcf5eea0dd604a7275ed14d91cf7",
+  "released_at_utc": "2026-12-05T14:07:23.141830Z",
+  "tool": "t1x_r0.py release (kit c3cc72d1)"
+ },
+ "result": "R0 TIMESTAMPED, INDEPENDENTLY VERIFIED AND RELEASED",
+ "schema": "gvc.r0.anchor-verification/1",
+ "study": "GVC-AM-NSR-TRANSFER-2612",
+ "times_utc": {
+  "e0_freetsa_gen_time": "2026-12-05T12:05:46+00:00",
+  "freetsa_gen_time": "2026-12-05T14:05:01+00:00",
+  "order_checked": [
+   "E0 genTime",
+   "R0 locked in the workspace",
+   "R0 delivered to Downloads",
+   "block started",
+   "R0 request submitted",
+   "FreeTSA genTime",
+   "block finished"
+  ],
+  "request_submitted": "2026-12-05T14:05:01Z"
+ },
+ "timestamp": {
+  "freeze_anchor_py_c82aab2d_reproduced": {
+   "bundle_sha256": "d3d68a924889eabe88bc75c8a955326d85877ebce37a605c9213181945994514",
+   "request_sha256": "d05fbe8cd2eb1aa6fe6606b0362230462f38157c5c9e14e2bcae5923b6eee58b",
+   "response_sha256": "776cebfb62f85a7d4cae6f893d5c46bf669a0b6d83c209e7b081130b352bffc3",
+   "root_sha256": "1863f05c96e2f53a01a80dcdee40dacafe0cd6b6a73b26082cca31fc23a5c835"
+  },
+  "gen_time": "Dec  5 14:05:01 2026 GMT",
+  "negative_controls_refused": [
+   "Python: E0 bytes with the R0 request and reply (request imprint)",
+   "Python: R0 bytes and request with the E0 reply (TSTInfo imprint)",
+   "Python: R0 bytes with the E0 request and the R0 reply (request imprint)",
+   "Python: one bit flipped in the R0 reply (InvalidSignature)",
+   "Python: a freshly made self-signed root (issuer mismatch)",
+   "OpenSSL: E0 bytes with the R0 reply (message imprint mismatch)",
+   "OpenSSL: the bit-flipped reply (signature failure)",
+   "OpenSSL: the fresh root (certificate verify error)"
+  ],
+  "nonce": "0x4A9B438866709B0F",
+  "openssl_sandbox": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+  "openssl_verify_with_empty_config": {
+   "data": "Verification: OK",
+   "query": "Verification: OK"
+  },
+  "policy_oid": "1.2.3.4.1",
+  "reply_sha256": "776cebfb62f85a7d4cae6f893d5c46bf669a0b6d83c209e7b081130b352bffc3",
+  "request_sha256": "d05fbe8cd2eb1aa6fe6606b0362230462f38157c5c9e14e2bcae5923b6eee58b",
+  "root_der_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+  "root_same_bytes_as_E0": true,
+  "second_implementation": {
+   "output_sha256": "b5306ee968c83d0c5b88d8a72e410091203c91435c993f2ec1ca5008ff396c67",
+   "result": {
+    "check": "gvc.tsr.python-second-implementation/1",
+    "data_sha256": "d3d68a924889eabe88bc75c8a955326d85877ebce37a605c9213181945994514",
+    "embedded_certificates": 2,
+    "gen_time_utc": "2026-12-05T14:05:01+00:00",
+    "libraries": {
+     "asn1crypto": "1.5.1",
+     "cryptography": "50.0.1"
+    },
+    "nonce": "0x4a9b438866709b0f",
+    "policy": "1.2.3.4.1",
+    "result": "PASSED",
+    "root_der_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+    "serial": "0xb155122",
+    "signature_algorithm": "ecdsa",
+    "signer_der_sha256": "32e841a95cc1164101ffde41298ef2fc75c1c4372ef095e88a6bbd47dfb191fc",
+    "signer_digest": "sha512",
+    "signer_subject": "ST=Bayern,C=DE,L=Wuerzburg,1.2.840.113549.1.9.1=busilezas@mailbox.org,CN=www.freetsa.org,2.5.4.13=This certificate digitally signs documents and time stamp requests made using the freetsa.org online services,OU=TSA,O=Free TSA",
+    "signer_valid": [
+     "2026-02-15T19:44:22+00:00",
+     "2040-02-02T19:44:22+00:00"
+    ],
+    "tsq_sha256": "d05fbe8cd2eb1aa6fe6606b0362230462f38157c5c9e14e2bcae5923b6eee58b",
+    "tsr_sha256": "776cebfb62f85a7d4cae6f893d5c46bf669a0b6d83c209e7b081130b352bffc3"
+   },
+   "tool": "verify_tsr_python.py",
+   "tool_sha256": "9bedde806fb9971d9c80e3c0299a41e05e0ff2b2e94a6a2f13c093ce76393f00"
+  },
+  "serial": "0x0B155122",
+  "signer_der_sha256": "32e841a95cc1164101ffde41298ef2fc75c1c4372ef095e88a6bbd47dfb191fc",
+  "signer_same_as_E0": true,
+  "token_and_request_details_reproduced_exactly": true
+ },
+ "timestamping": {
+  "act": "the owner typed 'timestamp R0' in the R0 block",
+  "console": {
+   "attachment_sha256": "ba53445b20ad2aa9793a24b3b94bc43e79ad361264db6ad969f099a769770da3",
+   "block_finished": "2026-12-05T14:05:05Z",
+   "block_started": "2026-12-05T14:04:28Z",
+   "r0_delivered_to_downloads": "2026-12-05T13:42:12.989Z",
+   "r0_locked_workspace": "2026-12-05T13:40:54Z",
+   "typed": "timestamp R0"
+  }
+ }
+}

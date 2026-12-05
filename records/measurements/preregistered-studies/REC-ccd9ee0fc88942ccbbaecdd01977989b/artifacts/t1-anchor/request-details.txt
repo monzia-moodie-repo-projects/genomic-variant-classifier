@@ -1,0 +1,9 @@
+Version: 1
+Hash Algorithm: sha256
+Message data:
+    0000 - 2c 04 07 9e f0 b8 c5 38-c2 d9 f1 56 9d c4 64 59   ,......8...V..dY
+    0010 - d4 aa c2 6b c1 63 91 c3-4b 2d 1e 20 b6 bc 01 4f   ...k.c..K-. ...O
+Policy OID: unspecified
+Nonce: 0xDF01496E5DF2DD7D
+Certificate required: yes
+Extensions:

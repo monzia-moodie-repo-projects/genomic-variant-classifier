@@ -1,0 +1,166 @@
+{
+ "anchor_folder": {
+  "files": {
+   "T1.tsq": "fc7df13a20128f6c0b155ea2f4b6cf53752906f680f6d030695cf50f5fa32b97",
+   "T1.tsr": "37d14bad326bbdf4fcddf34176d6a21ab34d37fc0e2e26042001e541fe3abe74",
+   "comment-body.txt": "cf75bb9cb368b4e51cbadb225e12454cd2e8ddb9eb3ced95438adf63c3b3bd91",
+   "curl-version.txt": "162f31cbf9c07d4b7cdd1cf9bf6b12a654a687d39a249b48c465032e5076cb1d",
+   "freeze-anchor-verify.json": "cf7ab24010f234e74207e274d836d88833084e96b2dfe165c225896270264139",
+   "github-comment-create-response.http": "8a08979e662a18a9f9a6b972a49c3df31fb6708de080aa2bf1049139f10347b1",
+   "github-comment-registration-7403446567.txt": "08277c1eb0513b6f5326ae1d601457005bcc673f17ad916629656bba8d97db80",
+   "http-status.txt": "c11e3f4837efde2441e23a7b9da02131f53bf59fddeb7147c4ab81afe400460f",
+   "manifest.sha256": "4c9a2efad6d994f77770491937a9a86c6e0ee1c8003ff04b159a81cba869e9eb",
+   "openssl-path.txt": "02ef01909606a02fb77d57f30fed6774abf84629c857da94af9828f29782e296",
+   "openssl-version.txt": "514be4dc0c4fba1109bce62286a2576d8f4a7fb34ca2701238e6cc3f1cde5a3d",
+   "python-version.txt": "e0eb4603f9d93305110e89b4e9c46b0d16b76b6c092987e60de2ef9af16c8904",
+   "receipt-sha256.txt": "d36d2f7d0ca45c8cc67c0039b3872faab0597640f8d338cf8e981dd659e24366",
+   "request-details.txt": "6828df8e7348345e64fa185b8998907a93de17adafa8cbc404d4d633586a3b84",
+   "root-as-used.pem": "1863f05c96e2f53a01a80dcdee40dacafe0cd6b6a73b26082cca31fc23a5c835",
+   "root.der": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+   "submitted-at-utc.txt": "271f65d04f08b467aeea68a60957ab7e8ce26226bd4c260db9fbbf8442212b83",
+   "t1-pre-anchor-check.json": "48b02dc2425e621da00e5dfb9ff33623ee12e15efb98e6dac133db4174c6e15b",
+   "token-details.txt": "5117327d7146fa03160a07cbce74b2dfb42ceeb740177a8cb81722ea48a6e552",
+   "trusted-root.pem": "1863f05c96e2f53a01a80dcdee40dacafe0cd6b6a73b26082cca31fc23a5c835",
+   "verify-manifest.txt": "d3f8f3445b2b06c195c47c3c133e80ca2be42da7e469562eaa1187f40aa45d67",
+   "verify-request.txt": "d3f8f3445b2b06c195c47c3c133e80ca2be42da7e469562eaa1187f40aa45d67"
+  },
+  "name": "GVC_T1_anchor_20261204T062530Z",
+  "outside_receipt": [
+   "curl-version.txt",
+   "openssl-path.txt",
+   "openssl-version.txt",
+   "python-version.txt",
+   "receipt-sha256.txt"
+  ],
+  "outside_receipt_note": "the four tool-version files and the receipt itself, as for C0, F1 and T0",
+  "receipt_entries_verified": 17
+ },
+ "author": "Monzia Moodie",
+ "december_rows_read": 0,
+ "freeze": "T1",
+ "github": {
+  "body_bytes": 915,
+  "body_equals_comment_body_txt_without_final_newline": true,
+  "body_sha256": "2e3783edef3677f434a4a0c806fc823370e396abb3186c2cecaa058c322adb16",
+  "comment_id": 7403446567,
+  "created_at": "2026-12-04T06:26:12Z",
+  "creation_status": "HTTP/2.0 201 Created",
+  "issue": 88,
+  "public_readback": {
+   "body_identical_to_creation": true,
+   "files": {
+    "finished.txt": "bf55b3fd05cdbb92ee8c640835d50b86ff97090cd316462f3c3bac5b6b10f5cc",
+    "rb.headers": "6a03ccc9eb8ff32235d35a502a33649ed2b2db7bb7f52d7053db0ae44d54051d",
+    "rb.json": "9f0a00facdbfc8d2032377218dbe40777b05277efe7c0e8c0422849948366e79",
+    "rb.status": "c11e3f4837efde2441e23a7b9da02131f53bf59fddeb7147c4ab81afe400460f",
+    "started.txt": "4a76adb2563ce0aa1b52918e52d84655f39d35c2bb96a751465cc774cd345970"
+   },
+   "finished": "2026-12-04T07:01:22.108Z",
+   "method": "unauthenticated GET from the owner's computer (rate limit 60 confirms no credentials)",
+   "started": "2026-12-04T07:01:21.154Z",
+   "status": 200,
+   "updated_at_equals_created_at": true
+  },
+  "repository": "monzia-moodie-repo-projects/genomic-variant-classifier"
+ },
+ "owner_environment": {
+  "curl": "curl 8.23.0 (x86_64-w64-mingw32) libcurl/8.23.0 Schannel zlib/1.4 brotli/1.2.1 zstd/1.6.0 libidn2/2.3.8 libpsl/0.21.5 libssh2/1.11.1 WinLDAP",
+  "openssl": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+  "openssl_path": "/ucrt64/bin/openssl",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]"
+ },
+ "result": "T1 ANCHORED AND INDEPENDENTLY VERIFIED",
+ "schema": "gvc.t1.anchor-verification/1",
+ "study": "GVC-AM-NSR-TRANSFER-2612",
+ "t1_bytes": 11171,
+ "t1_commits_to": {
+  "acquisition_receipt_sha256": "13d192de52c45303fdcbc973d42f975b8445a1c3e01361a84174c8004030ae3b",
+  "archive_sha256": "7d914c8f4bb038110e3a3f79ae6771459a0c4df5b457f72a484fd16cc0cbf647",
+  "t0_sha256": "064a579349bd22d1edda5c05960c48461de823d1ef8ca7184e63db15e6a3e3f7",
+  "t0_tsr_sha256": "d7c02fa79953400b889d0bb2b2f28d952b0549b8e63184c42f8fc45ebfa367ae"
+ },
+ "t1_sha256": "2c04079ef0b8c538c2d9f1569dc46459d4aac26bc16391c34b2d1e20b6bc014f",
+ "times_utc": {
+  "archive_acquisition_finished": "2026-12-03T14:56:20.899Z",
+  "block_1_finished": "2026-12-04T06:25:41Z",
+  "block_1_started": "2026-12-04T06:25:16Z",
+  "block_2_finished": "2026-12-04T06:26:13Z",
+  "comment_created": "2026-12-04T06:26:12Z",
+  "freetsa_gen_time": "2026-12-04T06:25:39+00:00",
+  "order_checked": [
+   "archive acquisition finished",
+   "T1 request submitted",
+   "FreeTSA genTime",
+   "issue #88 comment created",
+   "public read-back started"
+  ],
+  "request_submitted": "2026-12-04T06:25:37Z",
+  "source_of_block_times": "the owner's console (blocks printed them); the others from the folder's bytes"
+ },
+ "timestamp": {
+  "freeze_anchor_py_c82aab2d_reproduced": {
+   "bundle_sha256": "2c04079ef0b8c538c2d9f1569dc46459d4aac26bc16391c34b2d1e20b6bc014f",
+   "request_sha256": "fc7df13a20128f6c0b155ea2f4b6cf53752906f680f6d030695cf50f5fa32b97",
+   "response_sha256": "37d14bad326bbdf4fcddf34176d6a21ab34d37fc0e2e26042001e541fe3abe74",
+   "root_sha256": "1863f05c96e2f53a01a80dcdee40dacafe0cd6b6a73b26082cca31fc23a5c835"
+  },
+  "gen_time": "Dec  4 06:25:39 2026 GMT",
+  "negative_controls_refused": [
+   "Python: T0 bytes with the T1 request and reply (request imprint)",
+   "Python: T1 bytes and request with the T0 reply (TSTInfo imprint)",
+   "Python: T1 bytes with the T0 request and the T1 reply (request imprint)",
+   "Python: one bit flipped in the T1 reply signature (InvalidSignature)",
+   "Python: a freshly made self-signed root (issuer mismatch)",
+   "OpenSSL: T0 bytes with the T1 reply (message imprint mismatch)",
+   "OpenSSL: the bit-flipped reply (signature failure)",
+   "OpenSSL: the fresh root (certificate verify error)"
+  ],
+  "nonce": "0xDF01496E5DF2DD7D",
+  "openssl_sandbox": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+  "openssl_verify_with_empty_config": {
+   "data": "Verification: OK",
+   "query": "Verification: OK"
+  },
+  "policy_oid": "1.2.3.4.1",
+  "positive_control": "T0's own folder through the Python second implementation: PASSED, genTime 2026-12-02T15:05:17Z, serial 0xaf9ce25",
+  "reply_sha256": "37d14bad326bbdf4fcddf34176d6a21ab34d37fc0e2e26042001e541fe3abe74",
+  "request_sha256": "fc7df13a20128f6c0b155ea2f4b6cf53752906f680f6d030695cf50f5fa32b97",
+  "root_der_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+  "root_same_bytes_as_T0": true,
+  "second_implementation": {
+   "output_sha256": "89b072d4611dcaa4338bee110f64319e09952d133c6bca93d4f2e28b4043d803",
+   "result": {
+    "check": "gvc.tsr.python-second-implementation/1",
+    "data_sha256": "2c04079ef0b8c538c2d9f1569dc46459d4aac26bc16391c34b2d1e20b6bc014f",
+    "embedded_certificates": 2,
+    "gen_time_utc": "2026-12-04T06:25:39+00:00",
+    "libraries": {
+     "asn1crypto": "1.5.1",
+     "cryptography": "50.0.1"
+    },
+    "nonce": "0xdf01496e5df2dd7d",
+    "policy": "1.2.3.4.1",
+    "result": "PASSED",
+    "root_der_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+    "serial": "0xb08ea6a",
+    "signature_algorithm": "ecdsa",
+    "signer_der_sha256": "32e841a95cc1164101ffde41298ef2fc75c1c4372ef095e88a6bbd47dfb191fc",
+    "signer_digest": "sha512",
+    "signer_subject": "ST=Bayern,C=DE,L=Wuerzburg,1.2.840.113549.1.9.1=busilezas@mailbox.org,CN=www.freetsa.org,2.5.4.13=This certificate digitally signs documents and time stamp requests made using the freetsa.org online services,OU=TSA,O=Free TSA",
+    "signer_valid": [
+     "2026-02-15T19:44:22+00:00",
+     "2040-02-02T19:44:22+00:00"
+    ],
+    "tsq_sha256": "fc7df13a20128f6c0b155ea2f4b6cf53752906f680f6d030695cf50f5fa32b97",
+    "tsr_sha256": "37d14bad326bbdf4fcddf34176d6a21ab34d37fc0e2e26042001e541fe3abe74"
+   },
+   "tool": "verify_tsr_python.py",
+   "tool_sha256": "9bedde806fb9971d9c80e3c0299a41e05e0ff2b2e94a6a2f13c093ce76393f00"
+  },
+  "serial": "0x0B08EA6A",
+  "signature_algorithm": "ecdsa",
+  "signer_der_sha256": "32e841a95cc1164101ffde41298ef2fc75c1c4372ef095e88a6bbd47dfb191fc",
+  "signer_digest": "sha512",
+  "token_and_request_details_reproduced_exactly": true
+ }
+}

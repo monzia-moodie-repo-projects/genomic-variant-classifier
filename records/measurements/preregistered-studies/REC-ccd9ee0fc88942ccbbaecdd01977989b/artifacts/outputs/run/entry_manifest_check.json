@@ -1,0 +1,18 @@
+{
+ "A": {
+  "emitted": 3433567,
+  "expected": 3433567,
+  "missing": [],
+  "passes": true,
+  "relabelled": [],
+  "unexpected": []
+ },
+ "B": {
+  "emitted": 3433567,
+  "expected": 3433567,
+  "missing": [],
+  "passes": true,
+  "relabelled": [],
+  "unexpected": []
+ }
+}

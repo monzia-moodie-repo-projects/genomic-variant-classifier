@@ -1,0 +1,6 @@
+mode: added through the GitHub interface; the creation response is kept
+issue: 88
+comment id: 7349719180
+url: https://github.com/monzia-moodie-repo-projects/genomic-variant-classifier/issues/88#issuecomment-7349719180
+created_at: 2026-12-02T15:06:04Z
+T0 request submitted at: 2026-12-02T15:05:16Z

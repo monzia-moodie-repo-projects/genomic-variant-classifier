@@ -1,0 +1,13 @@
+{
+ "check": "gvc.r0.pre-timestamp/1",
+ "r0_sha256": "d3d68a924889eabe88bc75c8a955326d85877ebce37a605c9213181945994514",
+ "r0_bytes": 25421,
+ "attempt_id": "A1",
+ "e0_sha256": "95fdd02af4118553eae3192d33084c1b24eccb98d1cfd2c46398618c6e84a523",
+ "e0_reply_sha256": "33d5d7c4efb97f9ccee2a1548ce87d54e82b757a6b832e0055494b45192585aa",
+ "e0_anchor_files_verified": 14,
+ "outputs_locked": 118,
+ "attempts_recorded": 1,
+ "python": "3.12.10",
+ "result": "PASSED"
+}

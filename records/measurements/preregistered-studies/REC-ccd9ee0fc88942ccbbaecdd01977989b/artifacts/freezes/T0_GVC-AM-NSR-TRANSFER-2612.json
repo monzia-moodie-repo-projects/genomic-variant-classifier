@@ -1,0 +1,225 @@
+{
+ "amendment_numbering": "T0-A1, T0-A2, ...; never delete earlier text; each anchored before any outcome it affects",
+ "anchors": {
+  "deadline": "both before 2026-12-03 00:00 UTC (7:00 p.m. Eastern on 2026-12-02); the times actually achieved are recorded",
+  "github": "a NEW comment on issue #88 beginning 'GVC-AM-NSR-TRANSFER-2612 T0 -- release-selection freeze', holding this file's full SHA-256 and byte count, the verified reply's SHA-256, the selected basename and the scope",
+  "post_anchor_observation": "a metadata-only observation of the archive directory after both anchors, with retained bytes",
+  "rfc3161": "one FreeTSA token over this file's SHA-256 (nonce on), verified against the request and the exact bytes with OpenSSL and freeze_anchor.py (c82aab2d...), under the root approved for F0 (DER SHA-256 a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc)"
+ },
+ "author": "Monzia Moodie",
+ "authority": {
+  "closed": [
+   "aa.3 (AlphaMissense score use)",
+   "scientific fitting"
+  ],
+  "execution": "requires a later freeze T1 (protocol, adapter, estimators, controls, acceptance tests) AND a separate owner authorization",
+  "grants": "source selection and design commitments only",
+  "open": [
+   "Q-y1"
+  ],
+  "owner_decision_2026-12-02a_sha256": "ed6f38389ea02ed4ef8ac6bf651c5bc855a816d78a17e59a94981b06e0a5358c",
+  "owner_decision_2026-12-02b_sha256": "feb8ccc5009e3126f31b1f29162d374cd0c2b2de4bf9fa7a36ccaf6193fb58d9"
+ },
+ "boundary_T0_T1": {
+  "allowed_before_T1": [
+   "acquisition of the selected object",
+   "hashing",
+   "identity verification",
+   "custody of sealed bytes",
+   "metadata-only observations"
+  ],
+  "reserved_for_the_authorized_protocol": [
+   "row classification",
+   "overlap counts",
+   "target selection",
+   "control yields",
+   "family counts",
+   "any outcome-bearing join"
+  ]
+ },
+ "census": {
+  "c0_github_comment": "issue #88, comment 7285226239",
+  "c0_manifest_sha256": "85889cf5c860e14ee7d826071a6d457f9963c60f3354223bd0bc546c75faf466",
+  "c0_tsr_sha256": "77b55fe6d150244ce2a0959cb21e940db19cdb7d501f5b3805c043264abeb05a",
+  "completed_utc": "2026-11-30",
+  "implementations": {
+   "A_streaming": "d5a784c22c689bce202bd2a1e7fb7d6877ae078bec1f790cb4389d08a3689cb4",
+   "B_sql": "1e86a3707b30a878fa8ec12cf1463b8078afab075ae613a28169c631d417bc21",
+   "config": "2acf07d9d47aec7eb9dddd23655223031ca2438aab8135e445dca92550732fb5",
+   "protocol": "ee17ecaba120e2cbafcf9eb01feba0efd6193c409dddf7ebf6e9e011be059f32"
+  },
+  "reason_definitions": "C0 /question_order, /dispositions and /reasons (pointers into the C0 manifest above)",
+  "reconciliation": {
+   "frozen_C0_program": "3f5d03ff85855841a3d51a154b1bb1df923d806780e4ad90b5225dfba091a7a5",
+   "note": "C0-D1 adds two index statements; a disclosed deviation made after both record files existed",
+   "used_revision_C0-D1": "5465c48e9ded71ae2c49cd835d771f6ffbc657c4be3c6a966baffaf9c8a61b26"
+  },
+  "records_sha256": "2783cc90db8141002f60d523e2939ea91bfad009c7b841ea04227f36130179cc",
+  "result_sha256": "2e5231ee96350aa9406e2a8951b534d48eab460e2997a095bcff67d8a39d7b93",
+  "study": "GVC-AM-NSR-CENSUS-1130"
+ },
+ "fixed_measurement": {
+  "alphamissense_canonical_product_sha256": "0516cfd71c0767ac8f9c469252d429000e94e02c008b6e3a46d4b4646fcd3475",
+  "binding_authority_modules": "F1 /inputs/crosswalk/binding_authority_modules",
+  "crosswalk_sha256": "bd102f6c14d84567253c06f274cdfe3e9f8ee13222a97d7f56e142b0326a5dbe",
+  "gencode_v50_annotation_sha256": "83fba3e9b03f0b8c958f3595c6c350adc55f468abf8b0e47b6d5284cfe13a453",
+  "mane_v1_5": "F1 /inputs/mane_v1_5",
+  "release_models_v32": {
+   "v32_gtf": "da9dc827e9a111c9bde60c55f55b7d37ffebc4649fc01f0745a670240e939ed4",
+   "v32_pc_transcripts": "34a37d17b102eb3769fe3ce7556c2f1e5d2b1560bbb39eea764f183cc8256b0f",
+   "v32_translations": "cfc212cfa28022ec4a31e04e9b4377b04a6d1fc13343afb7fc9f651f82954704"
+  },
+  "selector": {
+   "file": "GVC_shadow_comparison_v4/locus_plan.py",
+   "pointer": "F1 /stage1/planner",
+   "policy": "gvc.shadow.locus-mane-select-cds/3",
+   "sha256": "5370b9df2eb0f0050a911fa3b31e6c54ec054ee2ec82a5c3159f48915d028b1f"
+  },
+  "stage2_program_sha256": "d7a52d4d41a06c416991ac292823e61e61e42d73673829492fae7f2b52fb0f57",
+  "state_precedence": "F1 /stage2/state_precedence",
+  "statement": "the measurement is unchanged: the canonical AlphaMissense product, the MANE Select selector, the release models, the GENCODE v50 target annotation, the canonical crosswalk, the binding policy and the census reason hierarchy are those frozen by F1 and C0"
+ },
+ "freeze": "T0",
+ "key": {
+  "alphabet": "A, C, G, T",
+  "fields": [
+   "assembly (GRCh38)",
+   "normalized nuclear contig",
+   "one-based genomic position",
+   "single reference base",
+   "single alternate base different from the reference"
+  ],
+  "identifiers": "VariationID, AlleleID and observation identifiers are provenance fields; membership is decided by the genomic key only",
+  "novelty_wording": "absent from the pinned Run 15 cleaned GRCh38 baseline (baseline-relative novelty); not 'first appeared in ClinVar in December'",
+  "nuclear_scope": "the parent study's nuclear-contig scope: autosomes 1-22, X and Y; MT excluded",
+  "reference": {
+   "fai_sha256": "1411003e3a78242551943185c3a4158920270c7564fae336200384e9e411e813",
+   "fasta_sha256": "1e74081a49ceb9739cc14c812fbb8b3db978eb80ba8e5350beb80d8ad8dfef3b"
+  },
+  "unit": "one row per distinct genomic allele; mappings to source records and historical observations kept separately"
+ },
+ "kind": "selection_only",
+ "knowledge_at_selection": {
+  "examined": "metadata only; no December data, no row of any December object, no outcome",
+  "listing_clock": "the archive lists variant_summary_2026-11 at 00:05:03 while its directory's Last-Modified is 05:09:24 GMT; this is consistent with a listing clock 5 hours behind UTC (an inference, not a publisher statement)",
+  "observation_1": {
+   "bytes_retained": false,
+   "listed": [
+    "pub/clinvar/vcf_GRCh38/",
+    "vcf_GRCh38/archive_2.0/2026/",
+    "vcf_GRCh38/archive_2.0/2025/",
+    "vcf_GRCh38/weekly/",
+    "pub/clinvar/tab_delimited/",
+    "tab_delimited/archive/"
+   ],
+   "log": "the session's console output only",
+   "method": "curl from the owner's computer (directory listings)",
+   "utc": "2026-12-02 14:09:13 to about 14:20"
+  },
+  "observation_2": {
+   "facts": {
+    "caveat": "listings carry Cache-Control max-age=86400; an observation is of the endpoint as served",
+    "tab_delimited/archive/": "HTTP 200; Last-Modified Thu, 05 Nov 2026 05:09:24 GMT; newest monthly basename variant_summary_2026-11.txt.gz; variant_summary_2026-12 absent",
+    "variant_summary_2026-12.txt.gz": "HEAD answered 404 at Date Wed, 02 Dec 2026 14:34:00 GMT"
+   },
+   "method": "curl from the owner's computer; bytes and headers retained",
+   "package_folder": "observation_20261202T1433Z",
+   "target_basename_visible": false,
+   "utc": "2026-12-02 14:33:57.714 to 14:34:00.145"
+  }
+ },
+ "package": {
+  "folder": "GVC_T0_package_20261202",
+  "members": {
+   "observation_20261202T1433Z/archive_listing.headers": "c67d11ff60ff981ba70a1a8053952be9c86797a9333f06e2f1ccdbfba7de1149",
+   "observation_20261202T1433Z/archive_listing.html": "9e0e9ea4a9acdb3bace408b62331448e8ee4aa605fc7a22ab372d098597fbf15",
+   "observation_20261202T1433Z/archive_listing.status": "c11e3f4837efde2441e23a7b9da02131f53bf59fddeb7147c4ab81afe400460f",
+   "observation_20261202T1433Z/obs_finished_utc.txt": "6a498de1e33ab00beb982e3517a6e0a8e471e5fb333c0b634c2bbe5a9eb23767",
+   "observation_20261202T1433Z/obs_started_utc.txt": "826fa4fdf6cdc3d59003afc59572b07e50815b6c0d581d6cf59cc022eb57e1e4",
+   "observation_20261202T1433Z/root_listing.headers": "e524124fbe0851221a370d6e81e4cceff1816d5a5211b85c19c503dcf91c005d",
+   "observation_20261202T1433Z/root_listing.html": "b25b7b3f5284752d55b911a5bed784232f3322010273bfef7c656298f58dcc0f",
+   "observation_20261202T1433Z/root_listing.status": "c11e3f4837efde2441e23a7b9da02131f53bf59fddeb7147c4ab81afe400460f",
+   "observation_20261202T1433Z/target_head.headers": "ef03242980e91484683cc551b8cf06fcd8e57a604f8546d7c455037ea8bc9f95",
+   "observation_20261202T1433Z/target_head.status": "f8bf41177a5f5e808a7ccb648b51080b031f15ca8018d91a576263d6cc626eb6"
+  }
+ },
+ "parent": {
+  "f0_manifest_sha256": "f38420b2f78d443f2bb994525128bcc27cac18240c6c35d59dee1131010adb0d",
+  "f0_tsr_sha256": "faa599090a26a4d4b775210c8a5007df55173f5f0610481865bf177dd0579ba7",
+  "f1_manifest_sha256": "73ad951ff4848741c717cbdbcb568e73029b352182ef9504432e473c19e38990",
+  "f1_tsr_sha256": "916b92efe63ceb1438b573d3750bd6519d183fac766d6bf999f5ae3b3003a2ce",
+  "record": "REC-61d096aaf39043cda3a450d1a5ee1251",
+  "study": "GVC-SHADOW-RUN15-0606"
+ },
+ "schema": "gvc.transfer.freeze/1",
+ "scientific_commitments": {
+  "named_for_T1": [
+   "the target-protein-family sensitivity (unevaluable without a qualified mapping)",
+   "the historical overlap replay",
+   "the target-transcript exposure table",
+   "the unresolved-membership sensitivity",
+   "the denominator flow S >= G >= N >= C"
+  ],
+  "outcome_rule": "a result is issued even when the prior finding does not recur",
+  "primary_endpoints": [
+   "the no_counterpart fraction among no_source_row alleles",
+   "the burden of no_counterpart among all eligible allele-supported alleles"
+  ],
+  "replay": "Historical replay will verify source-record provenance, compare molecular decisions on independently reconciled allele keys, and report unresolved baseline identity and historical-witness coverage separately.",
+  "reporting": "integer numerators and denominators for every fraction; a zero denominator gives an undefined fraction, shown"
+ },
+ "source": {
+  "acquisition_record": [
+   "official URL",
+   "retrieval UTC",
+   "basename",
+   "exact compressed byte count",
+   "SHA-256 computed independently",
+   "the publisher's checksum, if supplied, kept beside it"
+  ],
+  "anticipated_publication": "2026-12-03 (NCBI's first-Thursday monthly release); anticipated, not an identifier",
+  "assembly_projection": "rows with Assembly == GRCh38",
+  "basename": "variant_summary_2026-12.txt.gz",
+  "changed_bytes_rule": "if the same basename later serves different bytes, the first verified acquisition is preserved and the replacement is recorded as a separate edition",
+  "commitment": "The selected transfer source is NCBI ClinVar's December 2026 monthly tab-delimited variant_summary archive, identified by the basename variant_summary_2026-12.txt.gz in NCBI's official pub/clinvar/tab_delimited/archive/ series. The assembly projection is GRCh38. The selected month and product are fixed irrespective of availability time, row count, coverage, overlap or outcome. If NCBI delays publication, the study waits for this object. A different month or product requires a dated design decision.",
+  "month": "2026-12",
+  "not_backfilled": "T0 never carries the archive's digest; the acquisition receipt and T1 cite T0",
+  "product": "variant_summary (tab-delimited)",
+  "publisher": "NCBI ClinVar",
+  "series": "the official monthly tab-delimited archive, https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/archive/"
+ },
+ "strata": {
+  "absent_from_both": "d not in B and d not in S -- PRIMARY temporal transfer",
+  "baseline_only": "d in B and d not in S -- PRESPECIFIED SECONDARY transfer to previously unstudied baseline alleles",
+  "split_only_reconcile": "d not in B and d in S -- reconciled before any baseline-novelty claim; never in the primary stratum",
+  "split_replay": "d in B and d in S -- HISTORICAL REPLAY control",
+  "whole_history_check": "S minus B is computed over the whole historical input, independently of December membership"
+ },
+ "study": "GVC-AM-NSR-TRANSFER-2612",
+ "title": "Release-selection freeze of the score-free temporal transfer of the no_source_row census: the December 2026 ClinVar variant_summary archive, selected before it exists; execution requires T1 and a separate authorization",
+ "universes": {
+  "B": {
+   "bytes": 142269185,
+   "custody": "C:\\Projects\\genomic-variant-classifier\\data\\processed\\clinvar_grch38_clean.parquet",
+   "definition": "eligible normalized nuclear SNV alleles represented in the complete cleaned Run 15 GRCh38 cohort",
+   "object": "clinvar_grch38_clean.parquet",
+   "projection": "the receipted chrom, pos, ref and alt fields; source-row identity preserved",
+   "repository_pin": "docs/census/PREDICTOR_SOURCES_1D1c2.json (cohort)",
+   "sha256": "8d8747eb741cecd960ae3118d2b0b844a1cf55662ab617a1fd2b5dfc4f6e2c2c"
+  },
+  "D": {
+   "definition": "eligible normalized nuclear SNV alleles of the selected December archive under the T1 adapter"
+  },
+  "S": {
+   "custody": "C:\\Projects\\genomic-variant-classifier\\outputs\\run15_rerun_report\\full\\splits\\",
+   "definition": "eligible normalized nuclear SNV alleles of the three pinned Run 15 splits (prior study exposure)",
+   "objects": {
+    "meta_test.parquet": "43fe2694a662935aa94a401375d3886901ff4af743d5461c956843b33c7a7295",
+    "meta_train.parquet": "d2c733940331479d0c92e1ce833c6f2dabe73a4b7239664a8904f82e4aa027a1",
+    "meta_val.parquet": "f385c6e3be5888afe7cf029df6b60e16ed9108cb7620ce6173b4f939207dfa4b"
+   },
+   "pointer": "F0 /inputs/run15_june6_metadata",
+   "projection": "the frozen Stage-1 identity-column projection (assembly, chrom, pos, ref, alt), observation multiplicity kept before reduction to distinct alleles"
+  }
+ }
+}

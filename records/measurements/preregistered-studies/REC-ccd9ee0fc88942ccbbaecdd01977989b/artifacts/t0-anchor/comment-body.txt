@@ -1,0 +1,6 @@
+GVC-AM-NSR-TRANSFER-2612 T0 -- release-selection freeze
+T0 manifest SHA-256: 064a579349bd22d1edda5c05960c48461de823d1ef8ca7184e63db15e6a3e3f7 (13373 bytes)
+FreeTSA RFC 3161 reply SHA-256 for T0 (verified against the request and the manifest): d7c02fa79953400b889d0bb2b2f28d952b0549b8e63184c42f8fc45ebfa367ae
+Selected transfer source: NCBI ClinVar monthly tab-delimited archive pub/clinvar/tab_delimited/archive/variant_summary_2026-12.txt.gz, projected to GRCh38.
+T0 commits to C0 85889cf5c860e14ee7d826071a6d457f9963c60f3354223bd0bc546c75faf466 (study GVC-AM-NSR-CENSUS-1130) and to its reply 77b55fe6d150244ce2a0959cb21e940db19cdb7d501f5b3805c043264abeb05a.
+Scope: selection only; execution requires T1 and a separate authorization. T0 request submitted (UTC): 2026-12-02T15:05:16Z. No December data has been examined.

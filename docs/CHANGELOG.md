@@ -1,3 +1,20 @@
+## 2026-12-05 (code, tests, records, documentation) -- the T1 evidence record (study GVC-AM-NSR-TRANSFER-2612)
+
+The owner's ruling of 2026-12-05 (09:52 Eastern) on handoff 2026-12-05cb, question 4: publish the T1 result evidence record with
+the byte set proposed there, the large ledgers named by digest only. No model, feature, source, admission or deployment changes;
+no score was read.
+
+- `src/genomic_variant_classifier/repository_records/preregistered_transfer.py` (new): the transfer profile -- four freezes (T0,
+  T1, E0, R0), the attempt's four receipts, routes `family`, `study_freeze` and `cited` beside repository/upstream/custody, size 0
+  for the empty file's digest alone, claims from a freeze, an R0-sealed output or a family record; five verification stages.
+- `preregistered_study.StudyObject._check_size` (new hook; the base rule is the previous one) and
+  `preregistered_census.parse_study_record` (dispatches the transfer schema).
+- `records/measurements/preregistered-studies/REC-ccd9ee0fc88942ccbbaecdd01977989b/` (new) and its reader guide
+  `docs/measurements/MEASUREMENT_2026-12-05_transfer-T1-evidence-record-reader-guide.md` (claims table rendered from the record).
+- Tests: `tests/unit/test_preregistered_transfer_record.py` (+26), `tests/unit/test_gitattributes_contract.py` (+3),
+  `tests/unit/test_preregistered_study_record.py` (the family now pins three records). `tests/EXPECTED_SUITE_SIZE` 10,049 ->
+  10,078; README badge; `docs/ROADMAP.md` v21 -> v22.
+
 ## 2026-12-05 (documentation) -- T1 executed, locked and released (study GVC-AM-NSR-TRANSFER-2612)
 
 - `docs/ROADMAP.md` v20 -> v21: the stage 1D-1c.2B row and the dated log record the execution authorization E0

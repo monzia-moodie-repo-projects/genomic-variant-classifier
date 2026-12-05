@@ -8704,4 +8704,13 @@
 #   end). tests/unit/test_database_freshness_monitor_agent.py +1 (a first observation sends no DATA_UPDATED).
 #   tests/unit/test_database_freshness_detector.py: test_upstream_first_observation_is_changed renamed
 #   test_upstream_first_observation_is_not_a_change, +1 / -1 by node identity. (tests_drift/: unchanged, 22.)
-10049
+# 2026-12-05  THE T1 EVIDENCE RECORD (study GVC-AM-NSR-TRANSFER-2612; the owner's ruling of 2026-12-05, 09:52 Eastern) -- +29 / -0
+#   (collected against 10,049). tests/unit/test_preregistered_transfer_record.py +26 (new: the pinned manifest and its dispatch;
+#   all five stages from the repository alone; the primary result and the November comparison; one disposition per named digest
+#   and no invented size; publication and path budget; git check-ignore; HEAD publication (skipped before commit); the rendered
+#   claims table; decisive tests: a freeze not committing the earlier one (5), the secondary denominator refused by population,
+#   exchanged strata, invented and zero sizes, byte counts against R0 and the family, receipts bound and ordered (5), the
+#   interpretation rule verbatim, the shard results R0 seals, a stray published output, a relabelled schema).
+#   tests/unit/test_gitattributes_contract.py +3 (the transfer record's artifacts byte-pinned, its manifest authored).
+#   (tests_drift/: unchanged, 22.)
+10078

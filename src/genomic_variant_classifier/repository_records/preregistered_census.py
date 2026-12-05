@@ -620,9 +620,9 @@ def _line_difference(frozen: str, used: str) -> tuple:
 
 
 def parse_study_record(raw: bytes):
-    """Dispatch by the manifest's declared `schema`: the F0/F1 profile or the census profile, and nothing else. The profile is
-    chosen by what the record SAYS it is, and each profile then demands all of its own parts; nothing is inferred from which
-    parts happen to be present."""
+    """Dispatch by the manifest's declared `schema`: the F0/F1 profile, the census profile or the transfer profile, and nothing
+    else. The profile is chosen by what the record SAYS it is, and each profile then demands all of its own parts; nothing is
+    inferred from which parts happen to be present."""
     doc = ps._strict_load(raw, "manifest")
     _require(type(doc) is dict, "manifest: must be an object")
     schema = doc.get("schema")
@@ -630,6 +630,10 @@ def parse_study_record(raw: bytes):
         return ps.PreregisteredStudyRecord.parse(raw)
     if schema == SCHEMA:
         return CensusStudyRecord.parse(raw)
+    # The transfer profile resolves its family routes through this function, so it is imported here, not at module level.
+    from . import preregistered_transfer as pt
+    if schema == pt.SCHEMA:
+        return pt.TransferStudyRecord.parse(raw)
     raise ps.PreregisteredStudyError("manifest: unknown schema {!r}".format(schema))
 
 

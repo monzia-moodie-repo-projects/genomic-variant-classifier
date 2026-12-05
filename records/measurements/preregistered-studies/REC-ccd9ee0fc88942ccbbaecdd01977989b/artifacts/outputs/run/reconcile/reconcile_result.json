@@ -1,0 +1,178 @@
+{
+ "author": "Monzia Moodie",
+ "controls": {
+  "NC_rows_at_allele_present": 0,
+  "NC_units": 948000,
+  "NC_unreconciled": 0,
+  "PC_consequence_not_missense": 0,
+  "PC_exact_rows_not_the_adjudicated_row": 0,
+  "PC_not_exact_row_present": 0,
+  "PC_units": 1826113,
+  "PC_unreconciled": 0
+ },
+ "controls_pass": true,
+ "inputs": {
+  "records_A_sha256": "d25449b58eef915aae3fec335ad8ee67ef88852b9ed7a05b9b88d8acf43df2e0",
+  "records_B_sha256": "d25449b58eef915aae3fec335ad8ee67ef88852b9ed7a05b9b88d8acf43df2e0"
+ },
+ "population": {
+  "by_disposition": {
+   "allele_absent_at_site": 4,
+   "exact_row_present": 0,
+   "no_counterpart": 659336,
+   "site_absent_on_transcript": 114,
+   "transcript_absent_from_product": 0
+  },
+  "entrants": 659454,
+  "reconciled": 659454
+ },
+ "program": {
+  "reconcile.py": "5465c48e9ded71ae2c49cd835d771f6ffbc657c4be3c6a966baffaf9c8a61b26",
+  "record_multiset.py": "94ca5cf95f4b70e07901e24ff86615c781280d5c62c467f0ed4c77ca8ac58484"
+ },
+ "reconciliation": {
+  "differences": [],
+  "primary_reconciled": true,
+  "records_A": 3433567,
+  "records_B": 3433567,
+  "records_differing": 0,
+  "records_reconciled": 3433567,
+  "screen_A": [
+   3433567,
+   "66720239453fd6b660f457f51274df953d3dcc422fb17ed5d67492172d806706"
+  ],
+  "screen_B": [
+   3433567,
+   "66720239453fd6b660f457f51274df953d3dcc422fb17ed5d67492172d806706"
+  ],
+  "screen_equal": true,
+  "set_differences": {
+   "full_A_not_B": 0,
+   "full_B_not_A": 0
+  },
+  "sql_anti_joins": {
+   "full_A_not_B": 0,
+   "full_B_not_A": 0,
+   "primary_A_not_B": 0,
+   "primary_B_not_A": 0
+  }
+ },
+ "runs": [
+  {
+   "exit": 0,
+   "records_A_sha256": "f5ed0c1ee4829c15b94bfdf39f74b483d4289694b847e696a178da21efa49cfa",
+   "records_B_sha256": "f5ed0c1ee4829c15b94bfdf39f74b483d4289694b847e696a178da21efa49cfa",
+   "result_sha256": "1aac72e0c787c1f7ae52f358e8370a63ecc7cdaa9a79f3ec4ab0c477eb91c5ec",
+   "shard": 0
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "1cf9abbce07aa9ce7a6a75c22cb53bcebaab602c4c97c73bac0c5f294370cc25",
+   "records_B_sha256": "1cf9abbce07aa9ce7a6a75c22cb53bcebaab602c4c97c73bac0c5f294370cc25",
+   "result_sha256": "a6c1cbeaf01fadc9bff95109c8cfd9b3c77ab0be75d150cc9b4e2cfdd6a938ba",
+   "shard": 1
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "e09d19d439b39708c9b8eaac18cda9604aaeec2a72123c7e301dc80241fb8975",
+   "records_B_sha256": "e09d19d439b39708c9b8eaac18cda9604aaeec2a72123c7e301dc80241fb8975",
+   "result_sha256": "231c4e719f707fbd895f4f1246504eb5f260745277e11e0714aa6ba1cc196b15",
+   "shard": 2
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "bf26ea35a33039a817dbbc83f11a415176ea144f47e75bbc1ba71264e2d4bb6b",
+   "records_B_sha256": "bf26ea35a33039a817dbbc83f11a415176ea144f47e75bbc1ba71264e2d4bb6b",
+   "result_sha256": "6fc7ba24587ee911e4012a46cce4cd19bf4692bbd028b1d90227f0f0a3995cce",
+   "shard": 3
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "4f8636288d4a9daa539fe6fd2a22d00a69e4953fa23f8ef3cccc346680c75464",
+   "records_B_sha256": "4f8636288d4a9daa539fe6fd2a22d00a69e4953fa23f8ef3cccc346680c75464",
+   "result_sha256": "e3a1de313a4da33443ad4d376c40a178f1263d7b6eb286c107405a84ac9529f0",
+   "shard": 4
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "38fae119d2ebe0642131fd5431f2ebe0413f2de80025c793b84c5c7551a518d4",
+   "records_B_sha256": "38fae119d2ebe0642131fd5431f2ebe0413f2de80025c793b84c5c7551a518d4",
+   "result_sha256": "be9309fdeae8d7ccc489d244f027cccc16cef26784a571c17fb298915e2b0435",
+   "shard": 5
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "c79fdc450ad9d54ed6950e9884705dddef8c787551131a85dd519c67a33ca3e4",
+   "records_B_sha256": "c79fdc450ad9d54ed6950e9884705dddef8c787551131a85dd519c67a33ca3e4",
+   "result_sha256": "950862fc4670d22a9686d9bfa7109de483dd5f237589882a56ee4db4df02b840",
+   "shard": 6
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "97d97dc1ffc5e8e1beb7367337148921b7bdd3cf23cd19070294c48d9f7c3c3f",
+   "records_B_sha256": "97d97dc1ffc5e8e1beb7367337148921b7bdd3cf23cd19070294c48d9f7c3c3f",
+   "result_sha256": "9ba3b31c333f0c926fc0410b08b964267e804c97c7c0db7ed713642ce8b619de",
+   "shard": 7
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "1f50baab81c129371a47d8dee8c2549baedd1c73af13af8e39011cd17053d19d",
+   "records_B_sha256": "1f50baab81c129371a47d8dee8c2549baedd1c73af13af8e39011cd17053d19d",
+   "result_sha256": "018e3514eda95f1eb96981f121f358e76192304b46f1f9f26ec7aded39f83f4f",
+   "shard": 8
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "e081e49249b4c0c4216c508e8d6acae5ecffdf2f6b00c106c84d581bf2b63f92",
+   "records_B_sha256": "e081e49249b4c0c4216c508e8d6acae5ecffdf2f6b00c106c84d581bf2b63f92",
+   "result_sha256": "e5ede9a444d158a94fa6ca95a47b09c4211b7b26caadba93149a38f5044ac915",
+   "shard": 9
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "3e056ada9bb1bc1b14ead48b8c6dd20d077d412cda95048fd25058a299426308",
+   "records_B_sha256": "3e056ada9bb1bc1b14ead48b8c6dd20d077d412cda95048fd25058a299426308",
+   "result_sha256": "e94b989a1554bd9cd7f9ef306c259571b8f929a8ab5976f802516d20907ab7dd",
+   "shard": 10
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "2c8b46af40d652330d4c8218f82b8dde749903978b1ce66d2e347d667a681e44",
+   "records_B_sha256": "2c8b46af40d652330d4c8218f82b8dde749903978b1ce66d2e347d667a681e44",
+   "result_sha256": "b4e6adbb1807bfd2978709a532e628f8e582b856d8bb57543485b2df7fbef3d0",
+   "shard": 11
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "e82c897297b522e629b080a098788baedb8f381df8c2fd5d1d07a35f98bff3ed",
+   "records_B_sha256": "e82c897297b522e629b080a098788baedb8f381df8c2fd5d1d07a35f98bff3ed",
+   "result_sha256": "9b61ea1118951e83609949a3198a809d294f36c80d65dd6d0915b61d0036fd34",
+   "shard": 12
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "d0e6a480f2a095c9d481c9a5aa2ec3fdd8ddcbb7a58b60328e02d4f07dab8e17",
+   "records_B_sha256": "d0e6a480f2a095c9d481c9a5aa2ec3fdd8ddcbb7a58b60328e02d4f07dab8e17",
+   "result_sha256": "e4f331136a6bd6b9c616b07127eeacc5e982e24c31683e6c1bda64636d7e044c",
+   "shard": 13
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "22127d2e6d579167e256dac15aa8c0f3e36477b7fec2d70f4a9947a5b3a3f2c4",
+   "records_B_sha256": "22127d2e6d579167e256dac15aa8c0f3e36477b7fec2d70f4a9947a5b3a3f2c4",
+   "result_sha256": "48b0cf2b3e0f2105d4d5b3e90c3cd2c35a798e4cf728fbb8bb22904895e1d665",
+   "shard": 14
+  },
+  {
+   "exit": 0,
+   "records_A_sha256": "d3002e8c6618c536dd430b387a40c59880549224a1b402c6082519eec78c97d2",
+   "records_B_sha256": "d3002e8c6618c536dd430b387a40c59880549224a1b402c6082519eec78c97d2",
+   "result_sha256": "cf5a2c20c95d0ad8918ce8c9203dd3e048c6838637b5d820d21124782206ebb8",
+   "shard": 15
+  }
+ ],
+ "schema": "gvc.transfer.reconcile-sharded/1",
+ "shard_rule": "int(sha256(observation_id)[:16], 16) mod 16",
+ "shards": 16,
+ "status": "closed"
+}
