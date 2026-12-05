@@ -7,6 +7,13 @@ upstream for change vs a prior fingerprint; for EVERY source it checks local-ass
 known cruft (.OOMbak / .STALE_ / .pre_reviewstatus.bak / 78col.bak). Network calls degrade gracefully and
 NEVER raise -- a failed probe yields status 'unreachable', not an exception (matches the agent-layer
 convention of graceful external-I/O degradation).
+
+A FIRST OBSERVATION IS NOT A CHANGE (AMS-M2, 2026-12-05). With no prior fingerprint there is nothing to compare
+the observation with, so the detector reports 'first_observation', never 'changed'. MEASURED at 674a58bc: the
+scheduled job runs on a hosted runner that starts with no state, so every probeable source was reported
+'changed' ("first observation") every week -- `changes_detected` counted the sources that answered, not the
+sources that changed. An unreachable result keeps the probe exception's type (`error_type`), so a reporting
+boundary can name the observed condition instead of re-deriving it from prose.
 """
 from __future__ import annotations
 
@@ -22,6 +29,7 @@ from genomic_variant_classifier.monitoring import registry as R
 # upstream statuses
 UNCHANGED = "unchanged"
 CHANGED = "changed"
+FIRST_OBSERVATION = "first_observation"   # observed, with no prior fingerprint to compare against
 UNREACHABLE = "unreachable"
 MANUAL_SKIP = "manual_skip"
 # local statuses
@@ -39,6 +47,11 @@ class UpstreamResult:
     previous: str | None
     current: str | None
     detail: str
+    error_type: str | None = None   # the probe exception's class name, when the probe raised
+
+    def as_dict(self) -> dict:
+        return {"key": self.key, "status": self.status, "previous": self.previous, "current": self.current,
+                "detail": self.detail, "error_type": self.error_type}
 
 
 @dataclass
@@ -83,11 +96,12 @@ def check_upstream(source: R.Source, last_seen: str | None, *, probe=_default_pr
     try:
         current, detail = probe(source)
     except Exception as exc:  # graceful: a probe failure is 'unreachable', never raised
-        return UpstreamResult(source.key, UNREACHABLE, last_seen, None, f"{type(exc).__name__}: {exc}")
+        return UpstreamResult(source.key, UNREACHABLE, last_seen, None, f"{type(exc).__name__}: {exc}",
+                              error_type=type(exc).__name__)
     if current is None:
         return UpstreamResult(source.key, UNREACHABLE, last_seen, None, detail)
     if last_seen is None:
-        return UpstreamResult(source.key, CHANGED, None, current, f"first observation ({detail})")
+        return UpstreamResult(source.key, FIRST_OBSERVATION, None, current, f"first observation ({detail})")
     if str(current) != str(last_seen):
         return UpstreamResult(source.key, CHANGED, last_seen, current, f"changed ({detail})")
     return UpstreamResult(source.key, UNCHANGED, last_seen, current, detail)
@@ -113,13 +127,17 @@ def check_local(source: R.Source, *, root: str = ".") -> LocalResult:
 
 
 def scan(state_freshness: dict, *, root: str = ".", probe=_default_probe) -> dict:
-    """Full registry scan. state_freshness = prior {key: {'last_seen': ...}}. Returns a report dict."""
-    upstream, local, changes = [], [], []
+    """Full registry scan. state_freshness = prior {key: {'last_seen': ...}}. Returns a report dict.
+
+    'changes' holds only CHANGED results; 'first_observations' the results that had no prior fingerprint."""
+    upstream, local, changes, first = [], [], [], []
     for s in R.all_sources():
         prev = (state_freshness.get(s.key) or {}).get("last_seen")
         ur = check_upstream(s, prev, probe=probe)
         upstream.append(ur)
         if ur.status == CHANGED:
             changes.append(ur)
+        elif ur.status == FIRST_OBSERVATION:
+            first.append(ur)
         local.append(check_local(s, root=root))
-    return {"upstream": upstream, "local": local, "changes": changes}
+    return {"upstream": upstream, "local": local, "changes": changes, "first_observations": first}

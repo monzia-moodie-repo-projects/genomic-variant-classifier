@@ -1,6 +1,6 @@
 # GenAssoc / genomic-variant-classifier - Living Roadmap
 
-**Version: 2026-12-05 (v19: the agent-layer census AMS-M0 and its containment AMS-M1)  |  Owner: Monzia Moodie**
+**Version: 2026-12-05 (v20: the data-freshness monitor can fail -- AMS-M2)  |  Owner: Monzia Moodie**
 
 Repo: github.com/monzia-moodie-repo-projects/genomic-variant-classifier
 
@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **10,009 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **10,049 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -232,6 +232,20 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   ESM2-REAL-MODE-FIXTURE-1, ESM2-LIVE-UNIPROT-DEFAULT-1, AGENT-LOGGING-IN-LIBRARY-1,
   CI-INSTALLS-DEV-RANGES-1, METRICORIGIN-1, TEARDOWN-1, the S4Vectors 0.50.1 known limitation (requalification triggers in
   the predecessor archive). FRESHNESS-DRY-RUN-1 was retired by AMS-M1 (next item).
+- **The data-freshness monitor can fail: AMS-M2 (2026-12-05; the owner's monitoring-obligation ruling of that day, which
+  directs reuse of the source monitor's separation and no new status vocabulary).** MEASURED at 674a58bc:
+  `scripts/run_data_freshness.py` returned 0 unconditionally (an agent that raised included), and the detector classified a
+  first observation as "changed"; the scheduled job's hosted runner starts with no state (the state file is ignored by git),
+  so all seven probeable sources were "changed" every week and the job was green. Now a first observation is its own status
+  and sends no DATA_UPDATED; the agent reports every source's classification; `monitoring/freshness_supervision.py` accounts for
+  each probeable source through the existing `source_monitor.monitor_supervisor` (one new shared reason,
+  `config.baseline_absent`); and the script exits with that supervisor's projection: 0 compared and unchanged, 1 a change
+  to review, 2 not qualified (unreachable, no baseline, a refused baseline file, an agent error, a missing or malformed
+  result). The 17 sources the registry declares MANUAL are named in every report as not monitored. Until a reviewed
+  baseline file is supplied (`--baseline`), the scheduled job exits 2: nothing is compared there (owner decision pending:
+  supply the baseline, or accept the red job until it exists). Not established: that an unchanged fingerprint means
+  unchanged content; that a baseline describes the data in use (monitoring is not source approval); the job's own
+  liveness; delivery of any finding.
 - **The agent layer: census AMS-M0 and containment AMS-M1 (2026-12-05; the owner's two authorizations of that day).**
   The census of `agent_layer/` at 6641882d (27 findings, F01 to F27, each reproduced by an executable witness or read in
   the code; record `CENSUS_2026-12-05_AMS-M0_agent-layer-defects_6641882d`, SHA-256 a2ae6fa4..., owner custody) is
@@ -513,6 +527,11 @@ ScienceClaw ledger); every state write is one locked
   message subject has a payload contract (`PAYLOAD_SCHEMAS`). No source file outside `agent_layer/` and the AgentOps detector
   changes; no model, feature, source or admission changes; no agent trains anything. 9,973 -> 10,009 collected (+37 / -1 by
   node identity; the one removed identity is a renamed test).
+- **2026-12-05 -- the data-freshness monitor can fail (AMS-M2).** Recorded in section 6. Changes
+  `scripts/run_data_freshness.py`, the freshness detector and agent, one shared reason in `source_monitor/reason_catalog.py`
+  (no interpretation ingredient: the source monitor's bound files are unchanged), and the new
+  `monitoring/freshness_supervision.py`; the workflow file is unchanged except its comment in `source_monitor.yml`. No model,
+  feature, source, admission or deployment changes. 10,009 -> 10,049 collected (+41 / -1 by node identity).
 - **2026-12-02 -- set bj: issue #27 the decision register, the set-ay replay record, C2 maintenance (owner decision of
   2026-12-02, file 9480b75a).** The 2026-12-01 instruction to close #27 after a clean run missed that the publisher's destination
   check requires #27 open; the owner kept #27 as the register (retitled, a standing notice, the label reserved; owner-run block

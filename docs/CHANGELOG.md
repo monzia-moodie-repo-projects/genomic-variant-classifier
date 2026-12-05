@@ -1,3 +1,34 @@
+## 2026-12-05 (code, tests, documentation) -- the data-freshness monitor can fail (AMS-M2)
+
+The owner's ruling of 2026-12-05 on monitoring obligations: reuse the source monitor's separation of observation, scientific
+decision and delivery, and introduce no other health-status vocabulary. Built on AMS-M1 (674a58bc). No model, feature,
+source, admission or deployment changes.
+
+- MEASURED at 674a58bc (inverted witnesses in `tests/unit/test_freshness_supervision.py`): `scripts/run_data_freshness.py`
+  returned 0 unconditionally, including when the agent raised; `database_freshness_detector.check_upstream` classified a first
+  observation as `changed`; and the scheduled job's hosted runner starts with no state (`agent_layer/agent_state.json` is
+  ignored by git), so every probeable source -- seven of the registry's 24 -- was reported "changed" every week, and
+  `changes=` counted the sources that answered.
+- `database_freshness_detector`: a new status `first_observation` (never a change); an unreachable result keeps the probe
+  exception's type (`error_type`); `scan` returns `first_observations` beside `changes`.
+- `DatabaseFreshnessMonitorAgent`: a real run records a first observation as the fingerprint the next run compares with and
+  sends no DATA_UPDATED for it; the result carries every source's classification (`upstream`) and `first_observations`.
+- `source_monitor/reason_catalog.py`: `CONFIG_BASELINE_ABSENT = "config.baseline_absent"` (an absent baseline is not an
+  invalid one). The file is not an ingredient of the source monitor's interpretation fingerprint (its bound files are
+  `gnomad_release_check.py`, `request_verifier.py` and `run_monitor.py`), and `RELEASE_PROFILE` recognizes the whole catalog.
+- `monitoring/freshness_supervision.py` (new): required targets are the registry's probeable sources (policy, never the
+  result); each classification becomes a `TargetResult` for `source_monitor.monitor_supervisor.supervise` under the producer
+  profile `data-freshness` r1; a reviewed baseline file (`gvc.data-freshness-baseline`, version 1) is loaded strictly.
+- `scripts/run_data_freshness.py`: exits with the supervisor's projection (0 / 1 / 2), writes
+  `FRESHNESS_<date>.supervision.json` beside the markdown report, and takes `--baseline` (refused with `--no-dry-run`).
+  Until a reviewed baseline is supplied, the scheduled job exits 2.
+- `.github/workflows/source_monitor.yml`: its comment no longer states the freshness script's old behaviour in the present.
+- Tests: `test_freshness_supervision.py` (new, 39); `test_database_freshness_monitor_agent.py` (+1; two tests seed a prior
+  fingerprint or expect first observations); `test_database_freshness_detector.py` (one renamed, two updated);
+  `test_isolation_prerequisite.py` (the report dictionary carries `first_observations`).
+- `docs/ROADMAP.md` v19 -> v20, README badge, `tests/EXPECTED_SUITE_SIZE`: 10,009 -> 10,049 collected (+41 / -1 by node
+  identity).
+
 ## 2026-12-05 (code, tests, documentation) -- the agent-layer containment AMS-M1
 
 The owner authorized, on 2026-12-05, the census AMS-M0 (measurement only) and then AMS-M1: a narrow repair unit with one

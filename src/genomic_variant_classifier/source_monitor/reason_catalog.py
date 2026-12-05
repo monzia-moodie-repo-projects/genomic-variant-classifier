@@ -86,6 +86,16 @@ class Reason(str, Enum):
     TRANSPORT_TIMEOUT = "transport.timeout"
     # configuration
     CONFIG_INVALID_BASELINE = "config.invalid_baseline"
+    #: AN ABSENT BASELINE IS NOT AN INVALID ONE (AMS-M2, 2026-12-05). The
+    #: target was observed, and there was nothing to compare the observation
+    #: with: no prior fingerprint in the state the run read, and none in a
+    #: baseline file. MEASURED at 674a58bc: the data-freshness detector called
+    #: every such first observation "changed", and the scheduled job, whose
+    #: hosted runner starts with no state, therefore reported all seven
+    #: probeable sources "changed" every week and exited 0. Reusing
+    #: CONFIG_INVALID_BASELINE would say a supplied baseline was defective
+    #: when none was supplied -- one meaning per code.
+    CONFIG_BASELINE_ABSENT = "config.baseline_absent"
     # artifact
     ARTIFACT_DIGEST_MISMATCH = "artifact.digest_mismatch"
     ARTIFACT_MISSING = "artifact.missing"

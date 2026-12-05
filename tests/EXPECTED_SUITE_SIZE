@@ -8697,4 +8697,11 @@
 #   tests/unit/test_database_freshness_monitor_agent.py: test_dry_run_scans_writes_report_records_state renamed
 #   test_dry_run_scans_writes_report_records_no_state (a dry run records no state; finding F11), +1 / -1 by node identity.
 #   (tests_drift/: unchanged, 22.)
-10009
+# 2026-12-05  THE DATA-FRESHNESS MONITOR CAN FAIL (AMS-M2; the owner's monitoring-obligation ruling of 2026-12-05) -- +41 / -1
+#   (collected against 10,009). tests/unit/test_freshness_supervision.py +39 (new: the three-way projection through the source
+#   monitor's supervisor; the hosted-runner witness -- no state, no baseline -- exits 2, where 674a58bc exited 0; unreachable
+#   reasons; an agent error, a count-only result, an omitted or malformed source; the baseline file's refusals; the script end to
+#   end). tests/unit/test_database_freshness_monitor_agent.py +1 (a first observation sends no DATA_UPDATED).
+#   tests/unit/test_database_freshness_detector.py: test_upstream_first_observation_is_changed renamed
+#   test_upstream_first_observation_is_not_a_change, +1 / -1 by node identity. (tests_drift/: unchanged, 22.)
+10049

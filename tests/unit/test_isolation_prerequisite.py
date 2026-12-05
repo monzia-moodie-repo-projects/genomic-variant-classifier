@@ -142,7 +142,7 @@ class TestFreshnessReport:
             DatabaseFreshnessMonitorAgent)
         agent = DatabaseFreshnessMonitorAgent.__new__(DatabaseFreshnessMonitorAgent)
         agent._report_dir = tmp_path / "reports_here"
-        out = agent._write_report({"upstream": [], "local": [], "changes": []})
+        out = agent._write_report({"upstream": [], "local": [], "changes": [], "first_observations": []})
         assert out.parent == tmp_path / "reports_here" and out.is_file()
 
     def test_report_directory_resolution_order(self, tmp_path):

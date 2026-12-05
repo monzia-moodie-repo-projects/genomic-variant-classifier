@@ -20,9 +20,10 @@ def test_upstream_manual_skip():
     assert r.status == D.MANUAL_SKIP and r.current is None
 
 
-def test_upstream_first_observation_is_changed():
+def test_upstream_first_observation_is_not_a_change():
+    # AMS-M2: with no prior fingerprint there is nothing to compare with. This test used to require CHANGED.
     r = D.check_upstream(_src(), last_seen=None, probe=lambda s: ("etag-1", "ok"))
-    assert r.status == D.CHANGED and r.current == "etag-1" and r.previous is None
+    assert r.status == D.FIRST_OBSERVATION and r.current == "etag-1" and r.previous is None
 
 
 def test_upstream_unchanged():
@@ -40,6 +41,7 @@ def test_upstream_unreachable_on_probe_exception():
         raise OSError("network down")
     r = D.check_upstream(_src(), last_seen="etag-1", probe=boom)
     assert r.status == D.UNREACHABLE and "OSError" in r.detail  # never raises
+    assert r.error_type == "OSError"                             # AMS-M2: the observed condition is kept
 
 
 def test_upstream_unreachable_on_none_fingerprint():
@@ -72,11 +74,12 @@ def test_local_cruft_detected(tmp_path):
 
 
 def test_scan_over_real_registry_no_network():
-    # mock every probe so no real network; first-observation -> all probeable become 'changed'
+    # mock every probe so no real network; with no prior state every probeable source is a FIRST OBSERVATION,
+    # and none is a change (AMS-M2: this test used to require that all of them were 'changed')
     rep = D.scan({}, root="/nonexistent", probe=lambda s: ("fp", "mock"))
     assert len(rep["upstream"]) == len(R.all_sources())
     probeable_keys = {s.key for s in R.probeable()}
-    changed_keys = {u.key for u in rep["changes"]}
-    assert changed_keys == probeable_keys  # exactly the probeable sources flagged on first obs
+    assert rep["changes"] == []
+    assert {u.key for u in rep["first_observations"]} == probeable_keys
     manual = [u for u in rep["upstream"] if u.status == D.MANUAL_SKIP]
     assert len(manual) == len(R.all_sources()) - len(probeable_keys)

@@ -51,7 +51,9 @@ class DatabaseFreshnessMonitorAgent(BaseAgent):
             entry = dict(prior.get(u.key, {}))
             entry["last_checked"] = self._now_iso()
             entry["status"] = u.status
-            if u.status == D.CHANGED and u.current is not None:
+            # A first observation is recorded as the fingerprint the next run compares with; it is NOT a change,
+            # so it sends no DATA_UPDATED (AMS-M2: a first observation used to be reported, and notified, as one).
+            if u.status in (D.CHANGED, D.FIRST_OBSERVATION) and u.current is not None:
                 entry["last_seen"] = u.current
             updates[u.key] = entry
         if not dry_run:
@@ -91,8 +93,12 @@ class DatabaseFreshnessMonitorAgent(BaseAgent):
             "action": "registry_freshness_scan",
             "sources": len(report["upstream"]),
             "changes_detected": len(changes),
+            "first_observations": len(report["first_observations"]),
             "approved_reacquire": approved,
             "report": str(report_path),
+            # Every source's classification, so a supervisor can account for each REQUIRED target from this
+            # result alone (monitoring.freshness_supervision; AMS-M2). Counts cannot be supervised.
+            "upstream": [u.as_dict() for u in report["upstream"]],
         }
         self._log_finish(result)
         return result
@@ -103,7 +109,8 @@ class DatabaseFreshnessMonitorAgent(BaseAgent):
         out.parent.mkdir(parents=True, exist_ok=True)
         lines = [
             f"# Data-source freshness report -- {ts}", "",
-            f"{len(report['upstream'])} sources scanned; {len(report['changes'])} upstream change(s) detected.",
+            f"{len(report['upstream'])} sources scanned; {len(report['changes'])} upstream change(s) detected; "
+            f"{len(report['first_observations'])} first observation(s), which are not changes (no prior fingerprint).",
             "", "## Upstream", "",
         ]
         for u in report["upstream"]:
