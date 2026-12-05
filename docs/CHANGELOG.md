@@ -1,3 +1,24 @@
+## 2026-12-05 (code, tests, configuration, documentation) -- the freshness probes observe what they claim; the reviewed baseline
+
+The owner's freshness-baseline block of 2026-12-05 (two observations, 17:59:25Z and 17:59:58Z; observation SHA-256
+aeaa7d39..., candidate bb975036...), reviewed before anything was committed. Three of its seven probes could not observe what
+they claimed, so the candidate was not committed as it stood.
+
+- ClinVar: the fingerprint was the newest `.vcf.gz` NAME. MEASURED in NCBI's `vcf_GRCh38` listing (2026-12-05T18:03:45Z,
+  SHA-256 5f96a9b1...): `clinvar.vcf.gz`, `clinvar_20261129.vcf.gz`, `clinvar_20261129_papu.vcf.gz`, `clinvar_papu.vcf.gz` --
+  the undated `clinvar_papu.vcf.gz` sorts last, so it was the fingerprint every week and no release could change it. Now
+  `registry.Source.release_pattern` (`clinvar_(?P<release>[0-9]{8})\.vcf\.gz`, full match, ASCII) and
+  `database_freshness_detector.release_fingerprint`: the newest dated release; none, or two names for it, is no fingerprint.
+- AlphaFold (`HEAD .../api/prediction/`, HTTP 404) and LOVD (`GET .../rest.php/variants/`, HTTP 400) answered with an error
+  in both observations; gnomAD constraint probed gnomad's own exome chr1 index. All three are MANUAL (the registry's rule: never
+  probe an unconfirmed URL) until a probe of their own is measured.
+- An answered HTTP error is a response: the detector keeps `http_status`, and the freshness profile (r1 -> r2) maps it to the
+  new shared reason `response.http_status`, never `transport.unreachable`.
+- `configs/data_freshness_baseline.json` (new): ClinVar `clinvar_20261129.vcf.gz`; AlphaMissense, gnomAD and ESM-2 as the owner
+  observed them twice with the unchanged probe. The AlphaMissense ETag `9fd16773...` is the MD5 of the bytes the F1, C0 and T0
+  freezes bind (SHA-256 0516cfd7..., measured). `data_freshness.yml` now passes `--baseline`.
+- Tests +23 / -2 by node identity (10,078 -> 10,099); each new witness fails on the previous code.
+
 ## 2026-12-05 (code, tests, records, documentation) -- the T1 evidence record (study GVC-AM-NSR-TRANSFER-2612)
 
 The owner's ruling of 2026-12-05 (09:52 Eastern) on handoff 2026-12-05cb, question 4: publish the T1 result evidence record with
@@ -51,8 +72,9 @@ source, admission or deployment changes.
 - Tests: `test_freshness_supervision.py` (new, 39); `test_database_freshness_monitor_agent.py` (+1; two tests seed a prior
   fingerprint or expect first observations); `test_database_freshness_detector.py` (one renamed, two updated);
   `test_isolation_prerequisite.py` (the report dictionary carries `first_observations`).
-- `docs/ROADMAP.md` v19 -> v20, README badge, `tests/EXPECTED_SUITE_SIZE`: 10,009 -> 10,049 collected (+41 / -1 by node
-  identity).
+- `docs/ROADMAP.md` v19 -> v20, README badge, `tests/EXPECTED_SUITE_SIZE`: 10,009 -> 10,049 collected (+47 / -7 by node
+  identity; corrected 2026-12-05 from +41 / -1: six identities of `test_workflow_action_pins.py` carry `source_monitor.yml`
+  line numbers, which this change's comment moved).
 
 ## 2026-12-05 (code, tests, documentation) -- the agent-layer containment AMS-M1
 

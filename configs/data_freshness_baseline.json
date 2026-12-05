@@ -1,0 +1,10 @@
+{
+ "fingerprints": {
+  "alphamissense": "\"9fd167735f16a1b87da6eb3e4c25fcb5\"",
+  "clinvar": "clinvar_20261129.vcf.gz",
+  "esm2": "v1.0.3",
+  "gnomad": "\"314ed5e7e3a285da59f07a21f3334b4d\""
+ },
+ "schema": "gvc.data-freshness-baseline",
+ "schema_version": 1
+}

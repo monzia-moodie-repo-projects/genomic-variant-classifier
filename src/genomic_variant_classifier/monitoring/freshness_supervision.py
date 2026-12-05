@@ -35,6 +35,8 @@ WHAT THE MAPPING IS
     changed            COMPLETE, one finding                      review required (exit 1)
     first_observation  INCOMPLETE, CONFIG_BASELINE_ABSENT         nothing to compare with (exit 2)
     unreachable        FAILED, TRANSPORT_TIMEOUT                  the probe raised TimeoutError
+                       FAILED, RESPONSE_HTTP_STATUS               the probe raised HTTPError: the server ANSWERED with a
+                                                                  status (2026-12-05; the status is in the entry)
                        FAILED, RESPONSE_JSON_SYNTAX               the probe raised JSONDecodeError
                        FAILED, TRANSPORT_UNREACHABLE              the probe raised anything else (the
                                                                   source monitor's own transport rule)
@@ -72,11 +74,12 @@ AGENT_NAME = "DatabaseFreshnessMonitorAgent"
 #: and an unknown code are different findings), exactly as the source monitor's RELEASE_PROFILE does.
 FRESHNESS_PROFILE = ReasonProfile(
     profile_id="data-freshness",
-    revision="r1",
+    revision="r2",          # r2 (2026-12-05): RESPONSE_HTTP_STATUS -- an answered HTTP error is not an unreachable server
     known_codes=frozenset(r.value for r in Reason),
     allowed_codes=frozenset({
         Reason.TRANSPORT_UNREACHABLE.value,
         Reason.TRANSPORT_TIMEOUT.value,
+        Reason.RESPONSE_HTTP_STATUS.value,
         Reason.RESPONSE_JSON_SYNTAX.value,
         Reason.RESPONSE_UNEXPECTED_SHAPE.value,
         Reason.CONFIG_BASELINE_ABSENT.value,
@@ -115,6 +118,8 @@ def _unreachable_reason(entry: Mapping[str, Any]) -> Reason:
         return Reason.RESPONSE_UNEXPECTED_SHAPE      # the probe answered and carried no fingerprint
     if error_type == "TimeoutError":
         return Reason.TRANSPORT_TIMEOUT
+    if error_type == "HTTPError":
+        return Reason.RESPONSE_HTTP_STATUS          # the server answered; the status is entry["http_status"]
     if error_type == "JSONDecodeError":
         return Reason.RESPONSE_JSON_SYNTAX
     return Reason.TRANSPORT_UNREACHABLE

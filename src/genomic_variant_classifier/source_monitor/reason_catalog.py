@@ -76,6 +76,11 @@ class Reason(str, Enum):
     RESPONSE_JSON_SYNTAX = "response.json_syntax"
     RESPONSE_JSON_VALUE = "response.json_value"
     RESPONSE_UNEXPECTED_SHAPE = "response.unexpected_shape"
+    #: THE SERVER ANSWERED, WITH A STATUS THE REQUEST DID NOT EXPECT (2026-12-05). MEASURED in the owner's two data-freshness
+    #: observations of 17:59Z: AlphaFold answered HTTP 404 and LOVD HTTP 400, both times, and the freshness mapping reported
+    #: each as TRANSPORT_UNREACHABLE -- a name for a server that did NOT answer. A status is an observed response; the
+    #: number itself travels in the producer's structured result, never in this code.
+    RESPONSE_HTTP_STATUS = "response.http_status"
     # traversal
     TRAVERSAL_TRUNCATED = "traversal.truncated"
     TRAVERSAL_TOKEN_MALFORMED = "traversal.token_malformed"

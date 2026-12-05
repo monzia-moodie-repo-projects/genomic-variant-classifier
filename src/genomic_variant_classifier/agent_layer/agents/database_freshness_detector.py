@@ -20,6 +20,9 @@ from __future__ import annotations
 import ftplib
 import hashlib
 import json
+import posixpath
+import re
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -48,10 +51,11 @@ class UpstreamResult:
     current: str | None
     detail: str
     error_type: str | None = None   # the probe exception's class name, when the probe raised
+    http_status: int | None = None  # the status the server ANSWERED with, when the probe raised urllib's HTTPError
 
     def as_dict(self) -> dict:
         return {"key": self.key, "status": self.status, "previous": self.previous, "current": self.current,
-                "detail": self.detail, "error_type": self.error_type}
+                "detail": self.detail, "error_type": self.error_type, "http_status": self.http_status}
 
 
 @dataclass
@@ -63,6 +67,26 @@ class LocalResult:
     detail: str
 
 
+def release_fingerprint(source: R.Source, names) -> tuple[str | None, str]:
+    """The newest RELEASE file in a listing: the base name whose `release` group (source.release_pattern) is greatest.
+
+    THE NEWEST NAME IS NOT THE NEWEST RELEASE (2026-12-05). The fingerprint was sorted(*.vcf.gz)[-1]. MEASURED in NCBI's
+    vcf_GRCh38 listing: clinvar.vcf.gz, clinvar_20261129.vcf.gz, clinvar_20261129_papu.vcf.gz, clinvar_papu.vcf.gz -- the
+    undated clinvar_papu.vcf.gz sorts last ('p' after '2'), so the fingerprint was that one name every week and no release
+    could ever change it. No match, or two names sharing the greatest release, is no fingerprint (never a guess)."""
+    if not source.release_pattern:
+        raise ValueError("{}: an FTP_LISTING source declares no release_pattern".format(source.key))
+    pattern = re.compile(source.release_pattern, re.ASCII)
+    bases = [posixpath.basename(n) for n in names]
+    releases = sorted((m.group("release"), b) for b in bases for m in [pattern.fullmatch(b)] if m is not None)
+    detail = "{} name(s) listed; {} release file(s)".format(len(bases), len(releases))
+    if not releases:
+        return (None, detail)
+    if len(releases) > 1 and releases[-1][0] == releases[-2][0]:
+        return (None, detail + "; the newest release {!r} is named twice".format(releases[-1][0]))
+    return (releases[-1][1], detail + "; newest {}".format(releases[-1][1]))
+
+
 def _default_probe(source: R.Source) -> tuple[str | None, str]:
     """Return (fingerprint, detail) for a source's upstream. Raises on network failure (caller catches)."""
     method, url = source.check, source.upstream_url
@@ -72,8 +96,7 @@ def _default_probe(source: R.Source) -> tuple[str | None, str]:
         with ftplib.FTP(host, timeout=20) as ftp:
             ftp.login()
             names = ftp.nlst("/" + path)
-        vcfs = sorted(n for n in names if n.endswith(".vcf.gz"))
-        return (vcfs[-1] if vcfs else None, f"{len(vcfs)} vcf(s)")
+        return release_fingerprint(source, names)
     if method is R.Check.HTTP_ETAG:
         req = urllib.request.Request(url, method="HEAD")
         with urllib.request.urlopen(req, timeout=20) as resp:
@@ -96,8 +119,11 @@ def check_upstream(source: R.Source, last_seen: str | None, *, probe=_default_pr
     try:
         current, detail = probe(source)
     except Exception as exc:  # graceful: a probe failure is 'unreachable', never raised
+        # An HTTPError is a response: the server answered with a status (2026-12-05, AlphaFold 404 and LOVD 400). It keeps
+        # that status so the reporting boundary can name it instead of calling the server unreachable.
+        status = exc.code if isinstance(exc, urllib.error.HTTPError) and type(exc.code) is int else None
         return UpstreamResult(source.key, UNREACHABLE, last_seen, None, f"{type(exc).__name__}: {exc}",
-                              error_type=type(exc).__name__)
+                              error_type=type(exc).__name__, http_status=status)
     if current is None:
         return UpstreamResult(source.key, UNREACHABLE, last_seen, None, detail)
     if last_seen is None:

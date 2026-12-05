@@ -1,6 +1,6 @@
 # GenAssoc / genomic-variant-classifier - Living Roadmap
 
-**Version: 2026-12-05 (v22: the T1 evidence record published)  |  Owner: Monzia Moodie**
+**Version: 2026-12-05 (v23: the freshness probes repaired and the reviewed baseline committed)  |  Owner: Monzia Moodie**
 
 Repo: github.com/monzia-moodie-repo-projects/genomic-variant-classifier
 
@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **10,078 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **10,099 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -241,9 +241,18 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   each probeable source through the existing `source_monitor.monitor_supervisor` (one new shared reason,
   `config.baseline_absent`); and the script exits with that supervisor's projection: 0 compared and unchanged, 1 a change
   to review, 2 not qualified (unreachable, no baseline, a refused baseline file, an agent error, a missing or malformed
-  result). The 17 sources the registry declares MANUAL are named in every report as not monitored. Until a reviewed
-  baseline file is supplied (`--baseline`), the scheduled job exits 2: nothing is compared there (owner decision pending:
-  supply the baseline, or accept the red job until it exists). Not established: that an unchanged fingerprint means
+  result). The sources the registry declares MANUAL are named in every report as not monitored. The owner's two
+  observations of 2026-12-05 (17:59Z, 30 seconds apart) then showed three probes that could not observe what they claimed:
+  ClinVar's fingerprint was the newest file NAME, the undated `clinvar_papu.vcf.gz` every week (measured in NCBI's listing:
+  `clinvar_20261129.vcf.gz` sorts before it), so no release could ever change it -- it is now the newest dated release
+  (`release_pattern`); AlphaFold (HTTP 404) and LOVD (HTTP 400) answered with an error both times, and gnomAD constraint probed
+  gnomad's own exome index -- the three are MANUAL until a probe of their own is measured; and an answered HTTP error is now
+  `response.http_status` (profile `data-freshness` r2), never `transport.unreachable`. The scheduled job compares the four
+  probed sources (ClinVar, AlphaMissense, gnomAD, ESM-2) with the reviewed `configs/data_freshness_baseline.json`; its
+  AlphaMissense value is the MD5 of the very bytes the F1, C0 and T0 freezes bind (SHA-256 0516cfd7...). As in the source
+  monitor, a change exits 1 and fails the run until findings reach a durable review queue; a new ClinVar release is reviewed
+  by advancing the baseline in a pull request. gnomAD release identity stays with `source_monitor.gnomad_release_check`; the
+  freshness gnomAD probe sees one object rewritten, never a new release. Not established: that an unchanged fingerprint means
   unchanged content; that a baseline describes the data in use (monitoring is not source approval); the job's own
   liveness; delivery of any finding.
 - **The agent layer: census AMS-M0 and containment AMS-M1 (2026-12-05; the owner's two authorizations of that day).**
@@ -531,7 +540,8 @@ ScienceClaw ledger); every state write is one locked
   `scripts/run_data_freshness.py`, the freshness detector and agent, one shared reason in `source_monitor/reason_catalog.py`
   (no interpretation ingredient: the source monitor's bound files are unchanged), and the new
   `monitoring/freshness_supervision.py`; the workflow file is unchanged except its comment in `source_monitor.yml`. No model,
-  feature, source, admission or deployment changes. 10,009 -> 10,049 collected (+41 / -1 by node identity).
+  feature, source, admission or deployment changes. 10,009 -> 10,049 collected (+47 / -7 by node identity; corrected 2026-12-05
+  from +41 / -1: six workflow-pin identities carry `source_monitor.yml` line numbers, which the comment moved).
 - **2026-12-05 -- T1 executed, locked and released (study GVC-AM-NSR-TRANSFER-2612; the owner's E0 of 2026-12-05).** E0
   `95fdd02af4118553eae3192d33084c1b24eccb98d1cfd2c46398618c6e84a523` was timestamped at 12:05:46 UTC and verified
   independently before any December row was read. Attempt A1 ran the adapter and genome steps on the owner's computer (CPython
@@ -559,6 +569,12 @@ ScienceClaw ledger); every state write is one locked
   E0 and R0, every R0 output's digest and byte count, the reconciliation's 16 shard results, and 77 claims with their closures
   and ratios (primary C/N 100.00000%; November C0 99.97357%, read from the census record). `StudyObject` gained one hook,
   `_check_size` (the base rule unchanged). 10,049 -> 10,078 collected (+29 / -0).
+- **2026-12-05 -- the freshness probes observe what they claim; the reviewed baseline (the owner's freshness-baseline block,
+  17:59Z, reviewed).** Recorded in section 6. `monitoring/registry.py` (ClinVar's `release_pattern`; AlphaFold, LOVD and gnomAD
+  constraint MANUAL), the detector (`release_fingerprint`; an answered HTTP status kept), one shared reason
+  `response.http_status` (no interpretation ingredient: the source monitor's bound files are unchanged), the freshness profile
+  r1 -> r2, `configs/data_freshness_baseline.json` (new) and `data_freshness.yml` (`--baseline`). No model, feature, source,
+  admission or deployment changes. 10,078 -> 10,099 collected (+23 / -2 by node identity).
 - **2026-12-02 -- set bj: issue #27 the decision register, the set-ay replay record, C2 maintenance (owner decision of
   2026-12-02, file 9480b75a).** The 2026-12-01 instruction to close #27 after a clean run missed that the publisher's destination
   check requires #27 open; the owner kept #27 as the register (retitled, a standing notice, the label reserved; owner-run block

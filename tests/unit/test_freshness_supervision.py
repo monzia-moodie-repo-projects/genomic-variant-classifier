@@ -45,8 +45,9 @@ def test_required_targets_are_the_registry_probeable_sources_and_manual_sources_
 def test_the_profile_recognizes_the_whole_catalog_and_permits_only_what_the_mapping_emits():
     assert FS.FRESHNESS_PROFILE.known_codes == frozenset(r.value for r in Reason)
     assert FS.FRESHNESS_PROFILE.allowed_codes == frozenset({
-        "transport.unreachable", "transport.timeout", "response.json_syntax", "response.unexpected_shape",
-        "config.baseline_absent", "config.invalid_baseline"})
+        "transport.unreachable", "transport.timeout", "response.http_status", "response.json_syntax",
+        "response.unexpected_shape", "config.baseline_absent", "config.invalid_baseline"})
+    assert FS.FRESHNESS_PROFILE.revision == "r2"
 
 
 def test_an_absent_baseline_is_its_own_reason_not_an_invalid_one():
@@ -79,6 +80,7 @@ def test_the_hosted_runner_case_first_observations_everywhere_exits_2_not_0():
 
 @pytest.mark.parametrize("error_type, reason", [
     ("TimeoutError", Reason.TRANSPORT_TIMEOUT),
+    ("HTTPError", Reason.RESPONSE_HTTP_STATUS),      # 2026-12-05: an answered 404 or 400 is not an unreachable server
     ("JSONDecodeError", Reason.RESPONSE_JSON_SYNTAX),
     ("URLError", Reason.TRANSPORT_UNREACHABLE),
     ("OSError", Reason.TRANSPORT_UNREACHABLE),
@@ -275,3 +277,48 @@ def test_an_agent_that_raises_makes_the_script_exit_2(tmp_path, hermetic, monkey
         raise RuntimeError("planted")
     monkeypatch.setattr(M.DatabaseFreshnessMonitorAgent, "run", boom)
     assert _script().main(["--report-json", str(tmp_path / "s.json")]) == 2
+
+
+def test_an_answered_http_error_is_named_as_a_status_never_as_unreachable():
+    """THE INVERTED WITNESS. Owner observations 2026-12-05 17:59Z: AlphaFold answered 404 and LOVD 400, and AMS-M2 (r1)
+    reported each as transport.unreachable."""
+    res = _all(D.UNCHANGED, previous="a", current="a")
+    res["upstream"][0] = dict(_entry(REQUIRED[0], D.UNREACHABLE, previous="a", error_type="HTTPError"), http_status=404)
+    report = FS.supervise_agent_result(res)
+    failed = [r for r in report.results if r.health is Health.FAILED]
+    assert report.exit_code == 2 and [(r.target, r.reason) for r in failed] == [(REQUIRED[0], Reason.RESPONSE_HTTP_STATUS)]
+    assert FS.report_document(report, agent_result=res)["observed"][0]["http_status"] == 404
+
+
+# -- the committed baseline and the scheduled job (2026-12-05) ------------------------------------------------------
+
+_BASELINE = _REPO / "configs" / "data_freshness_baseline.json"
+
+
+def test_the_committed_baseline_covers_every_required_target():
+    """A probeable source missing from the baseline is CONFIG_BASELINE_ABSENT: the scheduled job could never exit 0."""
+    assert set(FS.load_baseline(_BASELINE)) == set(FS.required_targets())
+
+
+def test_the_committed_alphamissense_baseline_is_the_md5_of_the_bytes_the_studies_used():
+    """MEASURED 2026-12-05: the AlphaMissense_hg38.tsv.gz that the F1, C0 and T0 freezes bind (642,961,469 bytes; SHA-256
+    0516cfd7...) has MD5 9fd16773...; Google Cloud Storage gives a non-composite object's MD5 as its ETag."""
+    assert FS.load_baseline(_BASELINE)["alphamissense"] == '"9fd167735f16a1b87da6eb3e4c25fcb5"'
+
+
+def test_the_committed_clinvar_baseline_is_a_dated_release_never_an_undated_name():
+    assert D.release_fingerprint(R.by_key("clinvar"), [FS.load_baseline(_BASELINE)["clinvar"]])[0] == \
+        FS.load_baseline(_BASELINE)["clinvar"]
+
+
+def test_the_scheduled_job_compares_with_the_committed_baseline():
+    """THE INVERTED WITNESS of the workflow: without --baseline the hosted runner exits 2 every week (nothing compared)."""
+    text = (_REPO / ".github" / "workflows" / "data_freshness.yml").read_text(encoding="utf-8")
+    runs = [line.strip() for line in text.splitlines() if "scripts/run_data_freshness.py" in line and "python" in line]
+    assert runs == ["PYTHONPATH=src python scripts/run_data_freshness.py --baseline configs/data_freshness_baseline.json"]
+
+
+def test_the_script_against_the_committed_baseline_exits_0_when_nothing_changed(tmp_path, hermetic):
+    fps = FS.load_baseline(_BASELINE)
+    hermetic(lambda key: fps[key])
+    assert _script().main(["--baseline", str(_BASELINE), "--report-json", str(tmp_path / "s.json")]) == 0
