@@ -14,10 +14,11 @@ name: source-monitor
 #
 # WHY THE EXIT CODE IS THE POINT
 # ==============================
-# data_freshness.yml runs scripts/run_data_freshness.py, which prints
-# changes_detected and then `return 0` unconditionally. The job is green
-# whether or not a change was found. This workflow does the opposite: the
-# runner's exit code decides the job.
+# data_freshness.yml runs scripts/run_data_freshness.py, which until AMS-M2
+# (2026-12-05) printed changes_detected and then `return 0` unconditionally:
+# the job was green whether or not a change was found. This workflow does the
+# opposite -- the runner's exit code decides the job -- and since AMS-M2 the
+# freshness script exits with this same supervisor's projection.
 #
 #   0  every required target qualified; no actionable finding   -> green
 #   1  every required target qualified; review required         -> RED

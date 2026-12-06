@@ -86,8 +86,10 @@ class BaseAgent(ABC):
         ----------
         dry_run : bool
             If True the agent must not write any external state or trigger
-            any downstream action. Internal SharedState updates are allowed
-            so that dry-run output is meaningful.
+            any downstream action, and must not write SharedState that a real
+            run depends on: no upstream fingerprint, no run interval, no
+            candidate and no read-mark (AMS-M1, finding F11: a dry run used
+            to consume the very change or message the next real run needed).
 
         Returns
         -------
@@ -150,15 +152,34 @@ class BaseAgent(ABC):
         """
         return self._bus.get_inbox(self.name)
 
-    def get_actionable(self) -> list[dict]:
+    def get_actionable(self, dry_run: bool = False) -> list[dict]:
         """
         Return messages this agent can act on right now:
           - Unread, AND
-          - Either requires no approval, OR has been approved by a human.
+          - Either requires no approval, OR has been approved by a human, AND
+          - Its payload meets its subject's contract (message_bus.PAYLOAD_SCHEMAS).
+
+        A message that breaks its contract (written before the contract existed,
+        or edited by hand) is never consumed silently: it is REJECTED, with a
+        review item naming what is wrong, so a human sees it. In a dry run it is
+        only reported (a dry run writes no state; AMS-M1, finding F11).
 
         Call this at the start of run() to pick up cross-agent triggers.
         """
-        msgs = self._bus.get_actionable(self.name)
+        from genomic_variant_classifier.agent_layer.message_bus import payload_violations
+
+        msgs = []
+        for m in self._bus.get_actionable(self.name):
+            problems = payload_violations(m.get("subject"), m.get("payload", {}))
+            if not problems:
+                msgs.append(m)
+                continue
+            text = (f"{self.name}: message {m.get('id', '?')[:8]} [{m.get('subject')}] from "
+                    f"{m.get('from_agent')} breaks its payload contract ({'; '.join(problems)}); not acted on")
+            self.logger.error("%s%s", "[dry-run] " if dry_run else "", text)
+            if not dry_run:
+                self._bus.reject(m["id"])
+                self._state.add_review_item(text)
         if msgs:
             self.logger.info("[INBOX]  %d actionable message(s) in inbox.", len(msgs))
         return msgs

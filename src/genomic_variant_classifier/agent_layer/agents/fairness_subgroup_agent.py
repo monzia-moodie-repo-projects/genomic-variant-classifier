@@ -67,6 +67,22 @@ class FairnessSubgroupAgent:
     high_priority_strata: frozenset[str] = frozenset({"afr", "sas", "amr"})
     logger: Optional[Logger] = field(default=None, repr=False)
 
+    #: The proxy-AUROC margin detect() actually applies (a fixed 0.03 below the overall estimate).
+    PROXY_AUROC_MARGIN = 0.03
+
+    def __post_init__(self) -> None:
+        # `auroc_below_overall_sigma` HAS NO EFFECT: detect() flags a priority stratum whose proxy AUROC is
+        # PROXY_AUROC_MARGIN below the overall estimate, and the sigma parameter (and the overall_sigma it
+        # would scale) is computed and never used (AMS-M0 finding F20, witness W26: 2.0, 0.0001 and 1000.0
+        # gave identical results). A configured value that is silently ignored is refused; the default is
+        # accepted only because nothing configured it. Making it effective is a scientific change that awaits
+        # the owner's design review.
+        if self.auroc_below_overall_sigma != 2.0:
+            raise ValueError(
+                f"auroc_below_overall_sigma={self.auroc_below_overall_sigma!r} would have no effect: the "
+                f"priority-stratum rule is a fixed {self.PROXY_AUROC_MARGIN} below the overall proxy AUROC. "
+                "Remove it from the baseline, or make it effective after the owner's design review.")
+
     @staticmethod
     def _psi(p: np.ndarray, q: np.ndarray, eps: float = 1e-6) -> float:
         p = np.clip(p, eps, None) / np.clip(p.sum(), eps, None)
@@ -191,15 +207,21 @@ class FairnessSubgroupAgent:
                     if m.stratum in self.high_priority_strata
                     and (
                         m.ece >= self.ece_red
-                        or m.auroc_estimated < overall_auroc - 0.03
+                        or m.auroc_estimated < overall_auroc - self.PROXY_AUROC_MARGIN
                     )
                 }
             )
         )
+        labeled = "true_class" in predictions.columns
         if any(m.ece >= self.ece_red for m in metrics) or priority_flags:
             severity = "red"
         elif max_eod >= self.eod_amber:
             severity = "amber"
+        elif not labeled or not metrics:
+            # Without labels neither calibration error (NaN) nor equalized odds (no TPR/FPR) was measured,
+            # and with no stratum nothing was: that is not 'green' (AMS-M0 finding F20, witness W26). A red
+            # from the unlabeled confidence proxy above still stands.
+            severity = "unmeasured"
         else:
             severity = "green"
         return FairnessResult(

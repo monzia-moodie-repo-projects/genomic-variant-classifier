@@ -136,37 +136,43 @@ class ScienceClawLedger:
     def record(self, artifact_id: str, producer: str, sha256: str, uri: str,
                parent_ids: list[str] | None = None,
                created_at: str | None = None) -> dict:
-        """Append a new artifact row. Raises LedgerError on duplicate id."""
-        state = self._state.load()
-        rows = state.setdefault(_LEDGER_KEY, [])
+        """Append a new artifact row. Raises LedgerError on duplicate id.
 
-        for row in rows:
-            if row.get("artifact_id") == artifact_id:
-                raise LedgerError(
-                    f"artifact_id '{artifact_id}' already in ledger "
-                    f"(append-only; ids are unique)"
-                )
+        The whole append is ONE SharedState.mutate() (AMS-M1, finding F05): with a separate load and
+        save, two concurrent producers could both read row n and both write row n+1, forking the chain
+        and losing a row.
+        """
+        def _append(state: dict) -> dict:
+            rows = state.setdefault(_LEDGER_KEY, [])
 
-        index = len(rows)
-        prev_hash = rows[-1]["row_hash"] if rows else None
-        ts = created_at or datetime.now(timezone.utc).isoformat()
-        parents = list(parent_ids or [])
+            for row in rows:
+                if row.get("artifact_id") == artifact_id:
+                    raise LedgerError(
+                        f"artifact_id '{artifact_id}' already in ledger "
+                        f"(append-only; ids are unique)"
+                    )
 
-        rh = _row_hash(index, artifact_id, producer, sha256, uri, ts, parents, prev_hash)
-        entry = {
-            "index": index,
-            "artifact_id": artifact_id,
-            "producer": producer,
-            "sha256": sha256,
-            "uri": uri,
-            "created_at": ts,
-            "parent_ids": parents,
-            "prev_hash": prev_hash,
-            "row_hash": rh,
-        }
-        rows.append(entry)
-        self._state.save(state)
-        return dict(entry)
+            index = len(rows)
+            prev_hash = rows[-1]["row_hash"] if rows else None
+            ts = created_at or datetime.now(timezone.utc).isoformat()
+            parents = list(parent_ids or [])
+
+            rh = _row_hash(index, artifact_id, producer, sha256, uri, ts, parents, prev_hash)
+            entry = {
+                "index": index,
+                "artifact_id": artifact_id,
+                "producer": producer,
+                "sha256": sha256,
+                "uri": uri,
+                "created_at": ts,
+                "parent_ids": parents,
+                "prev_hash": prev_hash,
+                "row_hash": rh,
+            }
+            rows.append(entry)
+            return dict(entry)
+
+        return self._state.mutate(_append)
 
     # -- integrity ------------------------------------------------------
 

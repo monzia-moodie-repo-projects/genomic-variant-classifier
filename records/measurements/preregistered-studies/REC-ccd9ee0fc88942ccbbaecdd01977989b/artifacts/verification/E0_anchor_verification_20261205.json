@@ -1,0 +1,167 @@
+{
+ "anchor_folder": {
+  "files": {
+   "E0.tsq": "96f6dd54dcca1133394c6fa60accdcdf0025457f82e85b39a71057e908026733",
+   "E0.tsr": "33d5d7c4efb97f9ccee2a1548ce87d54e82b757a6b832e0055494b45192585aa",
+   "curl-version.txt": "162f31cbf9c07d4b7cdd1cf9bf6b12a654a687d39a249b48c465032e5076cb1d",
+   "e0-pre-anchor-check.json": "0c5039b7abfbc5d62748c4ed2fd7ca5444d7c1ea44b2fb6cdb97a47a816e6a1c",
+   "freeze-anchor-verify.json": "bbbc6c596a54029391f077432efa73ce065ff4dd99b3ed8077b6456c61d18919",
+   "http-status.txt": "c11e3f4837efde2441e23a7b9da02131f53bf59fddeb7147c4ab81afe400460f",
+   "manifest.sha256": "30e0141689d7ae6a2fa6120cdca26a11b59806139f7ed06a900c4f05f5ad220a",
+   "openssl-path.txt": "02ef01909606a02fb77d57f30fed6774abf84629c857da94af9828f29782e296",
+   "openssl-version.txt": "514be4dc0c4fba1109bce62286a2576d8f4a7fb34ca2701238e6cc3f1cde5a3d",
+   "python-version.txt": "e0eb4603f9d93305110e89b4e9c46b0d16b76b6c092987e60de2ef9af16c8904",
+   "receipt-sha256.txt": "551f32249ff44629a862e12c5270a65ee45dfe7f16c82dd4cff7153626fd2278",
+   "request-details.txt": "9c57ed1da858b48870136a0803340f854f853a0aa09070dd74a7f86a91745e17",
+   "root-as-used.pem": "1863f05c96e2f53a01a80dcdee40dacafe0cd6b6a73b26082cca31fc23a5c835",
+   "root.der": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+   "submitted-at-utc.txt": "c782debae9d86d11aa0b079c2c185c1ed1f774ce713aa6706cfed411b7d0e6d8",
+   "token-details.txt": "620f59a5835bab4fd027b96efc980accfc6f44915c8987820afc4d94e28c5fa1",
+   "trusted-root.pem": "1863f05c96e2f53a01a80dcdee40dacafe0cd6b6a73b26082cca31fc23a5c835",
+   "verify-manifest.txt": "d3f8f3445b2b06c195c47c3c133e80ca2be42da7e469562eaa1187f40aa45d67",
+   "verify-request.txt": "d3f8f3445b2b06c195c47c3c133e80ca2be42da7e469562eaa1187f40aa45d67"
+  },
+  "name": "GVC_E0_anchor_20261205T120539Z",
+  "outside_receipt": [
+   "curl-version.txt",
+   "openssl-path.txt",
+   "openssl-version.txt",
+   "python-version.txt",
+   "receipt-sha256.txt"
+  ],
+  "outside_receipt_note": "the four tool-version files and the receipt itself, as for C0, F1, T0 and T1",
+  "receipt_entries_verified": 14
+ },
+ "author": "Monzia Moodie",
+ "december_rows_read": 0,
+ "document": "E0",
+ "e0_bytes": 31769,
+ "e0_commits_to": {
+  "archive_sha256": "7d914c8f4bb038110e3a3f79ae6771459a0c4df5b457f72a484fd16cc0cbf647",
+  "kit": {
+   "t1x_common.py": "76596ff7f0f99fafacfc851b9d57dfb6d4b3301bc3866774442a2ffd01a99810",
+   "t1x_e0.py": "d29f09f1e8e9962fe9551135f25f3d3d07302fbb4b5bfae571fed58d76298208",
+   "t1x_gate.py": "3fdcf5d0ce8931c6d9edcaca67d1e1f62d9d42cfeaf3f39171f79223dca851be",
+   "t1x_ledger.py": "a0999dc05b4dcdc99eb3e2a650991b8a81a5f58c60872a9241f9ba591bc8f9df",
+   "t1x_plan.py": "06c29f8a7575eb0543fb4fcc7ee47d73a18ece8af64d5be3f8fd62ac136bc7d5",
+   "t1x_platform.py": "76f54e6aee4deb848f45b716e43fd025819f43cb67c2c892c3421bc45c4bdeb9",
+   "t1x_r0.py": "c3cc72d1870dea362fd78870c4e5b24318d2731869815b1ce1a06f3a01ec8499",
+   "t1x_refcheck.py": "c9cb9778d6093c54630fafde60a327a67d89a70a2bf9331f4a291d4686e997c8",
+   "t1x_run.py": "a138f878c2e45a0df7d73e95f726cdc0d6d0014f55354024959b97cd43a90c45",
+   "t1x_transfer.py": "96d172536761a1b44939890068a451c3cd21e7ae5b63ac9e08ee488a0da19d2d"
+  },
+  "qualification_receipt_sha256": "b36cc557e72ea0d1b7fb84fbff698564f7ef4add9ce031745fa5f5b31ff27614",
+  "t1_reply_sha256": "37d14bad326bbdf4fcddf34176d6a21ab34d37fc0e2e26042001e541fe3abe74",
+  "t1_sha256": "2c04079ef0b8c538c2d9f1569dc46459d4aac26bc16391c34b2d1e20b6bc014f",
+  "t1_verification_record_sha256": "82ab1c3dd01d5a88e2167ac7d4395145dcd1d1c6ec35962cf5e8eea083350f1f"
+ },
+ "e0_sha256": "95fdd02af4118553eae3192d33084c1b24eccb98d1cfd2c46398618c6e84a523",
+ "issuance": {
+  "act": "the owner typed 'issue E0' in the issuance block",
+  "console": {
+   "attachment_sha256": "ba3228ec9a4e3ea20ea8e932f19cb68e89f3cc83219f19d140aeeb0a04f59eb6",
+   "block_finished": "2026-12-05T12:05:49Z",
+   "block_started": "2026-12-05T12:05:03Z",
+   "e0_delivered_to_downloads": "2026-12-05T11:58:44.296Z",
+   "qualification_final_ended": "2026-12-05T10:52:38.258138Z",
+   "typed": "issue E0"
+  }
+ },
+ "owner_environment": {
+  "curl": "curl 8.23.0 (x86_64-w64-mingw32) libcurl/8.23.0 Schannel zlib/1.4 brotli/1.2.1 zstd/1.6.0 libidn2/2.3.8 libpsl/0.21.5 libssh2/1.11.1 WinLDAP",
+  "openssl": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+  "openssl_path": "/ucrt64/bin/openssl",
+  "python_note": "the anchoring and pre-issue checks ran under the owner's .venv312 Python, as T1's did; the analytic route of E0 is CPython 3.14.6 and is not used here",
+  "python_of_the_anchor_tools": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]"
+ },
+ "result": "E0 ISSUED AND INDEPENDENTLY VERIFIED",
+ "schema": "gvc.e0.anchor-verification/1",
+ "study": "GVC-AM-NSR-TRANSFER-2612",
+ "times_utc": {
+  "freetsa_gen_time": "2026-12-05T12:05:46+00:00",
+  "order_checked": [
+   "T1 genTime",
+   "qualification receipt finished",
+   "E0 delivered to Downloads",
+   "issuance block started",
+   "E0 request submitted",
+   "FreeTSA genTime",
+   "issuance block finished"
+  ],
+  "request_submitted": "2026-12-05T12:05:45Z",
+  "source_of_console_times": "block start and finish, and the qualification end, from the owner's console and the qualification receipt; the E0 delivery time from the modification time of the owner's E0 file (1796471924296 ms since 1970); the request and genTime from the folder's bytes"
+ },
+ "timestamp": {
+  "freeze_anchor_py_c82aab2d_reproduced": {
+   "bundle_sha256": "95fdd02af4118553eae3192d33084c1b24eccb98d1cfd2c46398618c6e84a523",
+   "request_sha256": "96f6dd54dcca1133394c6fa60accdcdf0025457f82e85b39a71057e908026733",
+   "response_sha256": "33d5d7c4efb97f9ccee2a1548ce87d54e82b757a6b832e0055494b45192585aa",
+   "root_sha256": "1863f05c96e2f53a01a80dcdee40dacafe0cd6b6a73b26082cca31fc23a5c835"
+  },
+  "gen_time": "Dec  5 12:05:46 2026 GMT",
+  "kit_verification": {
+   "call": "t1x_e0.load_verified (the gate's own check before the adapter starts)",
+   "gen_time": "2026-12-05T12:05:46Z",
+   "result": "verified",
+   "t1x_e0_sha256": "d29f09f1e8e9962fe9551135f25f3d3d07302fbb4b5bfae571fed58d76298208"
+  },
+  "negative_controls_refused": [
+   "Python: T1 bytes with the E0 request and reply (request imprint)",
+   "Python: E0 bytes and request with the T1 reply (TSTInfo imprint)",
+   "Python: E0 bytes with the T1 request and the E0 reply (request imprint)",
+   "Python: one bit flipped in the E0 reply (InvalidSignature)",
+   "Python: a freshly made self-signed root (issuer mismatch)",
+   "OpenSSL: T1 bytes with the E0 reply (message imprint mismatch)",
+   "OpenSSL: the bit-flipped reply (signature failure)",
+   "OpenSSL: the fresh root (certificate verify error)",
+   "kit: load_verified with another E0 pin (the E0 document differs from its pin)"
+  ],
+  "nonce": "0xEA0E6CCC76B05385",
+  "openssl_sandbox": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+  "openssl_verify_with_empty_config": {
+   "data": "Verification: OK",
+   "query": "Verification: OK"
+  },
+  "policy_oid": "1.2.3.4.1",
+  "reply_sha256": "33d5d7c4efb97f9ccee2a1548ce87d54e82b757a6b832e0055494b45192585aa",
+  "request_sha256": "96f6dd54dcca1133394c6fa60accdcdf0025457f82e85b39a71057e908026733",
+  "root_der_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+  "root_same_bytes_as_T1": true,
+  "second_implementation": {
+   "output_sha256": "07308c86d6636f854c0e1759e1947c1196f516ea6296f74b6c1f3544f2986d18",
+   "result": {
+    "check": "gvc.tsr.python-second-implementation/1",
+    "data_sha256": "95fdd02af4118553eae3192d33084c1b24eccb98d1cfd2c46398618c6e84a523",
+    "embedded_certificates": 2,
+    "gen_time_utc": "2026-12-05T12:05:46+00:00",
+    "libraries": {
+     "asn1crypto": "1.5.1",
+     "cryptography": "50.0.1"
+    },
+    "nonce": "0xea0e6ccc76b05385",
+    "policy": "1.2.3.4.1",
+    "result": "PASSED",
+    "root_der_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+    "serial": "0xb14948e",
+    "signature_algorithm": "ecdsa",
+    "signer_der_sha256": "32e841a95cc1164101ffde41298ef2fc75c1c4372ef095e88a6bbd47dfb191fc",
+    "signer_digest": "sha512",
+    "signer_subject": "ST=Bayern,C=DE,L=Wuerzburg,1.2.840.113549.1.9.1=busilezas@mailbox.org,CN=www.freetsa.org,2.5.4.13=This certificate digitally signs documents and time stamp requests made using the freetsa.org online services,OU=TSA,O=Free TSA",
+    "signer_valid": [
+     "2026-02-15T19:44:22+00:00",
+     "2040-02-02T19:44:22+00:00"
+    ],
+    "tsq_sha256": "96f6dd54dcca1133394c6fa60accdcdf0025457f82e85b39a71057e908026733",
+    "tsr_sha256": "33d5d7c4efb97f9ccee2a1548ce87d54e82b757a6b832e0055494b45192585aa"
+   },
+   "tool": "verify_tsr_python.py",
+   "tool_sha256": "9bedde806fb9971d9c80e3c0299a41e05e0ff2b2e94a6a2f13c093ce76393f00"
+  },
+  "serial": "0x0B14948E",
+  "signature_algorithm": "ecdsa",
+  "signer_der_sha256": "32e841a95cc1164101ffde41298ef2fc75c1c4372ef095e88a6bbd47dfb191fc",
+  "signer_digest": "sha512",
+  "signer_same_as_T1": true,
+  "token_and_request_details_reproduced_exactly": true
+ }
+}

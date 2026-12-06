@@ -254,7 +254,7 @@ class StudyObject:
     def __post_init__(self) -> None:
         _sha(self.sha256, "object sha256")
         what = "object {}".format(self.sha256[:12])
-        _require(type(self.size) is int and self.size > 0, "{}: size must be a positive integer".format(what))
+        self._check_size(what)
         _require(self.role in OBJECT_ROLES, "{}: role {!r} is not in the vocabulary".format(what, self.role))
         grammar = type(self)._POINTER_GRAMMAR
         _require(type(self.named_by) is tuple and all(type(p) is str and grammar.fullmatch(p) for p in self.named_by),
@@ -297,6 +297,11 @@ class StudyObject:
         _require((self.role == "archive") == bool(self.members), "{}: exactly archive objects list members".format(what))
         _require(len({m.name for m in self.members}) == len(self.members), "{}: duplicate archive member".format(what))
         _require(self.git_blob_sha1 == "" or _SHA1.fullmatch(self.git_blob_sha1) is not None, "{}: git_blob_sha1".format(what))
+
+    def _check_size(self, what: str) -> None:
+        """The size rule of this profile: a positive integer. A profile whose freezes name an empty file, or an object whose size
+        was never recorded, declares its own rule (preregistered_transfer.TransferObject); this one is unchanged."""
+        _require(type(self.size) is int and self.size > 0, "{}: size must be a positive integer".format(what))
 
     def _check_profile_route(self, what: str) -> None:
         """A route beyond the three shared ones. The F0/F1 profile declares none, so it is unreachable here."""

@@ -110,14 +110,32 @@ class _TempState:
         return SharedState(self._path)
 
     def __exit__(self, *_):
-        try:
-            os.unlink(self._path)
-        except FileNotFoundError:
-            pass
+        for leftover in (self._path, self._path + ".lock"):   # the lock sidecar exists since AMS-M1 (F05)
+            try:
+                os.unlink(leftover)
+            except FileNotFoundError:
+                pass
 
 
 def _make_bus(state: SharedState) -> MessageBus:
     return MessageBus(state)
+
+
+#: A payload that meets each subject's contract (message_bus.PAYLOAD_SCHEMAS, AMS-M1 finding F12). The bus
+#: mechanics tests below used to send these subjects with NO payload, which the bus now refuses: a message its
+#: consumer cannot read is never stored.
+_P = {
+    DATA_UPDATED: {"source": "gnomAD", "ingest_approved": False},
+    CHECKPOINT_READY: {"checkpoint_path": "/tmp/checkpoints/model.pt"},
+    FEATURE_INSTABILITY: {"flagged_features": ["f1"], "severity": "low", "reason": "test"},
+    FEATURE_CANDIDATE_ADDED: {"candidate_name": "SplicePAS", "literature_source": "PubMed"},
+}
+
+
+def _audit(flagged, report, severity):
+    """A completed audit as InterpretabilityAgent._run_shap_audit returns it since AMS-M1 (finding F14)."""
+    return {"status": "completed", "flagged": list(flagged), "report": report, "severity": severity,
+            "dispersion_cv": {}, "expected_not_model_features": []}
 
 
 @pytest.fixture(autouse=True)
@@ -160,7 +178,7 @@ def _no_interactive_input(monkeypatch):
 def test_send_creates_inbox():
     with _TempState() as state:
         bus = _make_bus(state)
-        bus.send("AgentA", "AgentB", DATA_UPDATED, {"source": "gnomAD"})
+        bus.send("AgentA", "AgentB", DATA_UPDATED, {"source": "gnomAD", "ingest_approved": False})
         inbox = bus.get_inbox("AgentB")
         assert len(inbox) == 1
         assert inbox[0]["subject"] == DATA_UPDATED
@@ -171,15 +189,15 @@ def test_send_creates_inbox():
 def test_send_returns_uuid():
     with _TempState() as state:
         bus = _make_bus(state)
-        msg_id = bus.send("A", "B", CHECKPOINT_READY)
+        msg_id = bus.send("A", "B", CHECKPOINT_READY, _P[CHECKPOINT_READY])
         assert isinstance(msg_id, str) and len(msg_id) == 36
 
 
 def test_unread_filter():
     with _TempState() as state:
         bus = _make_bus(state)
-        id1 = bus.send("A", "B", DATA_UPDATED)
-        id2 = bus.send("A", "B", CHECKPOINT_READY)
+        id1 = bus.send("A", "B", DATA_UPDATED, _P[DATA_UPDATED])
+        id2 = bus.send("A", "B", CHECKPOINT_READY, _P[CHECKPOINT_READY])
         bus.mark_read("B", id1)
         unread = bus.get_unread("B")
         assert len(unread) == 1
@@ -190,9 +208,9 @@ def test_get_actionable_respects_approval():
     with _TempState() as state:
         bus = _make_bus(state)
         # DATA_UPDATED requires approval by default
-        id1 = bus.send("A", "B", DATA_UPDATED)
+        id1 = bus.send("A", "B", DATA_UPDATED, _P[DATA_UPDATED])
         # FEATURE_CANDIDATE_ADDED does not
-        id2 = bus.send("A", "B", FEATURE_CANDIDATE_ADDED, requires_approval=False)
+        id2 = bus.send("A", "B", FEATURE_CANDIDATE_ADDED, _P[FEATURE_CANDIDATE_ADDED], requires_approval=False)
         actionable = bus.get_actionable("B")
         ids = [m["id"] for m in actionable]
         assert id2 in ids, "Non-approval message should be actionable"
@@ -202,7 +220,7 @@ def test_get_actionable_respects_approval():
 def test_approve_makes_actionable():
     with _TempState() as state:
         bus = _make_bus(state)
-        msg_id = bus.send("A", "B", DATA_UPDATED)
+        msg_id = bus.send("A", "B", DATA_UPDATED, _P[DATA_UPDATED])
         assert bus.get_actionable("B") == []
         bus.approve(msg_id)
         actionable = bus.get_actionable("B")
@@ -213,7 +231,7 @@ def test_approve_makes_actionable():
 def test_reject_stays_non_actionable():
     with _TempState() as state:
         bus = _make_bus(state)
-        msg_id = bus.send("A", "B", DATA_UPDATED)
+        msg_id = bus.send("A", "B", DATA_UPDATED, _P[DATA_UPDATED])
         bus.reject(msg_id)
         assert bus.get_actionable("B") == []
         # Confirm approved=False
@@ -224,8 +242,8 @@ def test_reject_stays_non_actionable():
 def test_pending_approval_list():
     with _TempState() as state:
         bus = _make_bus(state)
-        id1 = bus.send("A", "B", DATA_UPDATED)
-        id2 = bus.send("A", "C", CHECKPOINT_READY)
+        id1 = bus.send("A", "B", DATA_UPDATED, _P[DATA_UPDATED])
+        id2 = bus.send("A", "C", CHECKPOINT_READY, _P[CHECKPOINT_READY])
         bus.approve(id1)
         pending = bus.pending_approval()
         pending_ids = [m["id"] for m in pending]
@@ -236,9 +254,9 @@ def test_pending_approval_list():
 def test_history_ordering():
     with _TempState() as state:
         bus = _make_bus(state)
-        bus.send("A", "B", DATA_UPDATED)
-        bus.send("A", "B", CHECKPOINT_READY)
-        bus.send("A", "B", FEATURE_INSTABILITY, requires_approval=False)
+        bus.send("A", "B", DATA_UPDATED, _P[DATA_UPDATED])
+        bus.send("A", "B", CHECKPOINT_READY, _P[CHECKPOINT_READY])
+        bus.send("A", "B", FEATURE_INSTABILITY, _P[FEATURE_INSTABILITY], requires_approval=False)
         history = bus.history("B", limit=10)
         # Most recent first
         assert history[0]["subject"] == FEATURE_INSTABILITY
@@ -260,9 +278,9 @@ def test_history_ordering_deterministic_on_timestamp_tie():
     with _TempState() as state:
         bus = _make_bus(state)
         with patch("genomic_variant_classifier.agent_layer.message_bus.datetime", _FrozenDateTime):
-            bus.send("A", "B", DATA_UPDATED)
-            bus.send("A", "B", CHECKPOINT_READY)
-            bus.send("A", "B", FEATURE_INSTABILITY, requires_approval=False)
+            bus.send("A", "B", DATA_UPDATED, _P[DATA_UPDATED])
+            bus.send("A", "B", CHECKPOINT_READY, _P[CHECKPOINT_READY])
+            bus.send("A", "B", FEATURE_INSTABILITY, _P[FEATURE_INSTABILITY], requires_approval=False)
         # All three share the frozen timestamp; seq must still order them.
         hist = bus.history("B", limit=10)
         assert [m["subject"] for m in hist] == [
@@ -277,8 +295,8 @@ def test_history_ordering_deterministic_on_timestamp_tie():
 def test_agent_list():
     with _TempState() as state:
         bus = _make_bus(state)
-        bus.send("A", "AgentX", DATA_UPDATED)
-        bus.send("A", "AgentY", CHECKPOINT_READY)
+        bus.send("A", "AgentX", DATA_UPDATED, _P[DATA_UPDATED])
+        bus.send("A", "AgentY", CHECKPOINT_READY, _P[CHECKPOINT_READY])
         agents = bus.agent_list()
         assert "AgentX" in agents
         assert "AgentY" in agents
@@ -297,8 +315,8 @@ def test_invalid_subject_raises():
 def test_mark_all_read():
     with _TempState() as state:
         bus = _make_bus(state)
-        bus.send("A", "B", DATA_UPDATED)
-        bus.send("A", "B", CHECKPOINT_READY)
+        bus.send("A", "B", DATA_UPDATED, _P[DATA_UPDATED])
+        bus.send("A", "B", CHECKPOINT_READY, _P[CHECKPOINT_READY])
         count = bus.mark_all_read("B")
         assert count == 2
         assert bus.get_unread("B") == []
@@ -349,9 +367,9 @@ def test_save_is_atomic(tmp_path=None):
 def test_summary_includes_message_counts():
     with _TempState() as state:
         bus = _make_bus(state)
-        bus.send("A", "B", DATA_UPDATED)  # requires approval → pending
+        bus.send("A", "B", DATA_UPDATED, _P[DATA_UPDATED])  # requires approval → pending
         bus.send(
-            "A", "C", FEATURE_CANDIDATE_ADDED, requires_approval=False
+            "A", "C", FEATURE_CANDIDATE_ADDED, _P[FEATURE_CANDIDATE_ADDED], requires_approval=False
         )  # unread but no approval needed
         summary = state.summary()
         assert "messages_unread=2" in summary
@@ -380,7 +398,7 @@ def test_agent_send_message():
         msg_id = agent.send_message(
             to="TrainingLifecycleAgent",
             subject=DATA_UPDATED,
-            payload={"source": "ClinVar"},
+            payload={"source": "ClinVar", "ingest_approved": False},
         )
         assert isinstance(msg_id, str) and len(msg_id) == 36
         # Check it landed in the right inbox
@@ -395,7 +413,7 @@ def test_agent_get_actionable():
         bus = _make_bus(state)
         # Send a non-approval message to our test agent
         bus.send(
-            "Other", "_TestAgent", FEATURE_CANDIDATE_ADDED, requires_approval=False
+            "Other", "_TestAgent", FEATURE_CANDIDATE_ADDED, _P[FEATURE_CANDIDATE_ADDED], requires_approval=False
         )
         agent = _make_test_agent(state)
         actionable = agent.get_actionable()
@@ -407,7 +425,7 @@ def test_agent_mark_message_read():
     with _TempState() as state:
         bus = _make_bus(state)
         msg_id = bus.send(
-            "Other", "_TestAgent", FEATURE_CANDIDATE_ADDED, requires_approval=False
+            "Other", "_TestAgent", FEATURE_CANDIDATE_ADDED, _P[FEATURE_CANDIDATE_ADDED], requires_approval=False
         )
         agent = _make_test_agent(state)
         agent.mark_message_read(msg_id)
@@ -528,8 +546,13 @@ def test_data_freshness_dry_run_no_message():
 
 def test_training_processes_data_updated():
     """
-    Place an approved DATA_UPDATED in inbox; verify retrain is flagged
-    and CHECKPOINT_READY is sent to InterpretabilityAgent.
+    Place an approved DATA_UPDATED in inbox; verify retrain is flagged, handed to the
+    operator as a review item, and that NO CHECKPOINT_READY is sent.
+
+    AMS-M1 (finding F10): this test used to patch _run_training to return a checkpoint
+    path and require CHECKPOINT_READY to carry it. The real _run_training trains
+    nothing (remote retraining is retired) and returned the newest PRE-EXISTING .pt
+    file, which run() announced with ewc_applied=True. It now runs unpatched.
     """
     with _TempState() as state:
         bus = _make_bus(state)
@@ -550,21 +573,18 @@ def test_training_processes_data_updated():
 
         agent = TrainingLifecycleAgent(state)
 
-        with patch.object(
-            agent, "_run_training", return_value="/tmp/checkpoints/model.pt"
-        ), patch.object(agent, "_require_approval", return_value=True):
-
+        with patch.object(agent, "_require_approval", return_value=True):
             result = agent.run(dry_run=False)
 
         assert result["retrain_triggered"] is True
         assert result["inbox_processed"] == 1
+        assert result["retrained"] is False and result["training_executed"] is False
+        assert result["operator_retraining_requested"] is True
+        assert "gnomAD" in result["operator_review_item"]
+        assert [i["message"] for i in state.unresolved_review_items()] == [result["operator_review_item"]]
 
-        # CHECKPOINT_READY should now be in InterpretabilityAgent's inbox
-        inbox = bus.get_inbox("InterpretabilityAgent")
-        cp_msgs = [m for m in inbox if m["subject"] == CHECKPOINT_READY]
-        assert len(cp_msgs) == 1
-        assert cp_msgs[0]["payload"]["checkpoint_path"] == "/tmp/checkpoints/model.pt"
-        assert cp_msgs[0]["payload"]["data_sources"] == ["gnomAD"]
+        # Nothing was trained, so nothing is announced to InterpretabilityAgent
+        assert bus.get_inbox("InterpretabilityAgent") == []
 
 
 def test_training_defers_on_unapproved_data_updated():
@@ -688,7 +708,7 @@ def test_interpretability_processes_checkpoint_ready():
         with patch.object(
             agent,
             "_run_shap_audit",
-            return_value=(
+            return_value=_audit(
                 ["weird_score", "bad_feature"],
                 "/tmp/shap_reports/report.html",
                 "high",
@@ -765,7 +785,7 @@ def test_interpretability_no_flag_no_message():
 
         agent = InterpretabilityAgent(state)
 
-        with patch.object(agent, "_run_shap_audit", return_value=([], None, "low")):
+        with patch.object(agent, "_run_shap_audit", return_value=_audit([], None, "low")):
             result = agent.run(dry_run=False)
 
         assert result["flagged_count"] == 0
@@ -863,7 +883,7 @@ def test_literature_dry_run_no_message():
 def test_orchestrator_approve_message():
     with _TempState() as state:
         bus = _make_bus(state)
-        msg_id = bus.send("A", "B", DATA_UPDATED)
+        msg_id = bus.send("A", "B", DATA_UPDATED, _P[DATA_UPDATED])
 
         from genomic_variant_classifier.agent_layer.orchestrator import Orchestrator
 
@@ -877,7 +897,7 @@ def test_orchestrator_approve_message():
 def test_orchestrator_reject_message():
     with _TempState() as state:
         bus = _make_bus(state)
-        msg_id = bus.send("A", "B", CHECKPOINT_READY)
+        msg_id = bus.send("A", "B", CHECKPOINT_READY, _P[CHECKPOINT_READY])
 
         from genomic_variant_classifier.agent_layer.orchestrator import Orchestrator
 
@@ -893,7 +913,7 @@ def test_orchestrator_print_inbox_runs(capsys=None):
     with _TempState() as state:
         bus = _make_bus(state)
         bus.send(
-            "X", "DataFreshnessAgent", FEATURE_CANDIDATE_ADDED, requires_approval=False
+            "X", "DataFreshnessAgent", FEATURE_CANDIDATE_ADDED, _P[FEATURE_CANDIDATE_ADDED], requires_approval=False
         )
 
         from genomic_variant_classifier.agent_layer.orchestrator import Orchestrator
@@ -908,7 +928,7 @@ def test_orchestrator_print_inbox_runs(capsys=None):
 def test_orchestrator_status_includes_messages():
     with _TempState() as state:
         bus = _make_bus(state)
-        bus.send("A", "B", DATA_UPDATED)  # 1 unread, 1 pending approval
+        bus.send("A", "B", DATA_UPDATED, _P[DATA_UPDATED])  # 1 unread, 1 pending approval
 
         from genomic_variant_classifier.agent_layer.orchestrator import Orchestrator
 
@@ -927,9 +947,15 @@ def test_full_signal_chain():
     """
     Simulate the complete message flow:
       DataFreshness → DATA_UPDATED → TrainingLifecycle
-        → CHECKPOINT_READY → Interpretability
+        → operator retraining request (a review item; nothing is trained here)
+      operator's training run → CHECKPOINT_READY → Interpretability
           → FEATURE_INSTABILITY → TrainingLifecycle
       Literature → FEATURE_CANDIDATE_ADDED → TrainingLifecycle
+
+    AMS-M1 (finding F10): step 3 used to patch _run_training so that
+    TrainingLifecycleAgent announced CHECKPOINT_READY. Training is operator-driven
+    (remote retraining retired 2026-04-29), so the checkpoint announcement now comes
+    from the operator's run, sent here as that run would send it.
     """
     with _TempState() as state:
         bus = _make_bus(state)
@@ -951,18 +977,22 @@ def test_full_signal_chain():
         data_msg_id = bus.get_inbox("TrainingLifecycleAgent")[0]["id"]
         bus.approve(data_msg_id)
 
-        # Step 3: TrainingLifecycle processes it → emits CHECKPOINT_READY
+        # Step 3: TrainingLifecycle processes it → asks the operator to retrain (no checkpoint is announced)
         from genomic_variant_classifier.agent_layer.agents.training_lifecycle_agent import TrainingLifecycleAgent
 
         train_agent = TrainingLifecycleAgent(state)
 
         with patch.object(
-            train_agent, "_run_training", return_value="/tmp/checkpoints/chain_test.pt"
-        ), patch.object(
             train_agent, "_require_approval", return_value=True
         ):
-            train_agent.run(dry_run=False)
+            train_result = train_agent.run(dry_run=False)
+        assert train_result["operator_retraining_requested"] is True
+        assert bus.get_inbox("InterpretabilityAgent") == []
 
+        # The operator's training run announces its checkpoint
+        bus.send("OperatorTrainingRun", "InterpretabilityAgent", CHECKPOINT_READY,
+                 {"checkpoint_path": "/tmp/checkpoints/chain_test.pt", "trigger_reason": "data_updated",
+                  "trained_at": "2026-04-09T12:00:00+00:00", "ewc_applied": True, "data_sources": ["gnomAD"]})
         interp_inbox = bus.get_inbox("InterpretabilityAgent")
         assert len(interp_inbox) == 1
         assert interp_inbox[0]["subject"] == CHECKPOINT_READY
@@ -979,7 +1009,7 @@ def test_full_signal_chain():
         with patch.object(
             interp_agent,
             "_run_shap_audit",
-            return_value=(["unstable_feature"], "/tmp/report.html", "high"),
+            return_value=_audit(["unstable_feature"], "/tmp/report.html", "high"),
         ):
             interp_agent.run(dry_run=False)
 

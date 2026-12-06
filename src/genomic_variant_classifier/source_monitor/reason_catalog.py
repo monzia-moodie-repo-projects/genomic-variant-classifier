@@ -76,6 +76,11 @@ class Reason(str, Enum):
     RESPONSE_JSON_SYNTAX = "response.json_syntax"
     RESPONSE_JSON_VALUE = "response.json_value"
     RESPONSE_UNEXPECTED_SHAPE = "response.unexpected_shape"
+    #: THE SERVER ANSWERED, WITH A STATUS THE REQUEST DID NOT EXPECT (2026-12-05). MEASURED in the owner's two data-freshness
+    #: observations of 17:59Z: AlphaFold answered HTTP 404 and LOVD HTTP 400, both times, and the freshness mapping reported
+    #: each as TRANSPORT_UNREACHABLE -- a name for a server that did NOT answer. A status is an observed response; the
+    #: number itself travels in the producer's structured result, never in this code.
+    RESPONSE_HTTP_STATUS = "response.http_status"
     # traversal
     TRAVERSAL_TRUNCATED = "traversal.truncated"
     TRAVERSAL_TOKEN_MALFORMED = "traversal.token_malformed"
@@ -86,6 +91,16 @@ class Reason(str, Enum):
     TRANSPORT_TIMEOUT = "transport.timeout"
     # configuration
     CONFIG_INVALID_BASELINE = "config.invalid_baseline"
+    #: AN ABSENT BASELINE IS NOT AN INVALID ONE (AMS-M2, 2026-12-05). The
+    #: target was observed, and there was nothing to compare the observation
+    #: with: no prior fingerprint in the state the run read, and none in a
+    #: baseline file. MEASURED at 674a58bc: the data-freshness detector called
+    #: every such first observation "changed", and the scheduled job, whose
+    #: hosted runner starts with no state, therefore reported all seven
+    #: probeable sources "changed" every week and exited 0. Reusing
+    #: CONFIG_INVALID_BASELINE would say a supplied baseline was defective
+    #: when none was supplied -- one meaning per code.
+    CONFIG_BASELINE_ABSENT = "config.baseline_absent"
     # artifact
     ARTIFACT_DIGEST_MISMATCH = "artifact.digest_mismatch"
     ARTIFACT_MISSING = "artifact.missing"

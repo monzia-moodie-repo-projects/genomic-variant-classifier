@@ -8690,4 +8690,42 @@
 #   tests/unit/test_gitattributes_contract.py +6 (STUDY-FREEZE-PRESERVED-1: the manifest, the protocol, a module and a frozen test
 #   byte-pinned; another freeze and another study not). The 73 frozen synthetic tests under studies/ are outside testpaths and
 #   are not collected. (tests_drift/: unchanged, 22.)
-9973
+# 2026-12-05  THE AGENT-LAYER CONTAINMENT AMS-M1 (the owner's authorization of 2026-12-05) -- +37 / -1 (collected against
+#   9,973). tests/unit/test_ams_m1_containment.py +35 (new: one inverted witness per Critical and High finding of the census
+#   AMS-M0 -- F01, F02, F04, F05, F06, F10, F11, F12, F14, F15, F17, F20 -- each failing on 6641882d and passing after the repair).
+#   tests/unit/test_science_claw_ledger.py +1 (an ARTIFACT_PUBLISHED without its digest is not sendable).
+#   tests/unit/test_database_freshness_monitor_agent.py: test_dry_run_scans_writes_report_records_state renamed
+#   test_dry_run_scans_writes_report_records_no_state (a dry run records no state; finding F11), +1 / -1 by node identity.
+#   (tests_drift/: unchanged, 22.)
+# 2026-12-05  THE DATA-FRESHNESS MONITOR CAN FAIL (AMS-M2; the owner's monitoring-obligation ruling of 2026-12-05) -- +41 / -1
+#   (collected against 10,009). tests/unit/test_freshness_supervision.py +39 (new: the three-way projection through the source
+#   monitor's supervisor; the hosted-runner witness -- no state, no baseline -- exits 2, where 674a58bc exited 0; unreachable
+#   reasons; an agent error, a count-only result, an omitted or malformed source; the baseline file's refusals; the script end to
+#   end). tests/unit/test_database_freshness_monitor_agent.py +1 (a first observation sends no DATA_UPDATED).
+#   tests/unit/test_database_freshness_detector.py: test_upstream_first_observation_is_changed renamed
+#   test_upstream_first_observation_is_not_a_change, +1 / -1 by node identity. (tests_drift/: unchanged, 22.)
+#   CORRECTED 2026-12-05 (measured by collecting 4777d2f against b473535): +47 / -7 by node identity, not +41 / -1. Six more
+#   identities of tests/unit/test_workflow_action_pins.py carry source_monitor.yml line numbers (75, 78, 115), which this
+#   commit's comment moved: +6 / -6, renamed. The count, 10,049, was right.
+# 2026-12-05  THE T1 EVIDENCE RECORD (study GVC-AM-NSR-TRANSFER-2612; the owner's ruling of 2026-12-05, 09:52 Eastern) -- +29 / -0
+#   (collected against 10,049). tests/unit/test_preregistered_transfer_record.py +26 (new: the pinned manifest and its dispatch;
+#   all five stages from the repository alone; the primary result and the November comparison; one disposition per named digest
+#   and no invented size; publication and path budget; git check-ignore; HEAD publication (skipped before commit); the rendered
+#   claims table; decisive tests: a freeze not committing the earlier one (5), the secondary denominator refused by population,
+#   exchanged strata, invented and zero sizes, byte counts against R0 and the family, receipts bound and ordered (5), the
+#   interpretation rule verbatim, the shard results R0 seals, a stray published output, a relabelled schema).
+#   tests/unit/test_gitattributes_contract.py +3 (the transfer record's artifacts byte-pinned, its manifest authored).
+#   (tests_drift/: unchanged, 22.)
+# 2026-12-05  THE FRESHNESS PROBES OBSERVE WHAT THEY CLAIM, AND THE SCHEDULED JOB COMPARES WITH A REVIEWED BASELINE (the owner's
+#   freshness-baseline block of 2026-12-05, 17:59Z, reviewed) -- +23 / -2 (collected against 10,078).
+#   tests/unit/test_database_freshness_detector.py +11 (ClinVar's fingerprint is the newest DATED release, from the measured NCBI
+#   listing -- the old newest-name rule gave the undated clinvar_papu.vcf.gz every week; a weekly release is a change; no
+#   release file and a doubled newest release are no fingerprint; five non-release names; an answered HTTP error keeps its
+#   status; a transport failure has none). tests/unit/test_registry.py +3 (a release pattern exactly where a listing is probed;
+#   no two probed sources observe one object; the probed set is the four observed to answer). tests/unit/test_freshness_supervision.py
+#   +7 (an answered HTTP error is response.http_status, never transport.unreachable; the committed baseline covers every required
+#   target, its AlphaMissense value is the MD5 of the bytes the studies used, its ClinVar value is a dated release; the
+#   workflow passes --baseline; the script against the committed baseline exits 0). tests/unit/test_workflow_action_pins.py
+#   +2 / -2 by node identity: its parameter identities carry line numbers, and data_freshness.yml's upload step moved from
+#   line 36 to 39. (tests_drift/: unchanged, 22.)
+10099

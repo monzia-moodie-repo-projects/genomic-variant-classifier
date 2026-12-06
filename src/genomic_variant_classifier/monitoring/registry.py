@@ -8,9 +8,13 @@ audit -- reads THIS, so adding/retiring a source is one row here, not edits scat
 (which hardcoded 4 polls) and LiteratureScout (which hardcoded a few schema hashes).
 
 Grounding (no guessing): local_path comes from AnnotationConfig + the on-disk robocopy manifest; upstream_url
-+ check_method come from the agent code's CONFIRMED probes (ClinVar FTP, gnomAD GCS, AlphaMissense GCS, LOVD
-REST). Sources whose upstream probe is not yet confirmed are check=MANUAL with upstream_url=None and a TODO --
++ check_method come from the agent code's CONFIRMED probes (ClinVar FTP, gnomAD GCS, AlphaMissense GCS, the ESM
+GitHub release). Sources whose upstream probe is not yet confirmed are check=MANUAL with upstream_url=None and a TODO --
 they are listed (so coverage is complete) but never probed against a fabricated URL.
+
+CONFIRMED MEANS OBSERVED TO ANSWER (2026-12-05). The owner's two observations of 17:59Z showed three probes that could not
+answer: AlphaFold (HTTP 404, the URL lacks an accession), LOVD (HTTP 400, the URL lacks a gene) and gnomAD constraint (the
+URL was gnomad's own exome index, another source's object). All three are MANUAL until a probe of their own is measured.
 """
 from __future__ import annotations
 
@@ -55,6 +59,9 @@ class Source:
     version: str | None        # current pinned version, if known
     acquire: str | None        # how a HUMAN re-acquires it (connector/script) -- HITL
     notes: str = ""
+    #: FTP_LISTING only: the full-match pattern of a RELEASE file name, with one named group "release" whose greatest value
+    #: (compared as text) is the newest release. Required for that check, refused for every other one (tests/unit/test_registry).
+    release_pattern: str | None = None
 
 
 # CONFIRMED upstream probes (mirror agent_layer/config.py + the agent code).
@@ -72,7 +79,11 @@ REGISTRY: tuple[Source, ...] = (
     Source("clinvar", "ClinVar", Category.CORE, Verdict.ACTIVE, Check.FTP_LISTING,
            "data/processed/clinvar_grch38.parquet", _CLINVAR_FTP, "weekly GRCh38 VCF",
            "scripts data-prep clinvar ingest (HITL)",
-           "raw VCF data/raw/clinvar/clinvar_GRCh38.vcf.gz; the cohort label source."),
+           "raw VCF data/raw/clinvar/clinvar_GRCh38.vcf.gz; the cohort label source. The fingerprint is the newest DATED "
+           "release file: MEASURED 2026-12-05 (NCBI listing, SHA-256 5f96a9b1...) the folder holds clinvar.vcf.gz, "
+           "clinvar_20261129.vcf.gz, clinvar_20261129_papu.vcf.gz and clinvar_papu.vcf.gz, and the newest NAME -- the "
+           "fingerprint until then -- was the undated clinvar_papu.vcf.gz every week.",
+           release_pattern=r"clinvar_(?P<release>[0-9]{8})\.vcf\.gz"),
     # ---- annotation (functional scores) ----
     Source("dbnsfp", "dbNSFP", Category.ANNOTATION, Verdict.ACTIVE, Check.MANUAL,
            "data/external/dbnsfp/dbnsfp_clinvar_index.parquet", None, "4.x",
@@ -102,11 +113,16 @@ REGISTRY: tuple[Source, ...] = (
     Source("gnomad", "gnomAD v4 exomes", Category.POPULATION, Verdict.ACTIVE, Check.HTTP_ETAG,
            "data/processed/gnomad_v4_exomes.parquet", _GNOMAD_V41_TBI, "v4.1",
            "gnomAD connector",
-           "DataFreshnessAgent probe pins v4.0 (STALE) -- corpus is v4.1; probe URL corrected here to v4.1."),
-    Source("gnomad_constraint", "gnomAD constraint", Category.POPULATION, Verdict.ACTIVE, Check.HTTP_ETAG,
-           "data/external/gnomad/gnomad.v4.1.constraint_metrics.constraint_index.parquet", _GNOMAD_V41_TBI,
+           "DataFreshnessAgent probe pins v4.0 (STALE) -- corpus is v4.1; probe URL corrected here to v4.1. This probe "
+           "observes ONE v4.1 object (its ETag), so it detects that object being rewritten, never a new release: release "
+           "identity is source_monitor.gnomad_release_check (the paginated listing against the approval record)."),
+    Source("gnomad_constraint", "gnomAD constraint", Category.POPULATION, Verdict.ACTIVE, Check.MANUAL,
+           "data/external/gnomad/gnomad.v4.1.constraint_metrics.constraint_index.parquet", None,
            "v4.1", "connector_gnomad_constraint.py",
-           "constraint_metrics.tsv -> loeuf-derived oe (see patch_constraint_oe_from_loeuf)."),
+           "constraint_metrics.tsv -> loeuf-derived oe (see patch_constraint_oe_from_loeuf). MANUAL since 2026-12-05: its "
+           "probe URL was the exome chr1 index -- the SAME object as gnomad's, never the constraint table. Acquisition md5 "
+           "of gnomad.v4.1.constraint_metrics.tsv 14df4b2acb581fcbbb2a82a3a555fd35 (docs/STORAGE_FINAL.md); its own URL is "
+           "to be measured before it is probed."),
     Source("kgp_1000", "1000 Genomes Phase 3", Category.POPULATION, Verdict.STUB, Check.MANUAL,
            None, None, "Phase 3", "connector_1kgp.py",
            "TODO. data/external/1kgp + 1000genomes dirs are EMPTY on disk -> kg_path silent-zero."),
@@ -134,10 +150,12 @@ REGISTRY: tuple[Source, ...] = (
     Source("uniprot", "UniProt (human reviewed)", Category.SEQUENCE, Verdict.ACTIVE, Check.MANUAL,
            "data/external/uniprot/uniprot_human_reviewed.parquet", None, "reviewed/SwissProt",
            "UniProt index", "TODO confirm upstream release cadence."),
-    Source("alphafold", "AlphaFold DB", Category.SEQUENCE, Verdict.CACHE, Check.HTTP_ETAG,
-           "data/raw/cache/alphafold", "https://alphafold.ebi.ac.uk/api/prediction/", "v4",
+    Source("alphafold", "AlphaFold DB", Category.SEQUENCE, Verdict.CACHE, Check.MANUAL,
+           "data/raw/cache/alphafold", None, "v4",
            "EBI REST /api/prediction/{UNIPROT_ACC} (stub step 14)",
-           "Per-residue pLDDT/RSA. Only a few .cif cached; AF-E7ENB7 cache is LOCAL-ONLY (not on Drive)."),
+           "Per-residue pLDDT/RSA. Only a few .cif cached; AF-E7ENB7 cache is LOCAL-ONLY (not on Drive). MANUAL since "
+           "2026-12-05: HEAD https://alphafold.ebi.ac.uk/api/prediction/ (no accession) answered HTTP 404 in both owner "
+           "observations (17:59:27Z, 17:59:58Z); the endpoint needs an accession. A release probe is to be measured first."),
     Source("esm2", "ESM-2", Category.SOFTWARE, Verdict.STUB, Check.GITHUB_RELEASE,
            "data/raw/cache", "https://api.github.com/repos/facebookresearch/esm/releases/latest", None,
            "GPU regen (CPU ~31h)", "esm2_delta_norm silent-zero until HGVSp parser lands."),
@@ -148,10 +166,12 @@ REGISTRY: tuple[Source, ...] = (
     Source("clingen", "ClinGen", Category.ANNOTATION, Verdict.CACHE, Check.MANUAL,
            "data/raw/cache/clingen_gene_scores.parquet", None, None, "ClinGen connector",
            "TODO confirm upstream (clinicalgenome.org). Only a gene-score cache present."),
-    Source("lovd", "LOVD", Category.CORE, Verdict.ACTIVE, Check.HTTP_HASH,
-           "data/external/lovd/lovd_all_variants.parquet", _LOVD_API, "shared API",
+    Source("lovd", "LOVD", Category.CORE, Verdict.ACTIVE, Check.MANUAL,
+           "data/external/lovd/lovd_all_variants.parquet", None, "shared API",
            "LOVDConnector(lovd_path)",
-           "REST probe may 401/403 without LOVD_API_KEY -> poll skipped honestly."),
+           "MANUAL since 2026-12-05: GET {} (no gene) answered HTTP 400 in both owner observations (17:59:28Z, "
+           "17:59:59Z); the connector reads variants/{{gene}} (scripts/build_lovd_index.py). A body hash of a feed that "
+           "may carry a generation time must be measured stable before it is a fingerprint.".format(_LOVD_API)),
     # ---- blocked / planned somatic ----
     Source("cosmic", "COSMIC", Category.ANNOTATION, Verdict.BLOCKED, Check.MANUAL,
            None, None, None, "COSMIC connector (NEW code; licensed)",

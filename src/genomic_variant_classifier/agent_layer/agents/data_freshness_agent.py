@@ -98,6 +98,7 @@ class DataFreshnessAgent(BaseAgent):
     def __init__(self, shared_state: SharedState) -> None:
         super().__init__(shared_state)
         self._changes: list[dict] = []  # accumulated per-run change records
+        self._dry_run = False           # set by run(); gates every SharedState write
 
     # ------------------------------------------------------------------
     # Entry point
@@ -106,6 +107,9 @@ class DataFreshnessAgent(BaseAgent):
     def run(self, dry_run: bool = False) -> dict:
         self._log_start(dry_run)
         self._changes = []
+        # A dry run stores no fingerprint and no check time (AMS-M1, finding F11): storing the new
+        # fingerprint consumed the change, so the next real run reported nothing (AMS-M0 witness W15).
+        self._dry_run = dry_run
 
         prev = self._get_section("data_freshness")
         self.logger.info("Polling upstream data sources ...")
@@ -158,7 +162,10 @@ class DataFreshnessAgent(BaseAgent):
             "action": "poll_and_flag",
             "changes_detected": len(self._changes),
             "ingest_approved": ingest_approved,
-            "triggered": ingest_approved,
+            # _trigger_spark_ingest executes nothing (the remote ingest is RETIRED), so nothing was
+            # triggered, approval or not (AMS-M0 finding F13, witness W15: this read True).
+            "triggered": False,
+            "ingest_executed": False,
         }
         self._log_finish(result)
         return result
@@ -209,7 +216,9 @@ class DataFreshnessAgent(BaseAgent):
                 "detected_at": now,
             }
         )
-        # Persist the new fingerprint/etag immediately
+        # Persist the new fingerprint/etag immediately -- never in a dry run
+        if getattr(self, "_dry_run", False):
+            return
         self._update_section(
             "data_freshness",
             {
@@ -221,12 +230,13 @@ class DataFreshnessAgent(BaseAgent):
         )
 
     def _touch_checked(self, source_key: str) -> None:
-        """Update last_checked timestamp even when no change is found."""
-        state = self._state.load()
-        state.setdefault("data_freshness", {}).setdefault(source_key, {})[
-            "last_checked"
-        ] = datetime.now(timezone.utc).isoformat()
-        self._state.save(state)
+        """Update last_checked timestamp even when no change is found (not in a dry run)."""
+        if getattr(self, "_dry_run", False):
+            return
+        now = datetime.now(timezone.utc).isoformat()
+        self._state.mutate(
+            lambda state: state.setdefault("data_freshness", {}).setdefault(source_key, {})
+            .__setitem__("last_checked", now))
 
     # ------------------------------------------------------------------
     # ClinVar

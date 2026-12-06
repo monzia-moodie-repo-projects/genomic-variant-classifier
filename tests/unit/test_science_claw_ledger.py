@@ -64,10 +64,11 @@ def temp_state():
     try:
         yield SharedState(path)
     finally:
-        try:
-            os.unlink(path)
-        except FileNotFoundError:
-            pass
+        for leftover in (path, path + ".lock"):   # the lock sidecar exists since AMS-M1 (finding F05)
+            try:
+                os.unlink(leftover)
+            except FileNotFoundError:
+                pass
 
 
 @pytest.fixture()
@@ -124,13 +125,23 @@ def test_unknown_subject_still_raises(temp_state):
 
 def test_artifact_published_is_sendable(temp_state):
     bus = mb.MessageBus(temp_state)
-    msg_id = bus.send("A", "B", mb.ARTIFACT_PUBLISHED, {"artifact_id": "x"})
+    msg_id = bus.send("A", "B", mb.ARTIFACT_PUBLISHED, {"artifact_id": "x", "artifact_sha256": "a" * 64})
     assert isinstance(msg_id, str) and len(msg_id) == 36
     inbox = bus.get_inbox("B")
     assert len(inbox) == 1
     # requires_approval defaulted True -> not yet approved
     assert inbox[0]["requires_approval"] is True
     assert inbox[0]["approved"] is None
+
+
+def test_artifact_published_without_its_digest_is_not_sendable(temp_state):
+    """AMS-M1 (finding F12): ARTIFACT_PUBLISHED's payload contract requires BOTH artifact keys. The gate
+    inspects a message only when both are present, so an artifact message without its digest used to be
+    sendable and passed the integrity dimension unexamined (this test's predecessor sent exactly that)."""
+    bus = mb.MessageBus(temp_state)
+    with pytest.raises(mb.PayloadContractError, match="artifact_sha256"):
+        bus.send("A", "B", mb.ARTIFACT_PUBLISHED, {"artifact_id": "x"})
+    assert bus.get_inbox("B") == []
 
 
 # ===========================================================================

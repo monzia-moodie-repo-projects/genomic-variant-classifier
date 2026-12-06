@@ -73,3 +73,30 @@ def test_known_stale_items_are_flagged_in_notes():
     assert "v4.0" in R.by_key("gnomad").notes and "STALE" in R.by_key("gnomad").notes
     assert "TYPO" in R.by_key("finngen").notes and "R12" in R.by_key("finngen").notes
     assert "DUP" in R.by_key("spliceai").notes
+
+
+# -- 2026-12-05: a probe observes its OWN source's release ----------------------------------------------------------
+
+def test_a_release_pattern_exactly_where_a_listing_is_probed():
+    import re
+    for s in R.all_sources():
+        if s.check is R.Check.FTP_LISTING:
+            assert s.release_pattern, f"{s.key}: an FTP listing needs a release_pattern"
+            assert "release" in re.compile(s.release_pattern).groupindex, f"{s.key}: no named group 'release'"
+        else:
+            assert s.release_pattern is None, f"{s.key}: release_pattern without an FTP listing"
+
+
+def test_no_two_probed_sources_observe_the_same_object():
+    """THE INVERTED WITNESS. Until 2026-12-05 gnomad_constraint probed gnomad's exome chr1 index: one object, two sources."""
+    urls = [s.upstream_url for s in R.probeable()]
+    assert len(urls) == len(set(urls)), sorted(u for u in urls if urls.count(u) > 1)
+
+
+def test_the_probed_sources_are_the_ones_observed_to_answer():
+    """Owner observations 2026-12-05 17:59Z: AlphaFold 404, LOVD 400 (twice each); gnomad_constraint probed another
+    source's object. A probe that cannot answer would make every scheduled run exit 2 whatever the baseline holds."""
+    assert [s.key for s in R.probeable()] == ["clinvar", "alphamissense", "gnomad", "esm2"]
+    for key in ("alphafold", "lovd", "gnomad_constraint"):
+        s = R.by_key(key)
+        assert s.check is R.Check.MANUAL and s.upstream_url is None and "2026-12-05" in s.notes

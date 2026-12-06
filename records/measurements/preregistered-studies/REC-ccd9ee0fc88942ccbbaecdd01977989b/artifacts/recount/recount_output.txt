@@ -1,0 +1,49 @@
+{
+ "absent_from_both": {
+  "C": 29229,
+  "G": 104111,
+  "N": 29229,
+  "S": 104719,
+  "alleles": 190556,
+  "disp:no_counterpart": 29229,
+  "other_gene_only_among_C": 90,
+  "other_gene_only_among_N": 90
+ },
+ "all": {
+  "C": 659336,
+  "G": 2503586,
+  "N": 659454,
+  "S": 2515572,
+  "alleles": 4288887,
+  "disp:allele_absent_at_site": 4,
+  "disp:no_counterpart": 659336,
+  "disp:site_absent_on_transcript": 114,
+  "other_gene_only_among_C": 3411,
+  "other_gene_only_among_N": 3425
+ },
+ "baseline_only": {
+  "C": 580943,
+  "G": 2211076,
+  "N": 581048,
+  "S": 2221380,
+  "alleles": 2684883,
+  "disp:allele_absent_at_site": 2,
+  "disp:no_counterpart": 580943,
+  "disp:site_absent_on_transcript": 103,
+  "other_gene_only_among_C": 3026,
+  "other_gene_only_among_N": 3034
+ },
+ "split_replay": {
+  "C": 49164,
+  "G": 188399,
+  "N": 49177,
+  "S": 189473,
+  "alleles": 1413448,
+  "disp:allele_absent_at_site": 2,
+  "disp:no_counterpart": 49164,
+  "disp:site_absent_on_transcript": 11,
+  "other_gene_only_among_C": 295,
+  "other_gene_only_among_N": 301
+ }
+}
+POP records 659454

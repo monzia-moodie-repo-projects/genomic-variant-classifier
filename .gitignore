@@ -146,6 +146,10 @@ agent_data/
 # Post-C1 paths for moved agent_layer/ runtime state (was anchored at old path)
 src/genomic_variant_classifier/agent_layer/agent_state.json
 src/genomic_variant_classifier/agent_layer/out.txt
+# AMS-M1 (2026-12-05): SharedState's inter-process lock beside its default state file. Named exactly, not *.lock,
+# which would hide the committed requirements*.lock files.
+src/genomic_variant_classifier/agent_layer/agent_state.json.lock
+agent_layer/agent_state.json.lock
 
 # Run outputs — large artifacts excluded; only manifests + CSVs + JSONs committed
 outputs/**/*.joblib

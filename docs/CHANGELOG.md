@@ -1,3 +1,143 @@
+## 2026-12-05 (code, tests, configuration, documentation) -- the freshness probes observe what they claim; the reviewed baseline
+
+The owner's freshness-baseline block of 2026-12-05 (two observations, 17:59:25Z and 17:59:58Z; observation SHA-256
+aeaa7d39..., candidate bb975036...), reviewed before anything was committed. Three of its seven probes could not observe what
+they claimed, so the candidate was not committed as it stood.
+
+- ClinVar: the fingerprint was the newest `.vcf.gz` NAME. MEASURED in NCBI's `vcf_GRCh38` listing (2026-12-05T18:03:45Z,
+  SHA-256 5f96a9b1...): `clinvar.vcf.gz`, `clinvar_20261129.vcf.gz`, `clinvar_20261129_papu.vcf.gz`, `clinvar_papu.vcf.gz` --
+  the undated `clinvar_papu.vcf.gz` sorts last, so it was the fingerprint every week and no release could change it. Now
+  `registry.Source.release_pattern` (`clinvar_(?P<release>[0-9]{8})\.vcf\.gz`, full match, ASCII) and
+  `database_freshness_detector.release_fingerprint`: the newest dated release; none, or two names for it, is no fingerprint.
+- AlphaFold (`HEAD .../api/prediction/`, HTTP 404) and LOVD (`GET .../rest.php/variants/`, HTTP 400) answered with an error
+  in both observations; gnomAD constraint probed gnomad's own exome chr1 index. All three are MANUAL (the registry's rule: never
+  probe an unconfirmed URL) until a probe of their own is measured.
+- An answered HTTP error is a response: the detector keeps `http_status`, and the freshness profile (r1 -> r2) maps it to the
+  new shared reason `response.http_status`, never `transport.unreachable`.
+- `configs/data_freshness_baseline.json` (new): ClinVar `clinvar_20261129.vcf.gz`; AlphaMissense, gnomAD and ESM-2 as the owner
+  observed them twice with the unchanged probe. The AlphaMissense ETag `9fd16773...` is the MD5 of the bytes the F1, C0 and T0
+  freezes bind (SHA-256 0516cfd7..., measured). `data_freshness.yml` now passes `--baseline`.
+- Tests +23 / -2 by node identity (10,078 -> 10,099); each new witness fails on the previous code.
+
+## 2026-12-05 (code, tests, records, documentation) -- the T1 evidence record (study GVC-AM-NSR-TRANSFER-2612)
+
+The owner's ruling of 2026-12-05 (09:52 Eastern) on handoff 2026-12-05cb, question 4: publish the T1 result evidence record with
+the byte set proposed there, the large ledgers named by digest only. No model, feature, source, admission or deployment changes;
+no score was read.
+
+- `src/genomic_variant_classifier/repository_records/preregistered_transfer.py` (new): the transfer profile -- four freezes (T0,
+  T1, E0, R0), the attempt's four receipts, routes `family`, `study_freeze` and `cited` beside repository/upstream/custody, size 0
+  for the empty file's digest alone, claims from a freeze, an R0-sealed output or a family record; five verification stages.
+- `preregistered_study.StudyObject._check_size` (new hook; the base rule is the previous one) and
+  `preregistered_census.parse_study_record` (dispatches the transfer schema).
+- `records/measurements/preregistered-studies/REC-ccd9ee0fc88942ccbbaecdd01977989b/` (new) and its reader guide
+  `docs/measurements/MEASUREMENT_2026-12-05_transfer-T1-evidence-record-reader-guide.md` (claims table rendered from the record).
+- Tests: `tests/unit/test_preregistered_transfer_record.py` (+26), `tests/unit/test_gitattributes_contract.py` (+3),
+  `tests/unit/test_preregistered_study_record.py` (the family now pins three records). `tests/EXPECTED_SUITE_SIZE` 10,049 ->
+  10,078; README badge; `docs/ROADMAP.md` v21 -> v22.
+
+## 2026-12-05 (documentation) -- T1 executed, locked and released (study GVC-AM-NSR-TRANSFER-2612)
+
+- `docs/ROADMAP.md` v20 -> v21: the stage 1D-1c.2B row and the dated log record the execution authorization E0
+  (`95fdd02a...`, FreeTSA genTime 12:05:46 UTC), attempt A1 (completed and reconciled), the result lock R0 (`d3d68a92...`,
+  FreeTSA genTime 14:05:01 UTC, verified independently) and its release, and the primary result under E0's interpretation rule:
+  C/N = 29,229/29,229 in `absent_from_both` (November 49,170/49,183), with the two R4 extension cells reported separately
+  (195 of 195; 189 of 189). No code, test, source, feature or admission changes; no score was read.
+
+## 2026-12-05 (code, tests, documentation) -- the data-freshness monitor can fail (AMS-M2)
+
+The owner's ruling of 2026-12-05 on monitoring obligations: reuse the source monitor's separation of observation, scientific
+decision and delivery, and introduce no other health-status vocabulary. Built on AMS-M1 (674a58bc). No model, feature,
+source, admission or deployment changes.
+
+- MEASURED at 674a58bc (inverted witnesses in `tests/unit/test_freshness_supervision.py`): `scripts/run_data_freshness.py`
+  returned 0 unconditionally, including when the agent raised; `database_freshness_detector.check_upstream` classified a first
+  observation as `changed`; and the scheduled job's hosted runner starts with no state (`agent_layer/agent_state.json` is
+  ignored by git), so every probeable source -- seven of the registry's 24 -- was reported "changed" every week, and
+  `changes=` counted the sources that answered.
+- `database_freshness_detector`: a new status `first_observation` (never a change); an unreachable result keeps the probe
+  exception's type (`error_type`); `scan` returns `first_observations` beside `changes`.
+- `DatabaseFreshnessMonitorAgent`: a real run records a first observation as the fingerprint the next run compares with and
+  sends no DATA_UPDATED for it; the result carries every source's classification (`upstream`) and `first_observations`.
+- `source_monitor/reason_catalog.py`: `CONFIG_BASELINE_ABSENT = "config.baseline_absent"` (an absent baseline is not an
+  invalid one). The file is not an ingredient of the source monitor's interpretation fingerprint (its bound files are
+  `gnomad_release_check.py`, `request_verifier.py` and `run_monitor.py`), and `RELEASE_PROFILE` recognizes the whole catalog.
+- `monitoring/freshness_supervision.py` (new): required targets are the registry's probeable sources (policy, never the
+  result); each classification becomes a `TargetResult` for `source_monitor.monitor_supervisor.supervise` under the producer
+  profile `data-freshness` r1; a reviewed baseline file (`gvc.data-freshness-baseline`, version 1) is loaded strictly.
+- `scripts/run_data_freshness.py`: exits with the supervisor's projection (0 / 1 / 2), writes
+  `FRESHNESS_<date>.supervision.json` beside the markdown report, and takes `--baseline` (refused with `--no-dry-run`).
+  Until a reviewed baseline is supplied, the scheduled job exits 2.
+- `.github/workflows/source_monitor.yml`: its comment no longer states the freshness script's old behaviour in the present.
+- Tests: `test_freshness_supervision.py` (new, 39); `test_database_freshness_monitor_agent.py` (+1; two tests seed a prior
+  fingerprint or expect first observations); `test_database_freshness_detector.py` (one renamed, two updated);
+  `test_isolation_prerequisite.py` (the report dictionary carries `first_observations`).
+- `docs/ROADMAP.md` v19 -> v20, README badge, `tests/EXPECTED_SUITE_SIZE`: 10,009 -> 10,049 collected (+47 / -7 by node
+  identity; corrected 2026-12-05 from +41 / -1: six identities of `test_workflow_action_pins.py` carry `source_monitor.yml`
+  line numbers, which this change's comment moved).
+
+## 2026-12-05 (code, tests, documentation) -- the agent-layer containment AMS-M1
+
+The owner authorized, on 2026-12-05, the census AMS-M0 (measurement only) and then AMS-M1: a narrow repair unit with one
+inverted test per Critical and High finding (it fails on the census commit 6641882d and passes after the repair), the
+repository reached only through the owner's installer, and T1 first. The census record
+`CENSUS_2026-12-05_AMS-M0_agent-layer-defects_6641882d` (SHA-256
+a2ae6fa42ec09f3ed2fb93e4559bb1d48f511e0d02437454ad8d9057a69e0f3e, owner custody) found 27 defects with 31 executable witnesses.
+Built on the T1 delivery (fe8ca84c). No model, feature, source, admission or deployment changes; no agent trains anything.
+
+- `tests/unit/test_ams_m1_containment.py` (new, 35 tests): each Critical and High finding -- F01, F02, F04, F05, F06, F10, F11,
+  F12, F14, F15, F17, F20 -- as an inverted witness. All 35 fail on 6641882d for the behaviour they describe (no import error and
+  no missing name; two tests were rewritten until that held) and all 35 pass here.
+- F01, F02 (`orchestrator.py`, `run_agents.py`, `evaluation/agent_ops_detector.py`): `reported_outcome()` records the agent's
+  own `action`, else its `status`, else "unreported", with the key it came from and the reported severity (it recorded
+  `action` or "ok", so the eleven status-reporting agents were always "ok"); an unknown agent is an error; the summary prints
+  [ERROR] for one; the AgentOps detector adds AGENT_SEVERITY_RED and AGENT_DEGRADED flags. `run_agents` exits 1 when any
+  agent of a pipeline reported an error (and names them on standard error) and when approve, reject, resolve or mark names an
+  identifier that does not exist; each of these exited 0.
+- F04, F05 (`shared_state.py`, `message_bus.py`, `science_claw/ledger.py`): a state file that cannot be read, decoded or is not
+  a JSON object raises `StateCorruptionError` (reused from `state/json_state_store.py`) and is never overwritten; it read as
+  the default state, and the next write replaced every review item, message and ledger row. Every write is one
+  read-modify-write under an inter-process lock on `<state>.lock` (`fcntl` or `msvcrt`, no new dependency; 120 s timeout, then
+  `TimeoutError` with nothing written; a nested read-modify-write raises instead of losing the inner write; nothing is written
+  when nothing changed). Two concurrent senders of 150 messages each had kept 147 to 164 of 300; MessageBus's "safe across
+  concurrent processes" is now true. `.gitignore`: the two state paths' `.lock` sidecars.
+- F06 (`config.py`): `GVC_REQUIRE_HUMAN_APPROVAL` accepts true, 1, yes, on and false, 0, no, off (case and surrounding space
+  ignored) and raises on anything else; "1", "yes", "on" and "TRUE " had disabled approval.
+- F10, F12 (`training_lifecycle_agent.py`, `model_insights_agent.py`, `database_freshness_monitor_agent.py`, `message_bus.py`,
+  `base_agent.py`): an approved retrain is an operator review item and the request time; the result says
+  `training_executed: False` and `retrained: False`, and CHECKPOINT_READY is sent only for a checkpoint with `trained_at` and
+  `ewc_applied` from a real run (the agent had announced the newest pre-existing `.pt` file as newly trained, EWC applied).
+  `PAYLOAD_SCHEMAS` gives DATA_UPDATED, CHECKPOINT_READY, FEATURE_INSTABILITY, FEATURE_CANDIDATE_ADDED and ARTIFACT_PUBLISHED
+  their required fields; `send` refuses a violating payload (`PayloadContractError`, a `ValueError`), and a stored message
+  that breaks its contract is set aside with a review item at receipt. ModelInsights' integrity flags now carry
+  `flagged_features`, severity "high" and `integrity: True`, and become a "do not promote" review item, never a retrain; the
+  database monitor's DATA_UPDATED carries `ingest_approved`; deferred sources accumulate instead of overwriting one another.
+- F11, F13 (training lifecycle, database monitor, data freshness, literature scout, interpretability): a dry run writes no
+  fingerprint, interval, candidate, read-mark or section (FRESHNESS-DRY-RUN-1 retired; it was registered for one of the
+  five). DataFreshnessAgent no longer reports `triggered: True` for an ingest that only logged a warning.
+- F14, F15 (`interpretability_agent.py`): a failed SHAP audit returns `audit_failed`, adds a review item and leaves its
+  CHECKPOINT_READY unread (it returned a clean audit and consumed the request); `torch.load(..., weights_only=True)` on the
+  payload's path; a quarantine refusal propagates. The cross-sample coefficient of variation is recorded
+  (`importance_dispersion_cv`), never flagged: on one stable model it had flagged every feature at severity "high". Only the
+  expected names the model has are compared; the 42 of 51 that are not model features are reported and pinned by the test,
+  for the owner's scientific review.
+- F17 (`version_monitor_agent.py`): the ClinVar header is decompressed as a stream from the archive's first bytes and only
+  the header line is hashed (with its column count); the old code always failed on the truncated stream and hashed the empty
+  string, and a stored MD5 of the empty string is no longer a baseline; the module header's description of the stored key is
+  corrected.
+- F20 (calibration, label shift, infrastructure, adversarial submission, fairness detectors): an empty window or unlabeled
+  input is "unmeasured", not green; the first calibration bin includes probability 0; missing golden rows count as divergence
+  (left join); rule R2 counts only variants with an aggregate classification; the docstring states the five implemented
+  rules (it claimed seven); `auroc_below_overall_sigma` other than 2.0 is refused (it had no effect).
+- Existing tests updated to the repaired contracts: `test_message_bus.py` (valid payloads; the DATA_UPDATED test expects an
+  operator review item and no CHECKPOINT_READY; the full chain's checkpoint comes from an operator run),
+  `test_database_freshness_monitor_agent.py` (a dry run records no state), `test_science_claw_ledger.py` (+1: a missing digest
+  is not sendable), `test_science_claw_orchestrator_gate.py`; temporary state files remove their lock sidecar.
+- Open from the census, registered in `docs/ROADMAP.md` section 6: F03, F07, F08, F09, F16, F18, F19, F21 to F27.
+- `docs/ROADMAP.md` v18 -> v19, README badge, `tests/EXPECTED_SUITE_SIZE`: 9,973 -> 10,009
+  collected (+37 / -1 by node identity: 35 in `test_ams_m1_containment.py`, 1 in `test_science_claw_ledger.py`, and the renamed
+  `test_dry_run_scans_writes_report_records_no_state`, formerly `..._records_state`, which counts once on each side).
+
 ## 2026-12-04 (study freeze, tests, documentation) -- the T1 protocol freeze published byte for byte (T1 delivery, commit 2)
 
 Owner ruling 49f93bc6 puts the protocol, code, synthetic controls and frozen manifest in the second commit of the T1 delivery;

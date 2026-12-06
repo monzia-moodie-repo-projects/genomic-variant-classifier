@@ -22,7 +22,8 @@ SharedState keys written:
   literature_scout.pykan_latest      latest PyPI pykan version
   literature_scout.pykan_alert       True if newer version available
   literature_scout.pykan_changelog   recent changelog snippet if alert
-  literature_scout.clinvar_header_hash   MD5 of first 50 header lines
+  literature_scout.clinvar_header_hash   MD5 of the column-header line (the first line; AMS-M1)
+  literature_scout.clinvar_header_columns  number of tab-separated columns in that line
   literature_scout.gnomad_latest_tag     latest gnomAD release tag seen
   literature_scout.alphamissense_etag    ETag of AlphaMissense download URL
   literature_scout.alerts            list of actionable alert strings
@@ -40,7 +41,6 @@ from genomic_variant_classifier.agent_layer.agents.base_agent import BaseAgent
 from genomic_variant_classifier.paths.runtime_paths import resolve_runtime_paths
 from genomic_variant_classifier.state.json_state_store import JsonStateStore
 
-import gzip
 import hashlib
 import json
 import logging
@@ -182,13 +182,45 @@ CLINVAR_SUMMARY_URL = (
     "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz"
 )
 
+#: MD5 of the empty string: what every run stored before AMS-M1 (see _clinvar_header_line). A stored
+#: value equal to it is not a baseline: it records that the header was never read.
+_EMPTY_MD5 = hashlib.md5(b"").hexdigest()
+
+
+def _clinvar_header_line(raw: bytes) -> str:
+    """The first line (the column header) of variant_summary.txt.gz, from the archive's FIRST bytes.
+
+    STREAMING decompression of a gzip PREFIX. The previous code called gzip.decompress() on the first
+    8,192 bytes, which ALWAYS raises "Compressed file ended before the end-of-stream marker" on a
+    truncated member; the exception was swallowed into an empty string, so every run hashed '' and a
+    header change could never be detected (AMS-M0 finding F17, witness W19). It also hashed the first
+    FIVE lines, four of which are data rows that change with every release. Only the header is hashed.
+
+    Raises ValueError when the bytes hold no complete first line.
+    """
+    import zlib
+
+    text = zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(raw).decode("utf-8", errors="replace")
+    if "\n" not in text:
+        raise ValueError(f"no complete header line in the first {len(raw)} compressed bytes "
+                         f"({len(text)} characters decompressed)")
+    header = text.split("\n", 1)[0].rstrip("\r")
+    if not header.strip():
+        raise ValueError("the first line of variant_summary.txt is empty")
+    return header
+
+
 def _check_clinvar_schema() -> dict[str, Any]:
     """
     Fetch only the header line of variant_summary.txt.gz and hash it.
     Alert if the hash changes from the previously stored value.
+    A check that could not read the header records check_failed and stores no hash.
     """
     updates: dict[str, Any] = {}
     previous_hash = _get("literature_scout.clinvar_header_hash", "")
+    if previous_hash == _EMPTY_MD5:
+        # Stored by the pre-AMS-M1 code, which never read the header: not a baseline to compare with.
+        previous_hash = ""
 
     try:
         req = urllib.request.Request(
@@ -197,15 +229,11 @@ def _check_clinvar_schema() -> dict[str, Any]:
         )
         with urllib.request.urlopen(req, timeout=30) as resp:
             raw = resp.read()
-        # Decompress partial gzip — may fail on truncated stream; catch below
-        try:
-            text = gzip.decompress(raw).decode("utf-8", errors="replace")
-        except Exception:
-            text = ""
+        header = _clinvar_header_line(raw)      # raises when no complete header line arrived
 
-        header_lines = "\n".join(text.splitlines()[:5])
-        new_hash = hashlib.md5(header_lines.encode()).hexdigest()
+        new_hash = hashlib.md5(header.encode()).hexdigest()
         updates["literature_scout.clinvar_header_hash"] = new_hash
+        updates["literature_scout.clinvar_header_columns"] = len(header.split("\t"))
 
         if previous_hash and new_hash != previous_hash:
             msg = (

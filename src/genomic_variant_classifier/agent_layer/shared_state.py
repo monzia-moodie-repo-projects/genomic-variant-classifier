@@ -4,8 +4,24 @@ shared_state.py — Persistent Shared State for Agent Layer
 Single source of truth for all agent state. Uses atomic write (tmp → rename)
 to avoid corruption if a run is interrupted mid-write.
 
-The JSON file is the only coupling between agents — safe to inspect or edit
-manually at any time.
+The JSON file is the only coupling between agents — safe to inspect at any
+time; edit it only while no agent runs.
+
+AMS-M1 (Agent Management Science unit M1), 2026-12-05 -- two repairs, each with
+an inverted test in tests/unit/test_ams_m1_containment.py:
+
+  F04  A corrupt, truncated or non-object state file RAISES StateCorruptionError
+       (the same class JsonStateStore raises). It used to read as the DEFAULT
+       state, and the next ordinary write then replaced the file: every review
+       item, every inter-agent message and the append-only ScienceClaw artifact
+       ledger were lost without an error (measured: AMS-M0 witness W04).
+
+  F05  Every read-modify-write holds an exclusive lock on a sidecar file
+       (<state file>.lock) for its whole duration: mutate(fn) loads, applies fn
+       and saves under one lock, and load() and save() take the same lock. Two
+       processes sending 150 messages each used to store 147 of 300 (W05).
+       A nested mutate() in the same thread RAISES instead of deadlocking or
+       silently overwriting the outer write.
 
 Schema (all keys)
 -----------------
@@ -62,12 +78,23 @@ Schema (all keys)
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import os
 import tempfile
+import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any, Callable, Iterator
+
+from genomic_variant_classifier.state.json_state_store import StateCorruptionError
+
+#: How long a writer waits for another process's lock before it RAISES (seconds).
+#: A wait that ended silently would be the lost update this lock exists to prevent.
+LOCK_TIMEOUT_S = 120.0
+_LOCK_POLL_S = 0.01
 
 # Default state file path — sits alongside this module in agent_layer/
 # Override by passing state_file= explicitly to SharedState().
@@ -125,6 +152,90 @@ def _default_state() -> dict:
 
 
 # ---------------------------------------------------------------------------
+# The inter-process lock (standard library only: fcntl on POSIX, msvcrt on Windows)
+# ---------------------------------------------------------------------------
+
+#: Lock paths this THREAD holds. A second acquisition of the same path in the same thread is a
+#: nested read-modify-write: the inner save would be overwritten by the outer one. It raises.
+_HELD = threading.local()
+
+
+def _held() -> set:
+    if not hasattr(_HELD, "paths"):
+        _HELD.paths = set()
+    return _HELD.paths
+
+
+def _try_lock(fh) -> bool:
+    """One non-blocking attempt at an exclusive lock on the first byte of fh."""
+    if os.name == "nt":
+        import msvcrt
+
+        fh.seek(0)
+        try:
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            return True
+        except OSError:
+            return False
+    import fcntl
+
+    try:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except BlockingIOError:
+        return False
+
+
+def _unlock(fh) -> None:
+    if os.name == "nt":
+        import msvcrt
+
+        fh.seek(0)
+        msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+        return
+    import fcntl
+
+    fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+
+@contextlib.contextmanager
+def _exclusive(state_path: Path, timeout_s: float, *, reentrant_read: bool) -> Iterator[bool]:
+    """Hold the exclusive lock of state_path for the duration of the block.
+
+    Yields True when this call acquired the lock, False when this thread already held it and
+    `reentrant_read` allowed the nested use (a read inside a read-modify-write). A nested WRITE is
+    refused: it raises RuntimeError. Waiting longer than timeout_s raises TimeoutError.
+    """
+    key = str(Path(state_path).resolve())
+    if key in _held():
+        if reentrant_read:
+            yield False
+            return
+        raise RuntimeError(
+            f"nested read-modify-write of {state_path} in one thread: the inner save would be "
+            "overwritten by the outer one. Perform the whole change inside one mutate().")
+    lock_path = Path(str(state_path) + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    fh = open(lock_path, "a+b")
+    try:
+        deadline = time.monotonic() + timeout_s
+        while not _try_lock(fh):
+            if time.monotonic() >= deadline:
+                raise TimeoutError(
+                    f"could not lock {lock_path} within {timeout_s:.0f} s: another process holds it. "
+                    "Nothing was read or written.")
+            time.sleep(_LOCK_POLL_S)
+        _held().add(key)
+        try:
+            yield True
+        finally:
+            _held().discard(key)
+            _unlock(fh)
+    finally:
+        fh.close()
+
+
+# ---------------------------------------------------------------------------
 # SharedState
 # ---------------------------------------------------------------------------
 
@@ -137,8 +248,10 @@ class SharedState:
     Writes use a tmp-file + rename pattern to prevent partial writes.
     """
 
-    def __init__(self, state_file: str | Path | None = None) -> None:
+    def __init__(self, state_file: str | Path | None = None,
+                 lock_timeout_s: float = LOCK_TIMEOUT_S) -> None:
         self._path = Path(state_file or _DEFAULT_STATE_FILE)
+        self._lock_timeout_s = float(lock_timeout_s)
 
     # ------------------------------------------------------------------
     # Core load / save
@@ -146,36 +259,76 @@ class SharedState:
 
     def load(self) -> dict:
         """
-        Load state from disk.
+        Load state from disk, under the state file's lock.
 
         If the file does not exist, returns a default state (does NOT write
         it to disk — that happens on the first save()).
 
+        RAISES StateCorruptionError when the file exists but cannot be read,
+        is not valid JSON, or does not hold a JSON object. Answering "default"
+        for "damaged" is how one ordinary write used to erase every review
+        item, message and ledger row (AMS-M0 finding F04). The damaged file is
+        left untouched for the operator.
+
         Migrates older state files that are missing the agent_messages key
         so existing deployments upgrade transparently.
         """
+        with _exclusive(self._path, self._lock_timeout_s, reentrant_read=True):
+            return self._load_locked()
+
+    def _load_locked(self) -> dict:
         if not self._path.exists():
             return _default_state()
 
         try:
             with self._path.open("r", encoding="utf-8") as f:
                 state = json.load(f)
-        except (json.JSONDecodeError, OSError) as exc:
-            logger.error("Failed to load state from %s: %s", self._path, exc)
-            logger.warning("Returning default state (existing file untouched).")
-            return _default_state()
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise StateCorruptionError(
+                f"{self._path} exists but is not valid JSON: {exc}. It is left untouched; returning "
+                "the default state here would report DAMAGE as ABSENCE, and the next write would "
+                "replace every review item, message and ledger row.") from exc
+        except OSError as exc:
+            raise StateCorruptionError(f"{self._path} could not be read: {exc}") from exc
+        if not isinstance(state, dict):
+            raise StateCorruptionError(
+                f"{self._path} holds a JSON {type(state).__name__}, not an object; it is left untouched.")
 
         return self._migrate(state)
 
+    def mutate(self, fn: Callable[[dict], Any]) -> Any:
+        """
+        Read-modify-write under ONE exclusive lock: load, call fn(state) (which
+        changes the dict in place), save, and return fn's result.
+
+        This is the only safe way to change part of the state while another
+        process may write: a separate load() then save() lets a concurrent
+        writer's change be overwritten (AMS-M0 finding F05).
+        """
+        with _exclusive(self._path, self._lock_timeout_s, reentrant_read=False):
+            state = self._load_locked()
+            before = json.dumps(state, sort_keys=True, default=str)
+            result = fn(state)
+            if json.dumps(state, sort_keys=True, default=str) != before:   # nothing changed: nothing written
+                self._save_locked(state)
+            return result
+
     def save(self, state: dict) -> None:
         """
-        Atomically write state to disk (tmp → rename).
+        Atomically write state to disk (tmp → rename), under the lock.
+
+        Prefer mutate() for a change to part of the state; save() replaces the
+        whole file with the dict given.
 
         Parameters
         ----------
         state : dict
             The full state dict to persist.
         """
+        with _exclusive(self._path, self._lock_timeout_s, reentrant_read=False):
+            self._save_locked(state)
+
+    def _save_locked(self, state: dict) -> None:
         self._path.parent.mkdir(parents=True, exist_ok=True)
         tmp_fd, tmp_path = tempfile.mkstemp(dir=self._path.parent, suffix=".tmp")
         try:
@@ -219,8 +372,9 @@ class SharedState:
 
         if changed:
             # Persist the migrated state immediately so the file stays current
+            # (the caller holds the lock: load() and mutate() both do).
             try:
-                self.save(state)
+                self._save_locked(state)
                 logger.info("State migration saved to %s.", self._path)
             except Exception as exc:
                 logger.warning("State migration save failed: %s", exc)
@@ -237,18 +391,20 @@ class SharedState:
 
         These are the same review items surfaced by `run_agents.py --reviews`.
         """
-        state = self.load()
-        items = state.setdefault("review_items", [])
-        idx = len(items)
-        items.append(
-            {
-                "index": idx,
-                "message": message,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "resolved": False,
-            }
-        )
-        self.save(state)
+        def _add(state: dict) -> int:
+            items = state.setdefault("review_items", [])
+            idx = len(items)
+            items.append(
+                {
+                    "index": idx,
+                    "message": message,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "resolved": False,
+                }
+            )
+            return idx
+
+        idx = self.mutate(_add)
         logger.warning("[!]  Pending review item added: %s", message)
         return idx
 
@@ -258,15 +414,17 @@ class SharedState:
 
         Returns True if found and resolved, False if index out of range.
         """
-        state = self.load()
-        items = state.get("review_items", [])
-        for item in items:
-            if item.get("index") == index:
-                item["resolved"] = True
-                self.save(state)
-                logger.info("Review item [%d] resolved.", index)
-                return True
-        return False
+        def _resolve(state: dict) -> bool:
+            for item in state.get("review_items", []):
+                if item.get("index") == index:
+                    item["resolved"] = True
+                    return True
+            return False
+
+        found = self.mutate(_resolve)
+        if found:
+            logger.info("Review item [%d] resolved.", index)
+        return found
 
     def unresolved_review_items(self) -> list[dict]:
         """Return all unresolved review items."""
@@ -288,9 +446,7 @@ class SharedState:
         updates : dict
             Keys/values to merge into state[section].
         """
-        state = self.load()
-        state.setdefault(section, {}).update(updates)
-        self.save(state)
+        self.mutate(lambda state: state.setdefault(section, {}).update(updates))
 
     # ------------------------------------------------------------------
     # Diagnostics

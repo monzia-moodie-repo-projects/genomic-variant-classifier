@@ -346,6 +346,9 @@ def test_branch_equivalence_records_are_byte_pinned_narrowly(path, expected):
     ("records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/artifacts/freezes/C0_GVC-AM-NSR-CENSUS-1130.json",
      "unset"),
     ("records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4/manifest.json", "set"),
+    ("records/measurements/preregistered-studies/REC-ccd9ee0fc88942ccbbaecdd01977989b/artifacts/r0-anchor/R0.tsr", "unset"),
+    ("records/measurements/preregistered-studies/REC-ccd9ee0fc88942ccbbaecdd01977989b/artifacts/outputs/run/report.json", "unset"),
+    ("records/measurements/preregistered-studies/REC-ccd9ee0fc88942ccbbaecdd01977989b/manifest.json", "set"),
     ("records/measurements/other-family/REC-x/artifacts/x.json", "set"),
 ])
 def test_study_evidence_artifacts_are_byte_pinned_and_their_manifest_is_not(path, expected):

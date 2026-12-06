@@ -82,9 +82,16 @@ class ModelInsightsAgent(BaseAgent):
 
         serious = [f for f in analysis["flags"] if _flag_kind(f) in _SERIOUS]
         if serious and not dry_run:
+            # The payload meets FEATURE_INSTABILITY's contract (message_bus.PAYLOAD_SCHEMAS). It used to
+            # carry 'flags' where the consumer reads 'flagged_features', so these flags were recorded as
+            # nothing (AMS-M0 finding F12, witness W12). 'integrity': True tells the consumer that this is
+            # a reason not to promote the run, not a reason to retrain.
             self.send_message(
                 to=_RECIPIENT, subject=FEATURE_INSTABILITY,
-                payload={"run_dir": str(run_dir), "flags": serious,
+                payload={"flagged_features": serious, "severity": "high", "integrity": True,
+                         "reason": f"model-integrity flag(s) in {run_dir}: "
+                                   + ", ".join(sorted({_flag_kind(f) for f in serious})),
+                         "run_dir": str(run_dir), "flags": serious,
                          "report": str(report_path), "detected_at": self._now_iso()},
                 priority=PRIORITY_HIGH, requires_approval=False,  # informational
             )

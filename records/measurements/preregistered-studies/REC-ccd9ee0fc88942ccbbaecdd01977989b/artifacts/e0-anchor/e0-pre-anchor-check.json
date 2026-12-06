@@ -1,0 +1,23 @@
+{
+ "check": "gvc.e0.pre-issue/1",
+ "e0_sha256": "95fdd02af4118553eae3192d33084c1b24eccb98d1cfd2c46398618c6e84a523",
+ "e0_bytes": 31769,
+ "t1_sha256": "2c04079ef0b8c538c2d9f1569dc46459d4aac26bc16391c34b2d1e20b6bc014f",
+ "t1_reply_sha256": "37d14bad326bbdf4fcddf34176d6a21ab34d37fc0e2e26042001e541fe3abe74",
+ "t1_anchor_files_verified": 17,
+ "verification_record_sha256": "82ab1c3dd01d5a88e2167ac7d4395145dcd1d1c6ec35962cf5e8eea083350f1f",
+ "december_custody_files_verified": 24,
+ "archive_sha256": "7d914c8f4bb038110e3a3f79ae6771459a0c4df5b457f72a484fd16cc0cbf647",
+ "kit_modules_verified": 10,
+ "attempt_ids": [
+  "A1",
+  "A2",
+  "A3"
+ ],
+ "planned_outputs_fixed": 70,
+ "python": "3.12.10",
+ "route": "windows-owner-block",
+ "route_interpreter": "C:\\Users\\monzi\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+ "rehearsal_receipt_verified": true,
+ "result": "PASSED"
+}

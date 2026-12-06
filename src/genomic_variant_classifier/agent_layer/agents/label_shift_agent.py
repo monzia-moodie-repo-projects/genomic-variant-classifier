@@ -22,7 +22,7 @@ class LabelShiftResult:
     chi_square_p_value: float
     max_abs_class_shift: float
     rlls_used: bool
-    severity: str  # green | amber | red
+    severity: str  # green | amber | red | unmeasured (an empty window)
     n_predictions: int
 
 
@@ -99,6 +99,21 @@ class LabelShiftAgent:
         """
         idx = {c: i for i, c in enumerate(self.classes)}
         preds = prediction_log["predicted_class"].map(idx).to_numpy(dtype=int)
+        if len(preds) == 0:
+            # Nothing was measured, so nothing is green (AMS-M0 finding F20, witness W22: an empty window
+            # read 'green'). No marginal is estimated from no predictions.
+            nan = float("nan")
+            return LabelShiftResult(
+                timestamp=datetime.now(timezone.utc).isoformat(),
+                estimated_p_test={c: nan for c in self.classes},
+                p_train=dict(zip(self.classes, map(float, self.p_train))),
+                chi_square_stat=nan,
+                chi_square_p_value=nan,
+                max_abs_class_shift=nan,
+                rlls_used=False,
+                severity="unmeasured",
+                n_predictions=0,
+            )
         p_hat, used_rlls = self.estimate_test_marginal(preds)
         # χ² test on observed-vs-expected predicted marginals under H0: p_test = p_train.
         n = len(preds)
@@ -127,8 +142,11 @@ class LabelShiftAgent:
         )
 
     def emit_hypothesis(self, result: LabelShiftResult, hypothesis_dir: Path) -> Path:
-        """Write a hypothesis stub when severity != green; never auto-retrain."""
-        if result.severity == "green":
+        """Write a hypothesis stub when severity is amber or red; never auto-retrain.
+
+        'unmeasured' writes none: no shift was observed, there was nothing to observe.
+        """
+        if result.severity in ("green", "unmeasured"):
             return Path()
         date = datetime.now(timezone.utc).strftime("%Y%m%d")
         path = hypothesis_dir / f"HYP_drift_{date}_label_marginal.md"

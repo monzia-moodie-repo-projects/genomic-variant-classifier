@@ -63,7 +63,6 @@ from genomic_variant_classifier.agent_layer.agents.base_agent import BaseAgent
 from genomic_variant_classifier.agent_layer.config import (
     CHECKPOINT_DIR,
     EXPECTED_HIGH_IMPORTANCE_FEATURES,
-    SHAP_IMPORTANCE_DELTA,  # was SHAP_INSTABILITY_THRESHOLD
     SHAP_REPORT_DIR,
     VAL_PARQUET,  # was VALIDATION_PARQUET_PATH
 )
@@ -74,6 +73,7 @@ from genomic_variant_classifier.agent_layer.message_bus import (
     PRIORITY_NORMAL,
 )
 from genomic_variant_classifier.agent_layer.shared_state import SharedState
+from genomic_variant_classifier.containment import ContainmentError
 
 # Number of days between scheduled SHAP audits (not in config — defined here).
 _INTERPRETABILITY_INTERVAL_DAYS = 7
@@ -141,7 +141,39 @@ class InterpretabilityAgent(BaseAgent):
         # Step 3: Run SHAP audit
         # ----------------------------------------------------------
         self._log_section("SHAP Audit")
-        flagged, report_path, severity = self._run_shap_audit(checkpoint_path, dry_run)
+        if dry_run:
+            # A dry run audits nothing and consumes nothing: the CHECKPOINT_READY stays unread for the
+            # real run (AMS-M1, finding F11).
+            self.logger.info("  [dry-run] Would run SHAP audit on: %s", checkpoint_path)
+            result = {"action": "skipped", "reason": "dry_run", "would_audit": checkpoint_path,
+                      "trigger": self._trigger_reason, "audited": False, "inbox_processed": 0,
+                      "inbox_pending": len(processed_ids)}
+            self._log_finish(result)
+            return result
+
+        audit = self._run_shap_audit(checkpoint_path, dry_run)
+        if audit["status"] != "completed":
+            # A FAILED audit is reported as failed, never as a clean one (AMS-M0 finding F14: it returned
+            # action 'shap_audit', 0 flags, severity 'low' and marked the request read). The request
+            # stays UNREAD, so the obligation survives for the next run, and a human is told.
+            self._state.add_review_item(
+                f"InterpretabilityAgent: SHAP audit of {checkpoint_path} FAILED ({audit['error']}); "
+                f"the request ({len(processed_ids)} message(s)) was left unread")
+            result = {
+                "action": "audit_failed",
+                "trigger": self._trigger_reason,
+                "checkpoint": checkpoint_path,
+                "error": audit["error"],
+                "flagged_count": None,
+                "severity": None,
+                "report": None,
+                "instability_sent": False,
+                "inbox_processed": 0,
+                "inbox_pending": len(processed_ids),
+            }
+            self._log_finish(result)
+            return result
+        flagged, report_path, severity = audit["flagged"], audit["report"], audit["severity"]
 
         # ----------------------------------------------------------
         # Step 4: Emit FEATURE_INSTABILITY if needed
@@ -162,17 +194,17 @@ class InterpretabilityAgent(BaseAgent):
         # ----------------------------------------------------------
         # Step 5: Persist report path and mark messages read
         # ----------------------------------------------------------
-        if report_path:
-            self._update_section(
-                "interpretability",
-                {
-                    "last_run": datetime.now(timezone.utc).isoformat(),
-                    "last_report": report_path,
-                    "instability_flags": [
-                        {"feature": f, "severity": severity} for f in flagged
-                    ],
-                },
-            )
+        # The audit COMPLETED (a report that failed to render does not undo the analysis; it is stated).
+        self._update_section(
+            "interpretability",
+            {
+                "last_run": datetime.now(timezone.utc).isoformat(),
+                "last_report": report_path,
+                "instability_flags": [
+                    {"feature": f, "severity": severity} for f in flagged
+                ],
+            },
+        )
 
         for msg_id in processed_ids:
             self.mark_message_read(msg_id)
@@ -184,7 +216,10 @@ class InterpretabilityAgent(BaseAgent):
             "flagged_count": len(flagged),
             "severity": severity,
             "report": report_path,
-            "instability_sent": bool(flagged) and not dry_run,
+            "report_rendered": report_path is not None,
+            "expected_not_model_features": audit["expected_not_model_features"],
+            "importance_dispersion_cv": audit["dispersion_cv"],
+            "instability_sent": bool(flagged),
             "inbox_processed": len(processed_ids),
         }
         self._log_finish(result)
@@ -202,7 +237,7 @@ class InterpretabilityAgent(BaseAgent):
 
         Returns list of processed message IDs (marked read after audit).
         """
-        messages = self.get_actionable()
+        messages = self.get_actionable(dry_run=dry_run)
         processed_ids: list[str] = []
 
         for msg in messages:
@@ -326,20 +361,22 @@ class InterpretabilityAgent(BaseAgent):
         self,
         checkpoint_path: str | None,
         dry_run: bool,
-    ) -> tuple[list[str], str | None, str]:
+    ) -> dict:
         """
         Run SHAP analysis against the checkpoint.
 
         Returns
         -------
-        (flagged_features, report_path, severity)
-            flagged_features : list of feature name strings
-            report_path      : path to the HTML report, or None
-            severity         : "low" | "medium" | "high"
+        dict with "status": "completed" | "failed", and
+            completed: "flagged" (feature names), "severity" ("low" | "medium"
+                       | "high"), "report" (path to the HTML report, or None
+                       when only the rendering failed), "dispersion_cv" and
+                       "expected_not_model_features" (see _analyse_shap)
+            failed:    "error" (what went wrong). A failure is NEVER reported
+                       as a clean audit (AMS-M0 finding F14).
         """
         if dry_run:
-            self.logger.info("  [dry-run] Would run SHAP audit on: %s", checkpoint_path)
-            return [], None, "low"
+            raise RuntimeError("_run_shap_audit is never called in a dry run (run() returns before it)")
 
         self.logger.info("Running SHAP audit on: %s", checkpoint_path)
 
@@ -348,8 +385,10 @@ class InterpretabilityAgent(BaseAgent):
             import torch
             import numpy as np
 
-            # Load model
-            model = torch.load(checkpoint_path, map_location="cpu")
+            # Load model. weights_only=True: the path comes from a message payload, and unpickling
+            # arbitrary objects from it would execute code. A checkpoint that is not a plain tensor
+            # archive fails here, and that failure is reported as a failed audit.
+            model = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
             model.eval()
 
             # Load a representative validation batch from SharedState
@@ -358,10 +397,7 @@ class InterpretabilityAgent(BaseAgent):
             #  validation parquet path)
             X_val, feature_names = self._load_validation_batch()
             if X_val is None:
-                self.logger.warning(
-                    "Could not load validation batch -- SHAP audit skipped."
-                )
-                return [], None, "low"
+                return {"status": "failed", "error": f"validation batch could not be loaded from {VAL_PARQUET}"}
 
             # Compute SHAP values
             explainer = shap.TreeExplainer(model)
@@ -369,6 +405,8 @@ class InterpretabilityAgent(BaseAgent):
 
             # Analyse for instability
             flagged, severity = self._analyse_shap(shap_values, feature_names)
+            dispersion = self._last_dispersion_cv
+            unmapped = self._last_expected_not_model_features
 
             # Render HTML report
             report_path = self._write_shap_report(
@@ -391,11 +429,14 @@ class InterpretabilityAgent(BaseAgent):
             else:
                 self.logger.info("SHAP audit complete -- no instability detected.")
 
-            return flagged, report_path, severity
+            return {"status": "completed", "flagged": flagged, "severity": severity, "report": report_path,
+                    "dispersion_cv": dispersion, "expected_not_model_features": unmapped}
 
+        except ContainmentError:
+            raise  # a quarantine refusal is never recorded as an ordinary failure (CLAUDE.md section 4)
         except Exception as exc:
             self.logger.error("SHAP audit failed: %s", exc)
-            return [], None, "low"
+            return {"status": "failed", "error": f"{type(exc).__name__}: {exc}"}
 
     def _load_validation_batch(self):
         """
@@ -423,15 +464,31 @@ class InterpretabilityAgent(BaseAgent):
         Scan SHAP values for instability patterns.
 
         Checks:
-          1. High cross-sample variance in importance (noisy features).
+          1. Cross-sample dispersion of |SHAP| per feature (coefficient of
+             variation) -- RECORDED, NOT FLAGGED (AMS-M1, finding F15). It
+             measures how much a feature's attribution varies between the
+             variants of ONE model, which is ordinary heterogeneity, not
+             instability; it used to flag every feature above
+             SHAP_IMPORTANCE_DELTA, a constant documented as a RUN-TO-RUN
+             importance change, and on one stable synthetic model it flagged
+             all five features at severity 'high', which set the retraining
+             flag (AMS-M0 witness W17). A real stability statistic compares
+             runs and awaits the owner's design review.
           2. Features absent from EXPECTED_HIGH_IMPORTANCE_FEATURES that
              dominate the top-5 by mean |SHAP| — possible spurious correlation.
+             Only the expected names the audited model HAS are compared (the
+             others can never match a model feature) and are reported in
+             self._last_expected_not_model_features; the outcome of the
+             comparison is the same either way.
           3. (Extensible) Future: sign reversal vs previous checkpoint.
 
         Returns (flagged_feature_names, severity).
         """
         import numpy as np
 
+        self._last_dispersion_cv = {}
+        self._last_expected_not_model_features = [
+            f for f in EXPECTED_HIGH_IMPORTANCE_FEATURES if f not in set(feature_names)]
         if shap_values is None or len(shap_values) == 0:
             return [], "low"
 
@@ -442,22 +499,20 @@ class InterpretabilityAgent(BaseAgent):
 
         flagged: list[str] = []
 
-        # Check 1: coefficient of variation > threshold → noisy feature
+        # Check 1: recorded, never flagged (see the docstring)
         with np.errstate(divide="ignore", invalid="ignore"):
             cv = np.where(mean_abs > 0, std_vals / mean_abs, 0.0)
-        noisy = [
-            feature_names[i] for i, c in enumerate(cv) if c > SHAP_IMPORTANCE_DELTA
-        ]
-        flagged.extend(noisy)
+        self._last_dispersion_cv = {feature_names[i]: round(float(c), 6) for i, c in enumerate(cv)}
 
         # Check 2: unexpected dominant features
+        expected_in_model = [f for f in EXPECTED_HIGH_IMPORTANCE_FEATURES if f in set(feature_names)]
         top5_idx = np.argsort(mean_abs)[::-1][:5]
         top5_names = [feature_names[i] for i in top5_idx]
         unexpected = [
             f
             for f in top5_names
             if EXPECTED_HIGH_IMPORTANCE_FEATURES
-            and f not in EXPECTED_HIGH_IMPORTANCE_FEATURES
+            and f not in expected_in_model
         ]
         flagged.extend(f for f in unexpected if f not in flagged)
 

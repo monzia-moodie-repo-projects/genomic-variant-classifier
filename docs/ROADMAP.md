@@ -1,6 +1,6 @@
 # GenAssoc / genomic-variant-classifier - Living Roadmap
 
-**Version: 2026-12-04 (v18: the census record merged and verified; the December 2026 ClinVar archive acquired; the transfer protocol T1 anchored)  |  Owner: Monzia Moodie**
+**Version: 2026-12-05 (v23: the freshness probes repaired and the reviewed baseline committed)  |  Owner: Monzia Moodie**
 
 Repo: github.com/monzia-moodie-repo-projects/genomic-variant-classifier
 
@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **9,973 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **10,099 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -136,7 +136,7 @@ mixed, unfiltered, ClinVar-ascertained extract; strict admission does not certif
 | 1D-1c.2A set "aw" -- the computational-predictor source audit (owner ruling e755519d): the publisher's REVEL v1.3 acquired and verified (MD5 as published, SHA-256 measured), the full dbNSFP index and the pilot's join measured, ABSENCE-AS-EVIDENCE-1 corrected (revision c, owner ruling ace92e09: 1,299,101 positives from no index score or an unmatched 0.5, of which 1,242,065 have no publisher score in the GRCh38 view -- 1,238,371 of those outside REVEL's domain -- and 57,036 have one), four defects registered with witnesses, three datasets registered, two label-blind CANDIDATE selections measured (ClinVar's preferred name by allele and amino-acid pair, 191,427 missense rows; the MANE Select transcript of the cohort's gene, 160,973; the 163 differing rows are policy disagreements, all with another amino-acid change), the append-only state SOURCE_ROW_WITHOUT_VALUE (counted only where it occurs, so no sealed record changes); the record `docs/census/PREDICTOR_SOURCES_1D1c2.json` | MERGED 2026-11-19 (pull request #81) |
 | 1D-1c.2A the dbNSFP containment (the owner's containment ruling of 2026-11-21) -- the legacy reader refuses a configured source it cannot read, a raw table with repeated allele keys and a non-numeric, non-finite or out-of-domain score (`DbNSFPSourceError`) instead of returning defaults (DBNSFP-PARSE-FAILURE-SILENT-DEFAULTS-1 retired); an explicit source takes precedence over a sibling index and no cache is written; one chromosome normaliser in both interfaces, so a chromosome read first no longer hides the others | MERGED 2026-11-22 (pull request #82) |
 | 1D-1c.2A the dbNSFP read follow-up (decision C of that ruling) -- chromosome membership by one normalisation, read by a literal set of the stored spellings (row groups pruned); stored keys normalised once; every source failure one error type with its cause; the index validated once per distinct value; every answer equal to the containment's | MERGED 2026-11-23 (pull request #83) |
-| 1D-1c.2B the allele -> transcript -> protein-consequence qualification and transcript-aware REVEL (owner ruling ace92e09: a clinical-context arm from ClinVar's preferred name and a prespecified arm from the GRCh38 locus, candidates kept apart from qualified contexts, agreement a sensitivity cohort; the ruling of 2026-11-21: a publisher row binds only on the full consequence for the identical versioned transcript, and source observation, release consequence, protein comparison, selection and use are five separately auditable facts; research record aa.2 (2026-11-25 to 2026-11-27; research packages outside `src/`, nothing admitted): the AlphaMissense transcript partition of 82,332 product-transcript keys (82,213 distinct publisher transcripts) frozen, 78,325 keys compared on six facts by an independent reader that derives its own key universe, the other 4,007 keys excluded with a keyed reason (534 no publisher-release coding model, 2,864 no target model, 609 a non-coding target), the product census and the Run 15 AlphaMissense column measured (section 10); the Run 15 AlphaMissense four-arm feature shadow comparison (study GVC-SHADOW-RUN15-0606, 2026-11-28 to 2026-11-29; no model fitted): one verified publisher row for the MANE Select coding-sequence target keeps 138,188 of 189,517 historically supported nuclear values, never a higher one (section 10); its evidence record published 2026-11-30 -- the freezes, their RFC 3161 tokens, the approved root, the receipts and the frozen code and tests, with a disposition for every object the freezes name and a machine-checkable claims table (`records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251`, reader guide `docs/measurements/MEASUREMENT_2026-11-30_run15-shadow-evidence-family-reader-guide.md`); the Run 15 score-free `no_source_row` census (study GVC-AM-NSR-CENSUS-1130) completed 2026-11-30 under C0: 49,183 study observations, 918,414 records including controls; deviation C0-D1 disclosed (evidence record `records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4`, reader guide `docs/measurements/MEASUREMENT_2026-12-02_no-source-row-census-evidence-record-reader-guide.md`); the release-transfer census GVC-AM-NSR-TRANSFER-2612: its release selection T0 anchored 2026-12-02, the selected December 2026 `variant_summary` archive acquired 2026-12-03 and sealed in owner custody (section 10), its protocol T1 anchored 2026-12-04 (FreeTSA genTime 06:25:39 UTC; issue #88 comment 7403446567) and published by the second commit of the T1 delivery at `studies/GVC-AM-NSR-TRANSFER-2612/T1/` (protocol `GVC_T1_package_20261203/PROTOCOL.md`); execution requires a separate written authorization); 2C SIFT, PolyPhen-2 and CADD source qualification (from dbNSFP 5.4a, acquired 2026-11-18); 2D derived-feature semantics (epoch `gvc.features/3`); 2E qualification. 1D-1c.3 EVE identity and the 310-row population reconciliation; 1D-1c.4 enforced admission; 1D-1c.5 train-serve certification | AFTER |
+| 1D-1c.2B the allele -> transcript -> protein-consequence qualification and transcript-aware REVEL (owner ruling ace92e09: a clinical-context arm from ClinVar's preferred name and a prespecified arm from the GRCh38 locus, candidates kept apart from qualified contexts, agreement a sensitivity cohort; the ruling of 2026-11-21: a publisher row binds only on the full consequence for the identical versioned transcript, and source observation, release consequence, protein comparison, selection and use are five separately auditable facts; research record aa.2 (2026-11-25 to 2026-11-27; research packages outside `src/`, nothing admitted): the AlphaMissense transcript partition of 82,332 product-transcript keys (82,213 distinct publisher transcripts) frozen, 78,325 keys compared on six facts by an independent reader that derives its own key universe, the other 4,007 keys excluded with a keyed reason (534 no publisher-release coding model, 2,864 no target model, 609 a non-coding target), the product census and the Run 15 AlphaMissense column measured (section 10); the Run 15 AlphaMissense four-arm feature shadow comparison (study GVC-SHADOW-RUN15-0606, 2026-11-28 to 2026-11-29; no model fitted): one verified publisher row for the MANE Select coding-sequence target keeps 138,188 of 189,517 historically supported nuclear values, never a higher one (section 10); its evidence record published 2026-11-30 -- the freezes, their RFC 3161 tokens, the approved root, the receipts and the frozen code and tests, with a disposition for every object the freezes name and a machine-checkable claims table (`records/measurements/preregistered-studies/REC-61d096aaf39043cda3a450d1a5ee1251`, reader guide `docs/measurements/MEASUREMENT_2026-11-30_run15-shadow-evidence-family-reader-guide.md`); the Run 15 score-free `no_source_row` census (study GVC-AM-NSR-CENSUS-1130) completed 2026-11-30 under C0: 49,183 study observations, 918,414 records including controls; deviation C0-D1 disclosed (evidence record `records/measurements/preregistered-studies/REC-2cb5d60494664529ab711816d589d1a4`, reader guide `docs/measurements/MEASUREMENT_2026-12-02_no-source-row-census-evidence-record-reader-guide.md`); the release-transfer census GVC-AM-NSR-TRANSFER-2612: its release selection T0 anchored 2026-12-02, the selected December 2026 `variant_summary` archive acquired 2026-12-03 and sealed in owner custody (section 10), its protocol T1 anchored 2026-12-04 (FreeTSA genTime 06:25:39 UTC; issue #88 comment 7403446567) and published by the second commit of the T1 delivery at `studies/GVC-AM-NSR-TRANSFER-2612/T1/` (protocol `GVC_T1_package_20261203/PROTOCOL.md`); executed 2026-12-05 under the execution authorization E0 `95fdd02a...` (FreeTSA genTime 12:05:46 UTC), attempt A1 completed and reconciled, result lock R0 `d3d68a92...` timestamped (genTime 14:05:01 UTC) and released: in the primary stratum every one of 29,229 `no_source_row` alleles has no canonical-transcript counterpart (C/N = 29,229/29,229; November 49,170/49,183), including 195 of 195 at targets elsewhere in the Run 15 ledger and 189 of 189 at previously unrepresented targets (section 10); its evidence record -- T0, E0, R0, the four anchor folders, the attempt's receipts, report.json, the reconciliation and entry-manifest results, the verification records and the independent recount, with one disposition for each of the 230 digests the four freezes name -- `records/measurements/preregistered-studies/REC-ccd9ee0fc88942ccbbaecdd01977989b`, reader guide `docs/measurements/MEASUREMENT_2026-12-05_transfer-T1-evidence-record-reader-guide.md`); 2C SIFT, PolyPhen-2 and CADD source qualification (from dbNSFP 5.4a, acquired 2026-11-18); 2D derived-feature semantics (epoch `gvc.features/3`); 2E qualification. 1D-1c.3 EVE identity and the 310-row population reconciliation; 1D-1c.4 enforced admission; 1D-1c.5 train-serve certification | AFTER |
 | 1D-1d canonical leakage-disjoint evaluation (components on the full identity graph before any eligibility projection) | AFTER 1D-1c |
 | 1D-2 the corrected strict baseline and the controlled comparisons (P, C, B, AF-free; source-shift; rare benign) | AFTER 1D-1d |
 
@@ -229,9 +229,60 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   stays recoverable from the projected AF with the other features, witnessed).
 - **Engineering, recorded.** DRIFT-SOURCE-KERNEL-HAS-NO-PRODUCTION-CALLER-1, SILENT-FALLBACKS-1, REPORT-PROVENANCE-ABSENT-1,
   WINDOWS-RSCRIPT-NOT-ON-PATH-1, SOURCE-SCANS-ENTER-IGNORED-DIRS-1, DATA-CENSUS-TOOL-1, INSTRUMENT-DIR-FD-AUDIT-EVENTS-1,
-  ESM2-REAL-MODE-FIXTURE-1, ESM2-LIVE-UNIPROT-DEFAULT-1, FRESHNESS-DRY-RUN-1, AGENT-LOGGING-IN-LIBRARY-1,
+  ESM2-REAL-MODE-FIXTURE-1, ESM2-LIVE-UNIPROT-DEFAULT-1, AGENT-LOGGING-IN-LIBRARY-1,
   CI-INSTALLS-DEV-RANGES-1, METRICORIGIN-1, TEARDOWN-1, the S4Vectors 0.50.1 known limitation (requalification triggers in
-  the predecessor archive).
+  the predecessor archive). FRESHNESS-DRY-RUN-1 was retired by AMS-M1 (next item).
+- **The data-freshness monitor can fail: AMS-M2 (2026-12-05; the owner's monitoring-obligation ruling of that day, which
+  directs reuse of the source monitor's separation and no new status vocabulary).** MEASURED at 674a58bc:
+  `scripts/run_data_freshness.py` returned 0 unconditionally (an agent that raised included), and the detector classified a
+  first observation as "changed"; the scheduled job's hosted runner starts with no state (the state file is ignored by git),
+  so all seven probeable sources were "changed" every week and the job was green. Now a first observation is its own status
+  and sends no DATA_UPDATED; the agent reports every source's classification; `monitoring/freshness_supervision.py` accounts for
+  each probeable source through the existing `source_monitor.monitor_supervisor` (one new shared reason,
+  `config.baseline_absent`); and the script exits with that supervisor's projection: 0 compared and unchanged, 1 a change
+  to review, 2 not qualified (unreachable, no baseline, a refused baseline file, an agent error, a missing or malformed
+  result). The sources the registry declares MANUAL are named in every report as not monitored. The owner's two
+  observations of 2026-12-05 (17:59Z, 30 seconds apart) then showed three probes that could not observe what they claimed:
+  ClinVar's fingerprint was the newest file NAME, the undated `clinvar_papu.vcf.gz` every week (measured in NCBI's listing:
+  `clinvar_20261129.vcf.gz` sorts before it), so no release could ever change it -- it is now the newest dated release
+  (`release_pattern`); AlphaFold (HTTP 404) and LOVD (HTTP 400) answered with an error both times, and gnomAD constraint probed
+  gnomad's own exome index -- the three are MANUAL until a probe of their own is measured; and an answered HTTP error is now
+  `response.http_status` (profile `data-freshness` r2), never `transport.unreachable`. The scheduled job compares the four
+  probed sources (ClinVar, AlphaMissense, gnomAD, ESM-2) with the reviewed `configs/data_freshness_baseline.json`; its
+  AlphaMissense value is the MD5 of the very bytes the F1, C0 and T0 freezes bind (SHA-256 0516cfd7...). As in the source
+  monitor, a change exits 1 and fails the run until findings reach a durable review queue; a new ClinVar release is reviewed
+  by advancing the baseline in a pull request. gnomAD release identity stays with `source_monitor.gnomad_release_check`; the
+  freshness gnomAD probe sees one object rewritten, never a new release. Not established: that an unchanged fingerprint means
+  unchanged content; that a baseline describes the data in use (monitoring is not source approval); the job's own
+  liveness; delivery of any finding.
+- **The agent layer: census AMS-M0 and containment AMS-M1 (2026-12-05; the owner's two authorizations of that day).**
+  The census of `agent_layer/` at 6641882d (27 findings, F01 to F27, each reproduced by an executable witness or read in
+  the code; record `CENSUS_2026-12-05_AMS-M0_agent-layer-defects_6641882d`, SHA-256 a2ae6fa4..., owner custody) is
+  contained for its two Critical and ten High findings, each by an inverted test in
+  `tests/unit/test_ams_m1_containment.py` that fails on 6641882d and passes after the repair: telemetry records what each
+  agent reported (F01); a failed pipeline or an unknown identifier exits non-zero (F02); a damaged state file raises and is
+  never overwritten (F04: it read as the default state, and the next write would have replaced every review item and the
+ScienceClaw ledger); every state write is one locked
+  read-modify-write (F05); the approval switch fails closed (F06); no retraining or CHECKPOINT_READY is reported that did not
+  happen (F10); dry runs consume no obligation (F11, which extends and retires FRESHNESS-DRY-RUN-1; F13 with it); message
+  payloads have contracts checked at send and at receipt (F12); a failed SHAP audit is reported as failed and keeps its request
+  (F14); cross-sample SHAP dispersion is recorded, not flagged (F15); the ClinVar header is read from the archive's first line
+  (F17); detectors report "unmeasured" instead of green without input (F20). Awaiting the owner's scientific review: a
+  run-to-run SHAP stability statistic, and the 42 of 51 expected high-importance names that are not model features (pinned by
+  the test). Open, registered from the census (its witnesses join the next agent-layer delivery): F03 (unresolved review
+  items do not stop an unattended run; an interactive refusal exits 0), F07 (three authorities name the state file; the
+  carried item and CONFIG-DEAD-PATHS-1), F08 (a DENY leaves a message that needs no approval actionable), F09 (the gate does
+  not verify the ledger's chain), F16 (a total literature fetch outage recorded as a completed scout; case-insensitive
+  patterns extract common words), F18 (the version monitor's "degraded" counts 3 of 8 targets), F19 (plan mode re-plans the
+  same candidates every run; a "python" candidate measures the running interpreter), F21 (drift baselines resolved against
+  the working directory; extends AGENT-ROOT-ANCHOR-1), F22 (an unknown urgency maps to green; latent), F23 (the Vast offer
+  normaliser reads memory bandwidth as video memory), F24 (four agents ignore the artifact root; provisioning writes
+  `docs/provisioning/` on every run; extends OUTPUT-ROOT-CONFLATION-1), F25 (logging configured in seven library modules;
+  extends AGENT-LOGGING-IN-LIBRARY-1), F26 (the correctness harness's determinism stage fits two random forests, not the
+  ensemble, and an unrunnable stage leaves it passed), F27 (documentation that contradicts the code: the AgentOps
+  agent's header says no run telemetry exists, the version monitor's header names it `literature_scout_agent.py` and it logs
+  and stores under that name, `run_agents.py` says "full: All four agents"; the AgentOps detector's header and the version
+  monitor's header-hash key were corrected with F01 and F17).
 - **Repaired at reliability set 1R (2026-11-24, tests/unit/test_conformal_reliability_1r.py).** COVERAGE-SILENT-COERCION-1,
   CALIBRATE-NULL-GENE-POOL-1, CALIBRATE-SILENT-ROW-DROP-1, RISK-CONTROL-CP-GRADED-ROUNDING-1, RISK-CONTROL-CP-DOCSTRING-1;
   each was measured on 2b55f06f first (docs/CHANGELOG.md, 2026-11-24).
@@ -478,6 +529,52 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   rehearsal's feasibility -- development evidence, not a result (the rehearsal used historical B as a stand-in December with the
   genome base set to REF); (3) after an authorized execution, the December measurements, by replaying the pinned source and
   custody inputs. 9,965 -> 9,973 collected (+8 / -0).
+- **2026-12-05 -- the agent-layer census AMS-M0 and the containment AMS-M1 (the owner's authorizations of 2026-12-05:
+  measurement only, then a narrow repair unit with one inverted test per Critical and High finding).** Recorded in section
+  6. The orchestrator's state file, which also holds the messages, is now read and written under one inter-process lock
+  (standard library: `fcntl` or `msvcrt` on a `<state>.lock` sidecar), a damaged file raises `StateCorruptionError`, and each
+  message subject has a payload contract (`PAYLOAD_SCHEMAS`). No source file outside `agent_layer/` and the AgentOps detector
+  changes; no model, feature, source or admission changes; no agent trains anything. 9,973 -> 10,009 collected (+37 / -1 by
+  node identity; the one removed identity is a renamed test).
+- **2026-12-05 -- the data-freshness monitor can fail (AMS-M2).** Recorded in section 6. Changes
+  `scripts/run_data_freshness.py`, the freshness detector and agent, one shared reason in `source_monitor/reason_catalog.py`
+  (no interpretation ingredient: the source monitor's bound files are unchanged), and the new
+  `monitoring/freshness_supervision.py`; the workflow file is unchanged except its comment in `source_monitor.yml`. No model,
+  feature, source, admission or deployment changes. 10,009 -> 10,049 collected (+47 / -7 by node identity; corrected 2026-12-05
+  from +41 / -1: six workflow-pin identities carry `source_monitor.yml` line numbers, which the comment moved).
+- **2026-12-05 -- T1 executed, locked and released (study GVC-AM-NSR-TRANSFER-2612; the owner's E0 of 2026-12-05).** E0
+  `95fdd02af4118553eae3192d33084c1b24eccb98d1cfd2c46398618c6e84a523` was timestamped at 12:05:46 UTC and verified
+  independently before any December row was read. Attempt A1 ran the adapter and genome steps on the owner's computer (CPython
+  3.14.6) and the frozen stages in the workspace (12:59:32 to 13:38:43 UTC); census implementations A and B wrote identical
+  records (3,433,567 each), the sharded reconciliation closed, and the entry manifest found nothing missing, relabelled or
+  unexpected. R0 `d3d68a924889eabe88bc75c8a955326d85877ebce37a605c9213181945994514` (118 outputs) was timestamped at 14:05:01
+  UTC (reply `776cebfb...`), verified independently (OpenSSL, `freeze_anchor.py`, a second implementation, eight negative
+  controls refused) and released. Result, under E0's interpretation rule (no threshold; reported regardless of direction):
+  primary stratum `absent_from_both` S 104,719, G 104,111, N 29,229, C 29,229 (C/N = 1/1); R4 extension cells reported
+  separately -- elsewhere in the Run 15 ledger 195 of 195, previously unrepresented 189 of 189; secondary stratum C/N
+  580,943/581,048; the replay control reproduces each of the 49,177 November alleles still present, with 0 selection or
+  witness disagreements. An independent recount from the released ledgers agrees exactly. The outputs are in owner custody
+  (retention pack manifest `fbfc7ad7...`, 135 members); the result document is
+  `RESULT_2026-12-05ca_T1-GVC-AM-NSR-TRANSFER-2612_A1-released` (owner custody). No score was read; scientific fitting and
+  aa.3 stay closed; Q-y1 stays open.
+- **2026-12-05 -- the T1 evidence record (the owner's ruling of 2026-12-05, 09:52 Eastern, on handoff 2026-12-05cb question 4).**
+  `records/measurements/preregistered-studies/REC-ccd9ee0fc88942ccbbaecdd01977989b/` under the new transfer profile
+  (`repository_records/preregistered_transfer.py`, schema `gvc.preregistered-transfer-record`, dispatched by
+  `preregistered_census.parse_study_record`): 95 published files; 281 objects (63 published here, 27 the T1 freeze under
+  `studies/`, 52 resolved in the F0/F1 or census record, 139 in owner custody by digest and size; none cited by digest alone:
+  the nine owner decision files were measured from the session's `<prefix>-decision.txt` attachments -- the owner names every
+  decision file `decision.txt` -- and the two executables from the paths E0 records, each SHA-256 verified first).
+  `verify` re-proves from a clone: the four tokens and their order (T0 2026-12-02T15:05:17Z < T1 2026-12-04T06:25:39Z < E0
+  12:05:46Z < R0 14:05:01Z), each freeze's commitment to the previous one, the start, completion and release receipts against
+  E0 and R0, every R0 output's digest and byte count, the reconciliation's 16 shard results, and 77 claims with their closures
+  and ratios (primary C/N 100.00000%; November C0 99.97357%, read from the census record). `StudyObject` gained one hook,
+  `_check_size` (the base rule unchanged). 10,049 -> 10,078 collected (+29 / -0).
+- **2026-12-05 -- the freshness probes observe what they claim; the reviewed baseline (the owner's freshness-baseline block,
+  17:59Z, reviewed).** Recorded in section 6. `monitoring/registry.py` (ClinVar's `release_pattern`; AlphaFold, LOVD and gnomAD
+  constraint MANUAL), the detector (`release_fingerprint`; an answered HTTP status kept), one shared reason
+  `response.http_status` (no interpretation ingredient: the source monitor's bound files are unchanged), the freshness profile
+  r1 -> r2, `configs/data_freshness_baseline.json` (new) and `data_freshness.yml` (`--baseline`). No model, feature, source,
+  admission or deployment changes. 10,078 -> 10,099 collected (+23 / -2 by node identity).
 - **2026-12-02 -- set bj: issue #27 the decision register, the set-ay replay record, C2 maintenance (owner decision of
   2026-12-02, file 9480b75a).** The 2026-12-01 instruction to close #27 after a clean run missed that the publisher's destination
   check requires #27 open; the owner kept #27 as the register (retitled, a standing notice, the label reserved; owner-run block

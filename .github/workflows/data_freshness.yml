@@ -28,9 +28,12 @@ jobs:
           # cron minimal -- the freshness agent needs no heavy ML deps.
           pip install numpy==2.4.4 pandas==2.3.3 pyarrow==23.0.1 scipy==1.17.1
           pip install -e .
-      - name: Run registry-driven freshness monitor (dry-run)
+      # --baseline (2026-12-05): the hosted runner starts with no state, so without the reviewed baseline every source is a
+      # first observation and the run exits 2 -- nothing compared. configs/data_freshness_baseline.json holds one reviewed
+      # fingerprint per probeable source; a change exits 1 (review required) until the baseline is advanced by a pull request.
+      - name: Run registry-driven freshness monitor (dry-run, against the reviewed baseline)
         run: |
-          PYTHONPATH=src python scripts/run_data_freshness.py
+          PYTHONPATH=src python scripts/run_data_freshness.py --baseline configs/data_freshness_baseline.json
       - name: Upload freshness report
         if: always()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f

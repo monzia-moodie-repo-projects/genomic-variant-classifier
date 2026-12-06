@@ -1,0 +1,17 @@
+{
+ "check": "gvc.t0.pre-anchor/1",
+ "t0_sha256": "064a579349bd22d1edda5c05960c48461de823d1ef8ca7184e63db15e6a3e3f7",
+ "t0_bytes": 13373,
+ "c0_sha256": "85889cf5c860e14ee7d826071a6d457f9963c60f3354223bd0bc546c75faf466",
+ "c0_tsr_sha256": "77b55fe6d150244ce2a0959cb21e940db19cdb7d501f5b3805c043264abeb05a",
+ "c0_anchor_files_verified": 17,
+ "package_files_verified": 10,
+ "custody_objects_verified": [
+  "clinvar_grch38_clean.parquet",
+  "meta_test.parquet",
+  "meta_train.parquet",
+  "meta_val.parquet"
+ ],
+ "python": "3.12.10",
+ "result": "PASSED"
+}
