@@ -253,18 +253,24 @@ Conformal prediction intervals (split conformal, Papadopoulos 2002) provide
 guaranteed marginal coverage at α ∈ {0.01, 0.05, 0.10, 0.20} calibrated on
 the validation split.
 
-> **Qualification, 2026-12-06 (set cd).** That guarantee holds for a new
-> observation exchangeable with the calibration UNITS. The historical
+> **Qualification and repair, 2026-12-06 (set cd).** That guarantee holds for a
+> new observation exchangeable with the calibration UNITS. The historical
 > calibration ranked variant ROWS while genes are the dependence unit, so it does
 > not establish coverage for a new gene: with two calibration genes of 100 rows
 > each it takes rank 181 of 200 rows where the gene-level rank, 3 of 2 genes,
-> admits no finite threshold (`CONFORMAL-CALIBRATION-UNIT-MISMATCH-1`, registered
-> in `docs/census/REGISTERED_DEFECTS_cd.json` with an executable witness). A
-> group-level guarantee uses the group as the unit
-> (`conformal/grouped.py`: assignment regions, the rank taken over groups). Every
-> conformal rank now comes from one authority under a declared alpha policy
-> (`conformal/rank_policy.py`: `decimal-micro-v1`; `legacy-binary64-v1` for the
-> explicit replay of a historical result), recorded beside the threshold.
+> admits no finite threshold (`CONFORMAL-CALIBRATION-UNIT-MISMATCH-1`). Repaired
+> under owner rulings 0f7f6db1 and 9e4b64f3: the row-ranked procedure is kept,
+> unchanged, as `row-historical-replay-v1` for a historical replay or a
+> forensic inspection only; a new calibration declares its biological grouping,
+> member identity, sampling target and method (`conformal/group_calibration.py`:
+> hierarchical conformal prediction for a uniformly chosen member of a new group,
+> a recorded random member as the comparator, the group maximum for every member,
+> the group fraction, and two distinct class targets) and reports the
+> row-weighted, group-member, group-all and group-fraction coverage of the issued
+> sets. Every conformal rank comes from one authority under a declared alpha
+> policy (`conformal/rank_policy.py`), recorded beside the threshold. No
+> historical figure is re-derived; real-data group coverage awaits the canonical
+> identity and readiness authorities.
 
 ---
 

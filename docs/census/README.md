@@ -250,19 +250,23 @@ entry point its witness exercises (`path::qualified name`; four are module-priva
 (`tests/unit/test_registered_defect_witnesses_ax.py`) follow the convention above: each passes while its defect exists, and
 the repair that fixes a defect removes its witness and its registration in the same change and adds the inverted test.
 
-## Set cd: registered defects with witnesses (owner rulings 8c4fbb16 and b90a0592, 2026-12-06)
+## Set cd: registered defects with witnesses (owner rulings 8c4fbb16, b90a0592, 0f7f6db1 and 9e4b64f3, 2026-12-06)
 
-`REGISTERED_DEFECTS_cd.json` (schema `gvc.registered-defects/1`) registers 12 open defects measured on main 42b30a91, each
-with an executable witness in `tests/unit/test_registered_defect_witnesses_cd.py` that passes while the defect exists: the
-operations heartbeat (AGENT-HEARTBEAT-NEWEST-TIMESTAMP-1), agent log times labelled Z but rendered in local time
-(AGENT-LOG-LOCALTIME-AS-UTC-1), four freshness-monitor defects (FRESHNESS-HTTP-STATUS-AS-FINGERPRINT-1,
-FRESHNESS-RESULT-OBSERVATION-BINDING-1, FRESHNESS-OBSERVATION-ACKNOWLEDGMENT-ORDER-1, FRESHNESS-CRASH-EXIT-COLLISION-1), the
-calibration unit (CONFORMAL-CALIBRATION-UNIT-MISMATCH-1), the fit authorization's identity graph
-(FIT-AUTHORIZATION-IDENTITY-GRAPH-BINDING-1), mutation after validation of risk evidence and of a loaded decision policy
-(RISK-EVIDENCE-POSTVALIDATION-MUTATION-1, an incomplete repair of RISK-DENOMINATOR-UNBOUND-1;
-DECISION-POLICY-POSTVALIDATION-MUTATION-1), the homogeneity scope of the Clopper-Pearson bound
-(RISK-BERNOULLI-HOMOGENEITY-SCOPE-1) and the legacy benchmark (BENCHMARK-LEGACY-CONTAINMENT-1). The register is
-cross-domain (agent layer, monitoring, conformal, population, evaluation), hence its own schema; `affects` uses the same
-`path::qualified name` grammar, plus `path::<module>` for code that runs at module scope. An integrity test refuses an
-identifier that another register already uses. The repairs belong to later sets (the agent layer and freshness to set ce),
-each removing its witness and registration and adding the inverted test.
+`REGISTERED_DEFECTS_cd.json` (schema `gvc.registered-defects/1`) registers 12 open defects, each with an executable witness in
+`tests/unit/test_registered_defect_witnesses_cd.py` that passes while the defect exists: the operations heartbeat
+(AGENT-HEARTBEAT-NEWEST-TIMESTAMP-1), agent log times labelled Z but rendered in local time (AGENT-LOG-LOCALTIME-AS-UTC-1),
+four freshness-monitor defects (FRESHNESS-HTTP-STATUS-AS-FINGERPRINT-1, FRESHNESS-RESULT-OBSERVATION-BINDING-1,
+FRESHNESS-OBSERVATION-ACKNOWLEDGMENT-ORDER-1, FRESHNESS-CRASH-EXIT-COLLISION-1), the fit authorization's identity graph
+(FIT-AUTHORIZATION-IDENTITY-GRAPH-BINDING-1), mutation after validation of a loaded decision policy
+(DECISION-POLICY-POSTVALIDATION-MUTATION-1), the homogeneity scope of the Clopper-Pearson bound
+(RISK-BERNOULLI-HOMOGENEITY-SCOPE-1), the legacy benchmark including its tracemalloc leak (BENCHMARK-LEGACY-CONTAINMENT-1),
+the dedicated conformal partition that no prediction role can carry (CALIBRATION-PARTITION-ROLE-BINDING-1) and metadata
+attached to predictions by position (PREDICTION-METADATA-POSITIONAL-BINDING-1). Two registrations were withdrawn within the
+set with their repairs, each witness removed and its inverted test added: CONFORMAL-CALIBRATION-UNIT-MISMATCH-1
+(`tests/unit/test_group_calibration_cd.py`) and RISK-EVIDENCE-POSTVALIDATION-MUTATION-1, which ruling 0f7f6db1 (section 29)
+replaced by reopening the existing identity RISK-DENOMINATOR-UNBOUND-1 as an incomplete repair, completed here
+(`tests/unit/test_conformal_policy_and_state_cd.py`); the set ax register's history of RISK-DENOMINATOR-UNBOUND-1 is unchanged.
+The register is cross-domain (agent layer, monitoring, conformal, population, evaluation, prediction artifacts), hence its
+own schema; `affects` uses the same `path::qualified name` grammar, plus `path::<module>` for code that runs at module scope.
+An integrity test refuses an identifier that another register already uses. The remaining repairs belong to later sets (the
+agent layer and freshness to set ce), each removing its witness and registration and adding the inverted test.

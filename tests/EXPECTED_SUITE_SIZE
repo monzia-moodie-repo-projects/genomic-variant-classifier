@@ -8744,4 +8744,23 @@
 #   region, one realization, the input boundary, the common-class output gone). tests/unit/test_conformal_package_exports.py +2
 #   (the new module rank_policy in its two parametrized checks). tests/conformal/test_grouped.py +1 / -1:
 #   test_predict_group_set_determinism became test_predict_region_determinism. (tests_drift/: unchanged, 22.)
-10164
+# 2026-12-06  SET CD (CONTINUED): APS TIE POLICIES AS INSTRUMENTS, TRANSACTIONAL FITS, IMMUTABLE RISK EVIDENCE, GROUP-AWARE
+#   CALIBRATION, TWO NEW REGISTRATIONS (owner rulings 0f7f6db1 and 9e4b64f3 of 2026-12-06) -- +66 / -3 (collected against
+#   10,164, by node identity). tests/unit/test_conformal_policy_and_state_cd.py +35 (new: the four policies' scores, block
+#   APS's masses, oracle pivotality of ordered and block APS and its failure for strict mass, the 11/15 counterexample, RAPS
+#   ranks per policy, eight refused RAPS parameter pairs, the owner's negative-lambda, NaN-threshold and broadcast witnesses
+#   inverted, six refused calibration-score vectors, transactional split, Mondrian and ordinal fits, three refused ordinal
+#   probability types, the shared ordinal validators, immutable and picklable risk evidence).
+#   tests/unit/test_group_calibration_cd.py +26 (new: the closure criteria of ruling 9e4b64f3, section 31: two genes of 100
+#   rows are two units; repeated members add no mass; the row rank only as a historical replay; the weighted kernel against
+#   an independent exact oracle (400 designs); HCP never wider than the maximum and beta 0 equal to it (300 designs);
+#   exact exchangeable orbits (256 worlds) for every guarantee; the class-target counterexample 10/11 versus 1/11; absent
+#   class universal; the recorded, outcome-independent selection; identity refusals; immutable thresholds; the coverage
+#   profile; the owner's missing-group and minimal-summary witnesses inverted; the training-conditional rank; the contract
+#   refusals; seven methods through the completed-run entry point; the immutable result; verified publication; the command).
+#   tests/unit/test_registered_defect_witnesses_cd.py +2 / -2 (new: CALIBRATION-PARTITION-ROLE-BINDING-1 and
+#   PREDICTION-METADATA-POSITIONAL-BINDING-1; removed with their repairs: the calibration-unit and risk-mutation witnesses).
+#   tests/unit/test_conformal_scores_cd.py +1 / -1 (the default test renamed for the stable default).
+#   tests/unit/test_conformal_package_exports.py +2 (the new module group_calibration in its two parametrized checks).
+#   (tests_drift/: unchanged, 22.)
+10227

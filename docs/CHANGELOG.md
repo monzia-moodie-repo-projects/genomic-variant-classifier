@@ -1,3 +1,44 @@
+## 2026-12-06 (code, tests, documentation) -- set cd continued: APS tie instruments, transactional fits, immutable risk evidence, group-aware calibration
+
+Owner rulings 0f7f6db1 (on evaluation ch: bounded means, APS ties, shared validators) and 9e4b64f3 (group-aware calibration
+and hierarchical prediction), the second answering the calibration-unit question of 10:43 Eastern. No model, feature,
+source, admission or deployment changes; no score was read; scientific fitting stays closed.
+
+- `conformal/scores.py`: APS tie policies are separately identified instruments: `stable-v1` (ordered, the conventional
+  default), `strict-v1` (a comparator; not oracle-pivotal: the ruling's 11/15 counterexample covers its two contexts 100 and
+  80 per cent, reproduced exactly), `block-v1` (H_y + u M_y, oracle-pivotal and tie-symmetric, a qualification candidate) and
+  `legacy`; RAPS ranks ordered, competition and end-of-block; RAPS refuses a negative or non-finite lambda and a k_reg that is
+  not a non-negative integer (MEASURED on 42b30a91: lam = -1 scored [[0.75, 0.25]] as [[-0.25, -1.0]]). MEASURED on numpy
+  2.4.4: np.argsort's default order differed from the stable order in 331 of 4,000 rows of four classes with ties.
+- `conformal/split.py`, `mondrian.py`, `ordinal.py`: conformal_quantile refuses a non-finite, non-real or multi-dimensional
+  score vector (MEASURED: [0.2, nan] gave a NaN threshold); fits are transactional (explicitly unfitted first, published
+  together); a Mondrian refit clears the unseen-group tally; an ordinal refit decides `degenerate_labels_` afresh (it stayed
+  True); ordinal probabilities are type-checked before conversion and share the prediction contract's row-sum tolerance and
+  the APS randomization validator; the ordinal report refuses a fractional tier.
+- `conformal/risk_control.py`: RISK-DENOMINATOR-UNBOUND-1 reopened as an incomplete repair and completed: `BinaryEvents` and
+  `BoundedLosses` are immutable after validation; copy and pickle rebuild through the validating constructor.
+- `conformal/group_calibration.py` (new) and `conformal/calibrate.py` (CONFORMAL-CALIBRATION-UNIT-MISMATCH-1 repaired): a
+  `CalibrationContract` declares grouping, member identity, sampling target and method; methods `group-hcp-member-v1`
+  (preferred for a uniformly chosen member of a new group), `group-random-member-v1` (recorded, outcome-independent selection;
+  the comparator), `group-max-v1`, `group-fraction-v1`, `group-class-bearing-hcp-v1`, `group-member-conditional-class-cap-v1`
+  and `group-random-member-mondrian-v1`; exact masses by group-size bucket, no row rank beside an HCP threshold; the row
+  procedure kept as `row-historical-replay-v1` (historical replay and forensic inspection only); groups joined by
+  `source_observation_id`; the coverage profile of the issued sets (row-weighted, group-member, group-all, group-fraction);
+  each class result names its calibrated target. 2,100 random designs agree with the owner's reference. `CalibrationResult`
+  is immutable with a record digest; publication is atomic with a completion manifest written last; `read_calibration_summary`
+  verifies it (the owner's minimal asserted-bound witness is refused); `read_historical_calibration_summary` reads schema /2
+  unauthenticated; `scripts/run_conformal_calibration.py` takes the contract flags.
+- `conformal/coverage.py`: `group_coverage_disjoint` refuses a missing group identity (MEASURED: it dropped the row and
+  reported 1.0).
+- Registered (`docs/census/REGISTERED_DEFECTS_cd.json`, twelve open): CALIBRATION-PARTITION-ROLE-BINDING-1 and
+  PREDICTION-METADATA-POSITIONAL-BINDING-1; BENCHMARK-LEGACY-CONTAINMENT-1 also witnesses the tracemalloc leak. Withdrawn
+  with their repairs: CONFORMAL-CALIBRATION-UNIT-MISMATCH-1 and RISK-EVIDENCE-POSTVALIDATION-MUTATION-1 (the latter an
+  identifier the ruling replaced by reopening RISK-DENOMINATOR-UNBOUND-1).
+- `docs/standards/STATISTICAL_INFERENCE_POLICY.md`: the log-linear Hoeffding-Bentkus form preferred, the convex-tail
+  envelope a qualification candidate, the relative-entropy interval a numerically inverted reference, endpoint certification
+  mandatory, `BOUND_VERSIONS` dimensions; the group-calibration and APS policies; adopted refinements and approved research.
+  `METHODS.md` section 4; `docs/ROADMAP.md` v24 entries; tests +66 / -3 by node identity (10,164 -> 10,227); README badge.
+
 ## 2026-12-06 (code, tests, documentation) -- set cd: claims independence, twelve registered defects, the conformal rank authority, grouped regions, the score boundary
 
 Owner rulings 8c4fbb16 (on evaluation cf) and b90a0592 (on evaluation cg and the integrated reassessment), and the owner's
@@ -30,7 +71,7 @@ interval; question 2: APS ties, choice (c)). No model, feature, source, admissio
   `predict_group_set` removed.
 - `conformal/scores.py`: rows must sum to one within `prediction_contract._ROW_SUM_ATOL` (CONFORMAL-PROBABILITY-SIMPLEX-1;
   `[0.8, 0.8]` passed); a supplied APS randomization is one value in [0, 1] per row; APS tie policies `legacy`, `stable-v1`
-  and `strict-v1` (CONFORMAL-APS-TIE-ORDER-1; the successor and default; bit-identical without ties). Ordinal labels are
+  and `strict-v1` (CONFORMAL-APS-TIE-ORDER-1; bit-identical without ties; the default became `stable-v1` under ruling 0f7f6db1). Ordinal labels are
   never truncated.
 - `METHODS.md`: section 1.3 corrected (the historical split grouped gene-symbol strings; 327 of Run 15's 16,964 split
   components span partitions; the three Run 15 claims INVALIDATED_EVALUATION); section 4 qualified (the calibration unit).
