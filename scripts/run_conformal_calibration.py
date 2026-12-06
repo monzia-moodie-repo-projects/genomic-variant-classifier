@@ -15,12 +15,21 @@ Set ax (2026-11-30, owner rulings 410b9765 and 3bebb5f6). Two separate requests,
 decimal text with one to six places under decimal-micro-v1 (the default), or, with `--rank-policy legacy-binary64-v1`,
 the historical binary64 evaluation, for an explicit historical replay only.
 
+THE CALIBRATION UNIT (set cd, CONFORMAL-CALIBRATION-UNIT-MISMATCH-1, owner rulings 0f7f6db1 and 9e4b64f3). Only a
+historical replay runs the row-ranked procedure. Every other purpose declares a group contract, with no default:
+`--grouping`, `--member-identity`, `--sampling-target` and `--group-method` (plus `--beta` for group-fraction-v1,
+`--selection-seed` for a random-member method, and optionally `--class-method` with `--class-target`), and the group
+membership as a JSON object {source_observation_id: group} in `--group-manifest`.
+
 AUROC is printed as descriptive; it is not a gate. The Markdown is rendered from the JSON text written, and the console
 lines are printed from that same written JSON, so the console, the JSON and the Markdown report the same numbers.
 
 Examples:
   python scripts/run_conformal_calibration.py --run-dir outputs/run16/full --role val \
-      --purpose method_development --alpha 0.1 --cal-frac 0.5 --seed 42 --outdir outputs/conformal_run16_val
+      --purpose method_development --alpha 0.1 --cal-frac 0.5 --seed 42 \
+      --grouping canonical_component --member-identity source_observation \
+      --sampling-target new_group_uniform_member --group-method group-hcp-member-v1 \
+      --group-manifest outputs/run16/component_manifest.json --outdir outputs/conformal_run16_val
 
   python scripts/run_conformal_calibration.py --run-dir outputs/run16/full --role test \
       --purpose historical_replay --replay-of "conformal demo 2026-05" --outdir outputs/conformal_run16_replay
@@ -53,6 +62,8 @@ except ImportError:
     from genomic_variant_classifier.prediction_contract import ContractError
 
 SCIENTIFIC_ONLY = ("role", "purpose", "replay_of", "exposure_record")
+CONTRACT = ("grouping", "member_identity", "sampling_target", "group_method", "beta", "selection_seed", "class_method",
+            "class_target", "group_manifest")
 FORENSIC_ONLY = ("score_col", "label_col", "group_col", "stratum_col", "scope")
 
 
@@ -78,20 +89,40 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--small-group-rule", choices=("pooled_fallback", "classwise"), default="pooled_fallback")
     ap.add_argument("--min-group", type=int, default=50)
+    ap.add_argument("--grouping", choices=CAL.GROUPINGS, help="group contract: what the group identities are")
+    ap.add_argument("--member-identity", help="group contract: the member identity (source_observation)")
+    ap.add_argument("--sampling-target", help="group contract: the coverage target the method serves")
+    ap.add_argument("--group-method", help="group contract: the group calibration method")
+    ap.add_argument("--beta", help="group contract: tolerated uncovered fraction (group-fraction-v1 only)")
+    ap.add_argument("--selection-seed", type=int, help="group contract: random-member selection seed")
+    ap.add_argument("--class-method", help="group contract: an optional class method")
+    ap.add_argument("--class-target", help="group contract: the class method's target")
+    ap.add_argument("--group-manifest", help="JSON object {source_observation_id: group}")
     ap.add_argument("--outdir", required=True)
     return ap
 
 
 def _console(doc: dict) -> None:
-    split = doc["split_conformal"]
-    c = split["coverage"]
     print(f"AUROC (descriptive): {CAL._f(doc['auroc'])} -- {doc['auroc_use']}")
-    print(f"Split conformal: threshold {CAL._f(split['threshold'])} ({split['state']}); marginal coverage "
-          f"{CAL._f(c['marginal_coverage'])} (target {CAL._f(c['target'])})")
-    for r in doc["mondrian"]["per_class"]:
-        print(f"Mondrian class {r['target_class']}: {r['threshold_kind']} (source {r['threshold_source']}, "
-              f"{r['eligible_calibration_units']} calibration units); coverage {CAL._f(r['observed_coverage'])} "
-              f"on {r['evaluation_support']}")
+    if doc.get("procedure") == CAL.GROUP_PROCEDURE:
+        th = doc["group_conformal"]["threshold"]
+        prof = doc["group_conformal"]["evaluation"]["coverage_profile"]
+        print(f"Group calibration ({th['method']}, target {th['sampling_target']}): threshold "
+              f"{CAL._f(th['threshold'])} ({th['state']}); required mass {th['target_mass_exact']} of finite mass "
+              f"{th['finite_mass_exact']} over {th['contributing_groups']} groups")
+        print(f"Coverage: row-weighted {CAL._exact(prof['row_weighted'])}; group-member {CAL._exact(prof['group_member'])}"
+              f"; group-all {CAL._exact(prof['group_all'])}")
+        for r in doc["class_conformal"]["per_class"]:
+            print(f"Class {r['target_class']}: {r['statement']}")
+    else:
+        split = doc["split_conformal"]
+        c = split["coverage"]
+        print(f"Split conformal (row-historical-replay-v1): threshold {CAL._f(split['threshold'])} ({split['state']}); "
+              f"marginal coverage {CAL._f(c['marginal_coverage'])} (target {CAL._f(c['target'])})")
+        for r in doc["mondrian"]["per_class"]:
+            print(f"Mondrian class {r['target_class']}: {r['threshold_kind']} (source {r['threshold_source']}, "
+                  f"{r['eligible_calibration_units']} calibration units); coverage {CAL._f(r['observed_coverage'])} "
+                  f"on {r['evaluation_support']}")
     print(f"{doc['disclaimer']}.")
 
 
@@ -101,7 +132,8 @@ def main(argv=None) -> int:
         print(f"REFUSED: unbound_scientific_input: {a.substrate} is not scientific input; a forensic inspection is "
               "requested explicitly with --inspect-unbound and --scope")
         return 2
-    misplaced = [n for n in (FORENSIC_ONLY if a.run_dir else SCIENTIFIC_ONLY) if getattr(a, n) is not None]
+    misplaced = [n for n in ((FORENSIC_ONLY + (CONTRACT if a.purpose == "historical_replay" else ())) if a.run_dir
+                             else SCIENTIFIC_ONLY + CONTRACT) if getattr(a, n) is not None]
     if misplaced:
         print(f"REFUSED: argument_not_applicable: {['--' + n.replace('_', '-') for n in misplaced]} do not apply to "
               f"{'--run-dir' if a.run_dir else '--inspect-unbound'}")
@@ -117,9 +149,18 @@ def main(argv=None) -> int:
         if a.run_dir:
             exposure = (None if a.exposure_record is None
                         else CAL.SplitExposureRecord.from_json_bytes(Path(a.exposure_record).read_bytes()))
+            contract = groups = None
+            if a.purpose != "historical_replay":
+                contract = CAL.CalibrationContract(a.grouping, a.member_identity, a.sampling_target, a.group_method,
+                                                   a.beta, a.selection_seed, a.class_method, a.class_target)
+                if a.group_manifest is None:
+                    print("REFUSED: group_manifest_required: --group-manifest names the {source_observation_id: group} "
+                          "JSON object")
+                    return 2
+                groups = json.loads(Path(a.group_manifest).read_text(encoding="utf-8"))
             print(f"Calibrating the {a.role} split of {a.run_dir} for {a.purpose} ...")
             res = CAL.calibrate_completed_run(a.run_dir, role=a.role, purpose=a.purpose, replay_of=a.replay_of,
-                                              exposure=exposure, method=method)
+                                              exposure=exposure, method=method, contract=contract, groups=groups)
             json_path, md_path = CAL.write_calibration_result(res, a.outdir)
         else:
             if None in (a.score_col, a.label_col, a.group_col):

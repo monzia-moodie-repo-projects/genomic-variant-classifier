@@ -142,7 +142,10 @@ def test_the_reader_names_the_policy_of_a_historical_document(tmp_path):
            "method": {"alpha": 0.1}}
     path = tmp_path / "s.json"
     path.write_text(json.dumps(doc), encoding="utf-8")
-    assert CAL.read_calibration_summary(path) == doc                           # returned as read
+    assert CAL.read_historical_calibration_summary(path) == doc                # returned as read, unauthenticated
+    with pytest.raises(CAL.CalibrationRefused) as exc:
+        CAL.read_calibration_summary(path)                                     # never scientific evidence by itself
+    assert exc.value.code == "historical_document"
     assert CAL._alpha_policy_text(doc).startswith("legacy-binary64-v1 (schema gvc.conformal-calibration/2")
     for schema in ("gvc.conformal-forensic-inspection/1", "gvc.conformal-forensic-inspection/2"):
         path.write_text(json.dumps({**doc, "schema": schema}), encoding="utf-8")

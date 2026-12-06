@@ -54,7 +54,7 @@ def test_the_register_is_well_formed_and_every_entry_point_exists():
     assert reg["schema"] == "gvc.registered-defects/1" and reg["author"] == "Monzia Moodie"
     defects = reg["registered_defects"]
     ids = [d["id"] for d in defects]
-    assert len(ids) == len(set(ids)) == 11
+    assert len(ids) == len(set(ids)) == 10
     for d in defects:
         assert set(d) == {"id", "statement", "affects"} and d["statement"].strip()
         assert d["affects"] and len(set(d["affects"])) == len(d["affects"])
@@ -231,25 +231,6 @@ def test_witness_freshness_crash_exit_collision_1(tmp_path):
 
 
 # ========================================================================================================== conformal
-def test_witness_conformal_calibration_unit_mismatch_1():
-    _registered("CONFORMAL-CALIBRATION-UNIT-MISMATCH-1")
-    from genomic_variant_classifier.conformal import calibrate as C
-    names = np.array([f"GENE{i}" for i in range(100)])
-    mask = C._gene_disjoint_mask(names, 0.5, 42)
-    g1, g2 = names[mask][:2]
-    g3 = names[~mask][0]
-    genes = np.repeat([g1, g2, g3], 100)
-    y = np.tile([0, 1], 150).astype(np.int64)
-    s = np.repeat([0.1, 0.2, 0.8], 100)                       # every row of a gene shares its true-label score
-    p = np.column_stack([np.where(y == 0, 1 - s, s), np.where(y == 1, 1 - s, s)])
-    out = C._procedure(p, y, genes, None, None, C.CalibrationMethod(alpha=0.1, cal_frac=0.5, seed=42))
-    split = out["split"]
-    assert split["n_cal"] == 200 and split["rank"] == 181 and split["rank_of"] == "calibration_half"
-    assert split["threshold"] == 0.19999999999999996 < 0.8   # the evaluation gene is never covered
-    assert split["coverage"]["marginal_coverage"] == 0.0
-    # with the gene as the exchangeable unit: rank ceil(3 x 0.9) = 3 of 2 genes, no finite threshold
-
-
 # ======================================================================================================= population
 def test_witness_fit_authorization_identity_graph_binding_1():
     _registered("FIT-AUTHORIZATION-IDENTITY-GRAPH-BINDING-1")

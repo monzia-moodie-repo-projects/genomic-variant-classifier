@@ -57,6 +57,26 @@ the alpha policy, and the split threshold's `rank` is the rank the fitted classi
 the same object that produced the threshold. A schema /2 document predates the policy: its alpha was evaluated in binary64
 (legacy-binary64-v1), and the reader says so.
 
+THE CALIBRATION UNIT (set cd, CONFORMAL-CALIBRATION-UNIT-MISMATCH-1, owner rulings 0f7f6db1 section 30 and 9e4b64f3).
+The row-ranked procedure above ranked calibration ROWS although genes are the dependence unit: two genes of 100 rows
+sharing one score took rank 181 of 200 and covered a new gene with probability 2/3. It is kept, unchanged, as the
+procedure 'row-historical-replay-v1', for a historical replay (purpose historical_replay) and for the noncertifying
+forensic inspection only. Every other purpose requires a CalibrationContract that declares, separately, the biological
+grouping, the member identity, the sampling target and the group method (conformal/group_calibration.py: HCP, random
+member, group maximum, group fraction, and the two class targets), with no default. Group membership is taken from a
+mapping joined by source_observation_id (exact universe, digest recorded), never from the writer's positionally attached
+gene_symbol column. The result reports the exact calibration masses (no row rank beside an HCP threshold) and four
+coverage estimands of the issued regions on the evaluation half: row-weighted, group-member, group-all and, when beta is
+declared, group-fraction; class-conditional results name the target they were calibrated for, or say that none was.
+
+THE RESULT AND ITS PUBLICATION (set cd, ruling 9e4b64f3, sections 3.3 and 17). A CalibrationResult holds its document as
+canonical JSON text with a record digest and cannot be changed (every accessor returns a fresh copy). The writer publishes
+the JSON and the Markdown atomically (temporary file, then os.replace) and a completion manifest LAST, naming both files'
+SHA-256 and the record digest; it refuses to overwrite a completed publication. read_calibration_summary returns a current
+document only when the completion manifest, both digests, the record digest and the document's structure all verify: a
+minimal document asserting {"substrate": {"bound": true}} is refused. Historical documents are read, unauthenticated and
+labelled so, by read_historical_calibration_summary.
+
 Every artefact keeps the label 'pre-correction, methodological only, not clinically final'.
 """
 from __future__ import annotations
@@ -66,7 +86,9 @@ import io
 import json
 import logging
 import math
+import os
 from dataclasses import asdict, dataclass
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -74,8 +96,10 @@ import numpy as np
 import pandas as pd
 
 from . import coverage as _cov
+from . import group_calibration as GC
 from .mondrian import MondrianConformalClassifier
 from .rank_policy import LEGACY_BINARY64_V1, as_alpha
+from .scores import lac_scores_all
 from .split import SplitConformalClassifier
 from ..data.splits import _gene_hash
 from ..evaluation.metrics import auroc as _auroc
@@ -88,7 +112,8 @@ __all__ = [
     "DISCLAIMER", "SCIENTIFIC_SCHEMA", "FORENSIC_SCHEMA", "PURPOSES", "CalibrationRefused", "CalibrationMethod",
     "SplitExposureRecord", "CalibrationResult", "ForensicColumns", "ForensicCalibration", "calibrate",
     "calibrate_completed_run", "inspect_unbound_substrate", "write_calibration_result", "write_forensic_inspection",
-    "read_calibration_summary", "render_calibration_markdown", "render_forensic_markdown",
+    "read_calibration_summary", "render_calibration_markdown", "render_forensic_markdown", "CalibrationContract",
+    "read_historical_calibration_summary", "GROUPINGS", "COMPLETION_JSON", "ROW_PROCEDURE", "GROUP_PROCEDURE",
 ]
 
 DISCLAIMER = "pre-correction, methodological only, not clinically final"
@@ -99,6 +124,13 @@ HISTORICAL_SCIENTIFIC_SCHEMAS = {"gvc.conformal-calibration/2": LEGACY_BINARY64_
 #: every forensic schema, current and historical: each is refused by the scientific reader as forensic
 FORENSIC_SCHEMAS = frozenset({FORENSIC_SCHEMA, "gvc.conformal-forensic-inspection/1"})
 SUMMARY_JSON, REPORT_MD = "conformal_calibration_summary.json", "conformal_calibration_report.md"
+COMPLETION_JSON = "conformal_calibration_complete.json"
+COMPLETION_SCHEMA = "gvc.conformal-calibration-completion/1"
+ROW_PROCEDURE = GC.ROW_HISTORICAL
+GROUP_PROCEDURE = "group"
+#: what a declared group identity denotes; the claim is about a new group of that kind (ruling 9e4b64f3, section 18)
+GROUPINGS = ("gene_symbol", "canonical_component", "declared_group")
+MEMBER_IDENTITIES = ("source_observation",)
 FORENSIC_JSON, FORENSIC_MD = "conformal_forensic_inspection.json", "conformal_forensic_inspection.md"
 AUROC_USE = "descriptive only: it neither establishes nor refutes score-label alignment (ruling 3bebb5f6, section 3)"
 SUBDIVISION = ("calibration and evaluation halves disjoint by gene symbol (canonical gene hash); not component "
@@ -185,6 +217,71 @@ class CalibrationMethod:
 
 
 @dataclass(frozen=True)
+class CalibrationContract:
+    """The declared group-calibration contract (ruling 9e4b64f3, section 20): the biological grouping, the member identity,
+    the sampling target and the method, each declared and checked against the others; no field has a default.
+
+    grouping          one of GROUPINGS: what the joined group identities are (a gene symbol is not a canonical component)
+    member_identity   'source_observation' (one prediction unit per source observation in the split)
+    sampling_target   group_calibration.METHOD_TARGET[method]; declared, so a mismatch is refused, not inferred
+    method            a group method (group-hcp-member-v1, group-random-member-v1, group-max-v1, group-fraction-v1)
+    beta              decimal text, required by group-fraction-v1 only
+    selection_seed    required by the random-member methods only; declared before the outcomes are seen
+    class_method      optional: a class method, run for every class of the axis; None reports per-class coverage as
+                      descriptive with no class-conditional guarantee
+    class_target      group_calibration.METHOD_TARGET[class_method], declared with it
+    """
+
+    grouping: str
+    member_identity: str
+    sampling_target: str
+    method: str
+    beta: str | None
+    selection_seed: int | None
+    class_method: str | None
+    class_target: str | None
+
+    def __post_init__(self) -> None:
+        def refuse(detail: str):
+            raise CalibrationRefused("invalid_contract", detail)
+        if self.grouping not in GROUPINGS:
+            refuse(f"grouping must be one of {GROUPINGS}; got {self.grouping!r}")
+        if self.member_identity not in MEMBER_IDENTITIES:
+            refuse(f"member_identity must be one of {MEMBER_IDENTITIES}; got {self.member_identity!r}")
+        if self.method not in GC.METHODS or self.method in GC.CLASS_METHODS:
+            refuse(f"method must be a group method {tuple(m for m in GC.METHODS if m not in GC.CLASS_METHODS)}; "
+                   f"got {self.method!r}")
+        if self.sampling_target != GC.METHOD_TARGET[self.method]:
+            refuse(f"{self.method} serves {GC.METHOD_TARGET[self.method]!r}, not {self.sampling_target!r}")
+        if (self.method == GC.FRACTION) != (self.beta is not None):
+            refuse("beta is declared for group-fraction-v1 and only for it")
+        if self.beta is not None:
+            try:
+                GC.exact_beta(self.beta)
+            except ValueError as exc:
+                refuse(str(exc))
+        randomized = self.method == GC.RANDOM_MEMBER or self.class_method == GC.RANDOM_MEMBER_CLASS
+        if randomized != (self.selection_seed is not None):
+            refuse("selection_seed is declared for the random-member methods and only for them")
+        if self.selection_seed is not None and (not _plain_int(self.selection_seed) or self.selection_seed < 0):
+            refuse(f"selection_seed must be a non-negative integer; got {self.selection_seed!r}")
+        if (self.class_method is None) != (self.class_target is None):
+            refuse("class_method and class_target are declared together")
+        if self.class_method is not None:
+            if self.class_method not in GC.CLASS_METHODS:
+                refuse(f"class_method must be one of {GC.CLASS_METHODS}; got {self.class_method!r}")
+            if self.class_target != GC.METHOD_TARGET[self.class_method]:
+                refuse(f"{self.class_method} serves {GC.METHOD_TARGET[self.class_method]!r}, not {self.class_target!r}")
+
+    def record(self) -> dict:
+        return {"grouping": self.grouping, "member_identity": self.member_identity,
+                "sampling_target": self.sampling_target, "method": self.method, "beta": self.beta,
+                "selection_seed": self.selection_seed, "selection_policy": (GC.SELECTION_POLICY if self.selection_seed
+                                                                            is not None else None),
+                "class_method": self.class_method, "class_target": self.class_target}
+
+
+@dataclass(frozen=True)
 class SplitExposureRecord:
     """What a final held-out claim rests on: the preserved split (its split and rows digests), where its evaluation
     population is preserved, and every previous exposure of it. Checked against the bound split, independently of the
@@ -229,21 +326,48 @@ class SplitExposureRecord:
                 "preserved_population": self.preserved_population, "prior_exposures": list(self.prior_exposures)}
 
 
-@dataclass(frozen=True)
 class CalibrationResult:
-    """A scientific calibration result. Only calibrate_completed_run constructs one; write_calibration_result writes
-    nothing else."""
+    """A scientific calibration result, immutable: the document is held as canonical JSON text with its record digest,
+    and every accessor returns a fresh copy (ruling 9e4b64f3, section 17: a frozen dataclass holding dictionaries left the
+    nested content mutable). Only calibrate_completed_run constructs one; write_calibration_result writes nothing else."""
 
-    substrate: dict
-    use: dict
-    method: dict
-    rows: dict
-    auroc: float | None
-    split_conformal: dict
-    mondrian: dict
-    auroc_use: str = AUROC_USE
-    disclaimer: str = DISCLAIMER
-    schema: str = SCIENTIFIC_SCHEMA
+    __slots__ = ("_text",)
+
+    def __init__(self, document: dict):
+        body = {k: v for k, v in _jsonable(document).items() if k != "record_sha256"}
+        if body.get("schema") != SCIENTIFIC_SCHEMA or body.get("procedure") not in (ROW_PROCEDURE, GROUP_PROCEDURE):
+            raise CalibrationRefused("not_a_scientific_result", "a current scientific document with a declared procedure "
+                                                                "is required")
+        doc = {**body, "record_sha256": _record_digest(body)}
+        object.__setattr__(self, "_text", json.dumps(doc, indent=2, allow_nan=False))
+
+    def __setattr__(self, name, value):
+        raise AttributeError("a CalibrationResult is immutable")
+
+    def __delattr__(self, name):
+        raise AttributeError("a CalibrationResult is immutable")
+
+    def to_dict(self) -> dict:
+        return json.loads(self._text)
+
+    def _section(self, key: str):
+        return self.to_dict().get(key)
+
+    schema = property(lambda self: self._section("schema"))
+    procedure = property(lambda self: self._section("procedure"))
+    substrate = property(lambda self: self._section("substrate"))
+    use = property(lambda self: self._section("use"))
+    method = property(lambda self: self._section("method"))
+    contract = property(lambda self: self._section("contract"))
+    rows = property(lambda self: self._section("rows"))
+    auroc = property(lambda self: self._section("auroc"))
+    split_conformal = property(lambda self: self._section("split_conformal"))
+    mondrian = property(lambda self: self._section("mondrian"))
+    group_conformal = property(lambda self: self._section("group_conformal"))
+    class_conformal = property(lambda self: self._section("class_conformal"))
+    record_sha256 = property(lambda self: self._section("record_sha256"))
+    auroc_use = property(lambda self: self._section("auroc_use"))
+    disclaimer = property(lambda self: self._section("disclaimer"))
 
     @property
     def n_total(self) -> int:
@@ -259,14 +383,20 @@ class CalibrationResult:
 
     @property
     def q_hat_lac(self) -> float | None:
+        """The row replay's split threshold; a group result's threshold is group_conformal['threshold']['threshold']."""
+        if self.procedure != ROW_PROCEDURE:
+            raise CalibrationRefused("not_a_row_replay", "a group result has no row-ranked split threshold")
         return self.split_conformal["threshold"]
 
     @property
     def coverage(self) -> dict:
+        if self.procedure != ROW_PROCEDURE:
+            return self.group_conformal["evaluation"]
         return self.split_conformal["coverage"]
 
-    def to_dict(self) -> dict:
-        return _jsonable(asdict(self))
+
+def _record_digest(body: dict) -> str:
+    return canonical_digest(SCIENTIFIC_SCHEMA + "#record", body)
 
 
 @dataclass(frozen=True)
@@ -420,6 +550,78 @@ def _procedure(P: np.ndarray, y: np.ndarray, genes: np.ndarray, strata: np.ndarr
     return {"cal": cal, "split": split, "mondrian": mondrian}
 
 
+def _group_sets(P: np.ndarray, threshold: "GC.GroupThreshold") -> np.ndarray:
+    """The issued LAC prediction sets of a group threshold: a class is in the set when its score passes the threshold."""
+    return threshold.includes(lac_scores_all(P))
+
+
+def _group_procedure(P: np.ndarray, y: np.ndarray, groups: np.ndarray, obs: np.ndarray, method: CalibrationMethod,
+                     contract: CalibrationContract) -> dict:
+    """The group-aware procedure: subdivide by group identity, calibrate the declared method on the calibration half,
+    issue LAC sets on the evaluation half and report the coverage estimands of those issued sets."""
+    cal = _gene_disjoint_mask(groups, method.cal_frac, method.seed)
+    ev = ~cal
+    if not cal.any() or not ev.any():
+        raise CalibrationRefused("empty_subdivision", "the group-disjoint subdivision left one half empty; "
+                                                      "change cal_frac or seed")
+    if set(groups[cal]) & set(groups[ev]):
+        raise RuntimeError("group-disjoint invariant violated: group(s) in both halves")
+    idx_cal = np.flatnonzero(cal)
+    true_scores = 1.0 - P[idx_cal, y[idx_cal]]
+    try:
+        frame = GC.GroupFrame.build(true_scores, y[cal], groups[cal], obs[cal], (0, 1))
+        selection = (None if contract.selection_seed is None
+                     else GC.select_members(frame, seed=int(contract.selection_seed)))
+        threshold = GC.calibrate_groups(frame, method=contract.method, alpha=method.alpha_policy,
+                                        beta=contract.beta,
+                                        selection=selection if contract.method == GC.RANDOM_MEMBER else None)
+    except ValueError as exc:
+        raise CalibrationRefused("invalid_group_frame", str(exc)) from exc
+    P_ev, y_ev, g_ev = P[ev], y[ev], groups[ev]
+    sets = _group_sets(P_ev, threshold)
+    covered = sets[np.arange(len(y_ev)), y_ev]
+    sizes = sets.sum(axis=1)
+    by_group: dict = {}
+    for gname, size in zip(g_ev.tolist(), sizes.tolist()):
+        by_group.setdefault(gname, []).append(size)
+    evaluation = {
+        "coverage_profile": GC.coverage_profile(covered, g_ev, beta=contract.beta),
+        "set_size_row_weighted": _cov.set_size_summary(sets),
+        "abstention_row_weighted": _cov.abstention_rates(sets),
+        "mean_set_size_group_balanced": float(np.mean([np.mean(v) for v in by_group.values()])),
+        "issued_from": "the evaluation half's LAC sets under the calibrated threshold (one realization, recorded)",
+    }
+    per_class = []
+    for k in (0, 1):
+        k_cov = GC.class_coverage(covered, y_ev, g_ev, k)
+        entry = {"target_class": k, "calibrated_target": None, "class_threshold": None,
+                 "coverage_of_marginal_sets": k_cov,
+                 "statement": "descriptive: no class-conditional coverage is established for this class"}
+        if contract.class_method is not None:
+            try:
+                kt = GC.calibrate_groups(frame, method=contract.class_method, alpha=method.alpha_policy, class_id=k,
+                                         selection=selection if contract.class_method == GC.RANDOM_MEMBER_CLASS else None)
+            except ValueError as exc:
+                raise CalibrationRefused("invalid_group_frame", str(exc)) from exc
+            k_sets = _group_sets(P_ev, kt)
+            k_covered = k_sets[np.arange(len(y_ev)), y_ev]
+            measured = GC.class_coverage(k_covered, y_ev, g_ev, k)
+            key = "class_bearing" if contract.class_method == GC.CLASS_BEARING else "member_conditional"
+            entry.update(calibrated_target=kt.sampling_target, class_threshold=kt.record(),
+                         coverage_of_class_sets=measured, guarantee_applies_to=key,
+                         statement=(f"the class-{k} threshold targets {kt.sampling_target}; the other class estimand "
+                                    "reported beside it is not established by it"))
+        per_class.append(entry)
+    return {"cal": cal,
+            "group_conformal": {"threshold": threshold.record(),
+                                "selection": (None if selection is None else
+                                              {"seed": selection.seed, "sha256": selection.sha256,
+                                               "groups": len(selection.pairs), "policy": GC.SELECTION_POLICY}),
+                                "evaluation": evaluation},
+            "class_conformal": {"class_method": contract.class_method, "class_target": contract.class_target,
+                                "per_class": per_class}}
+
+
 def _auroc_descriptive(y: np.ndarray, p: np.ndarray) -> float | None:
     value = _auroc(y, p)
     return None if math.isnan(value) else float(value)
@@ -498,8 +700,11 @@ def _bound_annotation(frame: pd.DataFrame, obs: np.ndarray, mapping: Any, column
 
 def calibrate_completed_run(run_dir: str | Path, *, role: str, purpose: str, replay_of: str | None = None,
                             exposure: SplitExposureRecord | None = None, groups: Mapping | None = None,
-                            strata: Mapping | None = None, method: CalibrationMethod | None = None) -> CalibrationResult:
-    """Calibrate a COMPLETED run's bound split predictions under a declared split use (see the module docstring)."""
+                            strata: Mapping | None = None, method: CalibrationMethod | None = None,
+                            contract: CalibrationContract | None = None) -> CalibrationResult:
+    """Calibrate a COMPLETED run's bound split predictions under a declared split use (see the module docstring). A
+    historical replay runs the row-ranked procedure and takes no contract; every other purpose takes a
+    CalibrationContract and a group mapping joined by source_observation_id."""
     from ..evaluation.prediction_artifacts import load_completed_split_predictions
 
     method = CalibrationMethod() if method is None else method
@@ -523,11 +728,27 @@ def calibrate_completed_run(run_dir: str | Path, *, role: str, purpose: str, rep
         raise CalibrationRefused("duplicate_observation", "a source observation has more than one prediction unit in "
                                                           "the split; the calibration unit is the source observation")
     y, p = bound.labels, bound.scores
+    row_replay = purpose == "historical_replay"
+    if row_replay and contract is not None:
+        raise CalibrationRefused("argument_not_applicable", "a historical replay reproduces the row-ranked procedure; "
+                                                            "a group contract applies to a new calibration")
+    if not row_replay:
+        if type(contract) is not CalibrationContract:
+            raise CalibrationRefused("calibration_contract_required",
+                                     "declare a CalibrationContract (grouping, member identity, sampling target, group "
+                                     "method): the row-ranked procedure is a historical replay only "
+                                     "(CONFORMAL-CALIBRATION-UNIT-MISMATCH-1)")
+        if groups is None:
+            raise CalibrationRefused("group_manifest_required",
+                                     "a group calibration joins its groups by source_observation_id (groups=...); the "
+                                     "writer's gene_symbol column is attached by position and is descriptive only")
     genes, group_source = _bound_annotation(frame, obs, groups, "gene_symbol", required=True,
                                             predictions_sha256=bound.predictions_sha256)
     strata_values, stratum_source = _bound_annotation(frame, obs, strata, "consequence", required=False,
                                                       predictions_sha256=bound.predictions_sha256)
-    proc = _procedure(_binary_prob_matrix(p), y, genes, strata_values, variants, method)
+    P2 = _binary_prob_matrix(p)
+    proc = (_procedure(P2, y, genes, strata_values, variants, method) if row_replay
+            else _group_procedure(P2, y, genes, obs, method, contract))
     observations = canonical_digest("gvc.calibration-observations.v1", [
         [o, u, v, int(lab), float(s).hex()] for o, u, v, lab, s in zip(obs, units, variants, y, p)])
     n_cal = int(proc["cal"].sum())
@@ -538,8 +759,15 @@ def calibrate_completed_run(run_dir: str | Path, *, role: str, purpose: str, rep
             "distinct_variant_identities": int(len(set(variants))), "observations_sha256": observations,
             "observations_encoding": OBSERVATIONS_ENCODING, "class_axis": {"columns": [0, 1], "probability_of": 1},
             "group_source": group_source, "stratum_source": stratum_source}
-    return CalibrationResult(substrate={"bound": True, **bound.identity()}, use=use, method=method.record(), rows=rows,
-                             auroc=_auroc_descriptive(y, p), split_conformal=proc["split"], mondrian=proc["mondrian"])
+    doc = {"schema": SCIENTIFIC_SCHEMA, "procedure": ROW_PROCEDURE if row_replay else GROUP_PROCEDURE,
+           "substrate": {"bound": True, **bound.identity()}, "use": use, "method": method.record(),
+           "contract": None if row_replay else contract.record(), "rows": rows, "auroc": _auroc_descriptive(y, p),
+           "auroc_use": AUROC_USE, "disclaimer": DISCLAIMER}
+    if row_replay:
+        doc.update(split_conformal=proc["split"], mondrian=proc["mondrian"])
+    else:
+        doc.update(group_conformal=proc["group_conformal"], class_conformal=proc["class_conformal"])
+    return CalibrationResult(doc)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -708,7 +936,61 @@ def render_calibration_markdown(doc: dict) -> str:
              f"{rows['n_cal']:,} calibration / {rows['n_eval']:,} evaluation",
              f"- Gene source: {rows['group_source']['kind']}; stratum source: "
              f"{'none' if rows['stratum_source'] is None else rows['stratum_source']['kind']}", ""]
+    if doc.get("procedure", ROW_PROCEDURE) == GROUP_PROCEDURE:
+        return "\n".join(lines + _group_lines(doc)) + "\n"
     return "\n".join(lines + _procedure_lines(doc)) + "\n"
+
+
+def _exact(entry: dict | None) -> str:
+    return "n/a" if entry is None else f"{entry['value']:.6f} ({entry['exact']})"
+
+
+def _group_lines(doc: dict) -> list[str]:
+    m, c, g = doc["method"], doc["contract"], doc["group_conformal"]
+    th, ev = g["threshold"], g["evaluation"]
+    prof = ev["coverage_profile"]
+    lines = ["## Method",
+             f"- Procedure: group calibration; method {c['method']} for the sampling target {c['sampling_target']}",
+             f"- Grouping: {c['grouping']}; member identity: {c['member_identity']}; group source: "
+             f"{doc['rows']['group_source']['kind']} sha256 `{doc['rows']['group_source'].get('sha256')}`",
+             f"- Score: LAC (least ambiguous set-valued classifier); alpha {th['alpha_exact']} ({th['alpha_policy']})"
+             + (f"; beta {c['beta']}" if c["beta"] is not None else ""),
+             f"- Subdivision: calibration and evaluation halves disjoint by group identity (canonical hash; "
+             f"calibration fraction {_f(m['cal_frac'])}, seed {m['seed']})",
+             "", "## Discrimination",
+             f"- AUROC (area under the receiver operating characteristic curve, descriptive): {_f(doc['auroc'])} -- "
+             f"{doc['auroc_use']}",
+             "", "## Group threshold",
+             f"- State {th['state']}; threshold {_f(th['threshold'])} (binary64 {th['threshold_hex']})",
+             f"- Calibration groups {th['calibration_groups']}; contributing groups {th['contributing_groups']}; "
+             f"contributing observations {th['contributing_observations']}",
+             f"- Finite mass {th['finite_mass_exact']}; required mass {th['target_mass_exact']}; rank "
+             + (f"{th['rank']} ({th['rank_of']})" if th["rank"] is not None else f"none ({th['rank_of']})")]
+    if g["selection"] is not None:
+        lines.append(f"- Random-member selection: seed {g['selection']['seed']}, manifest sha256 "
+                     f"`{g['selection']['sha256']}` ({g['selection']['groups']} groups)")
+    lines += ["", "## Coverage of the issued sets (evaluation half)",
+              f"- Rows {prof['rows']:,}; groups {prof['groups']:,}",
+              f"- Row-weighted: {_exact(prof['row_weighted'])}",
+              f"- Group-member (mean within-group covered fraction): {_exact(prof['group_member'])}",
+              f"- Group-all (every member covered): {_exact(prof['group_all'])}",
+              f"- Group-fraction (beta {prof['beta_exact']}): {_exact(prof['group_fraction'])}",
+              f"- Mean set size: row-weighted {_f(ev['set_size_row_weighted']['mean'])}, group-balanced "
+              f"{_f(ev['mean_set_size_group_balanced'])}",
+              "", "## Class-conditional results"]
+    cc = doc["class_conformal"]
+    lines.append(f"- Class method: {cc['class_method'] or 'none declared'}")
+    for r in cc["per_class"]:
+        k = r["coverage_of_marginal_sets"]
+        lines.append(f"- Class {r['target_class']}: {r['statement']}. Marginal sets: class-bearing "
+                     f"{_exact(k['class_bearing'])} over {k['class_bearing_groups']} groups; member-conditional "
+                     f"{_exact(k['member_conditional'])}")
+        if r["calibrated_target"] is not None:
+            kc, kt = r["coverage_of_class_sets"], r["class_threshold"]
+            lines.append(f"  - Class threshold {kt['state']} {_f(kt['threshold'])} for {r['calibrated_target']} "
+                         f"(required mass {kt['target_mass_exact']}); its own target "
+                         f"({r['guarantee_applies_to']}): {_exact(kc[r['guarantee_applies_to']])}")
+    return lines
 
 
 def render_forensic_markdown(doc: dict) -> str:
@@ -728,13 +1010,22 @@ def render_forensic_markdown(doc: dict) -> str:
     return "\n".join(lines + _procedure_lines(doc)) + "\n"
 
 
+def _atomic_write(path: Path, data: bytes) -> None:
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    with open(tmp, "wb") as fh:
+        fh.write(data)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
 def _write_pair(doc: dict, outdir: str | Path, json_name: str, md_name: str, render) -> tuple[Path, Path]:
     text = json.dumps(doc, indent=2, allow_nan=False) + "\n"
     md = render(json.loads(text))
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / json_name).write_text(text, encoding="utf-8")
-    (out / md_name).write_text(md, encoding="utf-8")
+    _atomic_write(out / json_name, text.encode("utf-8"))
+    _atomic_write(out / md_name, md.encode("utf-8"))
     return out / json_name, out / md_name
 
 
@@ -743,7 +1034,16 @@ def write_calibration_result(result: CalibrationResult, outdir: str | Path) -> t
     if type(result) is not CalibrationResult:
         raise CalibrationRefused("not_a_scientific_result", f"{type(result).__name__} is not a CalibrationResult; a "
                                                             "forensic inspection is never calibrated evidence")
-    return _write_pair(result.to_dict(), outdir, SUMMARY_JSON, REPORT_MD, render_calibration_markdown)
+    out = Path(outdir)
+    if (out / COMPLETION_JSON).exists():
+        raise CalibrationRefused("publication_exists", f"{out} already holds a completed calibration publication")
+    doc = result.to_dict()
+    json_path, md_path = _write_pair(doc, out, SUMMARY_JSON, REPORT_MD, render_calibration_markdown)
+    manifest = {"schema": COMPLETION_SCHEMA, "record_sha256": doc["record_sha256"],
+                "files": {name: {"sha256": hashlib.sha256((out / name).read_bytes()).hexdigest(),
+                                 "bytes": (out / name).stat().st_size} for name in (SUMMARY_JSON, REPORT_MD)}}
+    _atomic_write(out / COMPLETION_JSON, (json.dumps(manifest, indent=2) + "\n").encode("utf-8"))   # written LAST
+    return json_path, md_path
 
 
 def write_forensic_inspection(inspection: ForensicCalibration, outdir: str | Path) -> tuple[Path, Path]:
@@ -757,21 +1057,100 @@ def _refuse_constant(name: str) -> Any:
     raise ValueError(f"non-standard JSON constant {name}")
 
 
-def read_calibration_summary(path: str | Path) -> dict:
-    """The scientific reader for downstream consumers (registry, claims): a calibration summary of the current schema
-    (or of a historical one in HISTORICAL_SCIENTIFIC_SCHEMAS, whose alpha policy that table names), bound, with a
-    declared purpose. A forensic document or a pre-ax summary is refused. The document is returned as read."""
+_ROW_KEYS = {"schema", "procedure", "substrate", "use", "method", "contract", "rows", "auroc", "auroc_use", "disclaimer",
+             "split_conformal", "mondrian", "record_sha256"}
+_GROUP_KEYS = (_ROW_KEYS - {"split_conformal", "mondrian"}) | {"group_conformal", "class_conformal"}
+
+
+def _load_json(path: Path) -> Any:
     try:
-        doc = json.loads(Path(path).read_text(encoding="utf-8"), parse_constant=_refuse_constant)
-    except ValueError as exc:                                   # json.JSONDecodeError is a ValueError
+        return json.loads(path.read_text(encoding="utf-8"), parse_constant=_refuse_constant)
+    except (OSError, ValueError) as exc:                       # json.JSONDecodeError is a ValueError
         raise CalibrationRefused("unreadable_summary", f"{path}: {exc}") from exc
+
+
+def _verify_structure(doc: dict, path: Path) -> None:
+    def refuse(detail: str):
+        raise CalibrationRefused("incomplete_document", f"{path}: {detail}")
+    keys = _GROUP_KEYS if doc.get("procedure") == GROUP_PROCEDURE else _ROW_KEYS
+    if doc.get("procedure") not in (ROW_PROCEDURE, GROUP_PROCEDURE) or set(doc) != keys:
+        refuse(f"the keys must be exactly {sorted(keys)}")
+    if doc["substrate"].get("bound") is not True or doc["use"].get("purpose") not in PURPOSES:
+        refuse("not a bound result with a declared purpose")
+    for field in ("run_id", "role", "predictions_sha256", "combiner_sha256", "split_sha256", "rows_sha256"):
+        if not _text(doc["substrate"].get(field)):
+            refuse(f"substrate.{field} is missing")
+    if not _text(doc["rows"].get("observations_sha256")) or not isinstance(doc["rows"].get("n_total"), int):
+        refuse("the bound observation digest and counts are missing")
+    if doc["procedure"] == GROUP_PROCEDURE:
+        if not isinstance(doc["contract"], dict):
+            refuse("a group result carries its contract")
+        try:
+            CalibrationContract(**{k: doc["contract"][k] for k in (
+                "grouping", "member_identity", "sampling_target", "method", "beta", "selection_seed", "class_method",
+                "class_target")})
+        except (KeyError, TypeError) as exc:
+            refuse(f"the contract is incomplete ({exc})")
+        th = doc["group_conformal"]["threshold"]
+        try:
+            GC.GroupThreshold(th["method"], th["sampling_target"], th["alpha_policy"], Fraction(th["alpha_exact"]),
+                              None if th["beta_exact"] is None else Fraction(th["beta_exact"]), th["class_id"],
+                              th["state"], th["threshold"], th["calibration_groups"], th["contributing_groups"],
+                              th["contributing_observations"], Fraction(th["finite_mass_exact"]),
+                              Fraction(th["target_mass_exact"]), th["rank"], th["rank_of"], th["roster_sha256"],
+                              th["selection_sha256"])
+        except (KeyError, TypeError, ValueError) as exc:
+            refuse(f"the group threshold is not internally consistent ({exc})")
+    elif doc["contract"] is not None:
+        refuse("a row replay carries no group contract")
+
+
+def read_calibration_summary(path: str | Path) -> dict:
+    """The scientific reader for downstream consumers (registry, claims): a CURRENT calibration summary, returned only
+    when its completion manifest (written last by write_calibration_result), the summary's and the report's SHA-256, the
+    record digest and the document's complete structure all verify. A forensic document, a historical document (see
+    read_historical_calibration_summary) and a structurally incomplete or edited document are refused. Verification
+    binds the document to its publication; it does not re-derive the threshold from the predictions."""
+    path = Path(path)
+    doc = _load_json(path)
     if not isinstance(doc, dict):
         raise CalibrationRefused("unreadable_summary", f"{path}: not a JSON object")
     schema = doc.get("schema")
     if schema in FORENSIC_SCHEMAS:
         raise CalibrationRefused("forensic_document", f"{path}: a forensic inspection is not calibrated evidence")
-    if schema != SCIENTIFIC_SCHEMA and schema not in HISTORICAL_SCIENTIFIC_SCHEMAS:
+    if schema in HISTORICAL_SCIENTIFIC_SCHEMAS:
+        raise CalibrationRefused("historical_document", f"{path}: schema {schema!r} is historical and unauthenticated; "
+                                                        "read it with read_historical_calibration_summary")
+    if schema != SCIENTIFIC_SCHEMA:
         raise CalibrationRefused("unknown_schema", f"{path}: schema {schema!r} is not {SCIENTIFIC_SCHEMA}")
+    manifest_path = path.with_name(COMPLETION_JSON)
+    if path.name != SUMMARY_JSON or not manifest_path.is_file():
+        raise CalibrationRefused("publication_incomplete", f"{path}: no completion manifest {COMPLETION_JSON} beside a "
+                                                           f"{SUMMARY_JSON}")
+    manifest = _load_json(manifest_path)
+    files = manifest.get("files") if isinstance(manifest, dict) else None
+    if (not isinstance(manifest, dict) or manifest.get("schema") != COMPLETION_SCHEMA or not isinstance(files, dict)
+            or set(files) != {SUMMARY_JSON, REPORT_MD}):
+        raise CalibrationRefused("publication_incomplete", f"{manifest_path}: not a {COMPLETION_SCHEMA} manifest")
+    for name, entry in files.items():
+        target = path.with_name(name)
+        if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != entry.get("sha256"):
+            raise CalibrationRefused("publication_mismatch", f"{target}: its bytes are not the published bytes")
+    body = {k: v for k, v in doc.items() if k != "record_sha256"}
+    if doc.get("record_sha256") != _record_digest(body) or manifest.get("record_sha256") != doc.get("record_sha256"):
+        raise CalibrationRefused("record_digest_mismatch", f"{path}: the record digest does not verify")
+    _verify_structure(doc, path)
+    return doc
+
+
+def read_historical_calibration_summary(path: str | Path) -> dict:
+    """A historical summary (a schema in HISTORICAL_SCIENTIFIC_SCHEMAS), returned as read with its bytes and meaning
+    unchanged, for replay and audit only: it is UNAUTHENTICATED (no completion manifest or record digest existed) and is
+    never scientific evidence by itself."""
+    path = Path(path)
+    doc = _load_json(path)
+    if not isinstance(doc, dict) or doc.get("schema") not in HISTORICAL_SCIENTIFIC_SCHEMAS:
+        raise CalibrationRefused("not_historical", f"{path}: not a historical scientific summary")
     if (doc.get("substrate") or {}).get("bound") is not True or (doc.get("use") or {}).get("purpose") not in PURPOSES:
         raise CalibrationRefused("unbound_or_undeclared", f"{path}: not a bound result with a declared purpose")
     return doc

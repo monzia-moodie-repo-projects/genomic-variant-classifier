@@ -62,13 +62,6 @@
       ]
     },
     {
-      "id": "CONFORMAL-CALIBRATION-UNIT-MISMATCH-1",
-      "statement": "The calibration procedure subdivides by gene but ranks calibration ROWS: with two calibration genes of 100 rows each (all rows of a gene sharing one true-label score) and alpha 0.1, it takes rank 181 of 200 rows and the threshold 0.19999999999999996, below the evaluation gene's score 0.8, so the evaluation gene is never covered. With the gene as the exchangeable unit the rank is ceil(3 x 0.9) = 3 of 2 genes and the set must be universal. The report labels the unit 'source_observation' while genes are the dependence unit (ruling b90a0592, section 29; integrated witness through the real procedure).",
-      "affects": [
-        "src/genomic_variant_classifier/conformal/calibrate.py::_procedure"
-      ]
-    },
-    {
       "id": "FIT-AUTHORIZATION-IDENTITY-GRAPH-BINDING-1",
       "statement": "A FitAuthorization's digest binds the authority, protocol, population, partition and authorized rows, but not the row-to-gene and row-to-variant graph the audit judged. Two populations with the same rows and partitions and different gene sets (4 components against 3) receive the same authorization digest 9ae76388..., so an authorization cannot show which identity graph it was derived from (ruling b90a0592, section 19.2).",
       "affects": [

@@ -119,7 +119,14 @@ def group_coverage_disjoint(sets: np.ndarray, y: np.ndarray, groups: np.ndarray,
     the family-weighted estimand is family_class_coverage."""
     sets, y = _validate(sets, y)
     cov = covered(sets, y)
-    df = pd.DataFrame({"g": np.asarray(groups), "c": cov})
+    g = np.asarray(groups, dtype=object)
+    if g.shape != (len(y),):
+        raise ValueError(f"groups must hold one identity per row ({len(y)}); got shape {g.shape}")
+    missing = [v for v in g if v is None or (isinstance(v, float) and v != v) or (isinstance(v, str) and not v.strip())]
+    if missing:                       # set cd (ruling 9e4b64f3, section 17.2): pandas grouping dropped them silently
+        raise ValueError(f"{len(missing)} row(s) have no group identity (e.g. {missing[0]!r}); an unknown group is "
+                         "refused, never dropped from the denominator")
+    df = pd.DataFrame({"g": g, "c": cov})
     if agg == "all":
         gc = df.groupby("g")["c"].all()
     elif agg == "any":
