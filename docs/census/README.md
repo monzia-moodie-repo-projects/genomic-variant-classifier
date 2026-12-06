@@ -249,3 +249,20 @@ they are not in the feature ledger, whose registered defects must name census fe
 entry point its witness exercises (`path::qualified name`; four are module-private helpers), checked to exist through Python's syntax tree. Their executable witnesses
 (`tests/unit/test_registered_defect_witnesses_ax.py`) follow the convention above: each passes while its defect exists, and
 the repair that fixes a defect removes its witness and its registration in the same change and adds the inverted test.
+
+## Set cd: registered defects with witnesses (owner rulings 8c4fbb16 and b90a0592, 2026-12-06)
+
+`REGISTERED_DEFECTS_cd.json` (schema `gvc.registered-defects/1`) registers 12 open defects measured on main 42b30a91, each
+with an executable witness in `tests/unit/test_registered_defect_witnesses_cd.py` that passes while the defect exists: the
+operations heartbeat (AGENT-HEARTBEAT-NEWEST-TIMESTAMP-1), agent log times labelled Z but rendered in local time
+(AGENT-LOG-LOCALTIME-AS-UTC-1), four freshness-monitor defects (FRESHNESS-HTTP-STATUS-AS-FINGERPRINT-1,
+FRESHNESS-RESULT-OBSERVATION-BINDING-1, FRESHNESS-OBSERVATION-ACKNOWLEDGMENT-ORDER-1, FRESHNESS-CRASH-EXIT-COLLISION-1), the
+calibration unit (CONFORMAL-CALIBRATION-UNIT-MISMATCH-1), the fit authorization's identity graph
+(FIT-AUTHORIZATION-IDENTITY-GRAPH-BINDING-1), mutation after validation of risk evidence and of a loaded decision policy
+(RISK-EVIDENCE-POSTVALIDATION-MUTATION-1, an incomplete repair of RISK-DENOMINATOR-UNBOUND-1;
+DECISION-POLICY-POSTVALIDATION-MUTATION-1), the homogeneity scope of the Clopper-Pearson bound
+(RISK-BERNOULLI-HOMOGENEITY-SCOPE-1) and the legacy benchmark (BENCHMARK-LEGACY-CONTAINMENT-1). The register is
+cross-domain (agent layer, monitoring, conformal, population, evaluation), hence its own schema; `affects` uses the same
+`path::qualified name` grammar, plus `path::<module>` for code that runs at module scope. An integrity test refuses an
+identifier that another register already uses. The repairs belong to later sets (the agent layer and freshness to set ce),
+each removing its witness and registration and adding the inverted test.
