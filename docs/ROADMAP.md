@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **10,227 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **10,228 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -199,10 +199,11 @@ Present-state items, by identifier; each is recorded in full where it was filed.
   uniqueness, and Windows reserved names), IDENTITY-UNICODE-DATABASE-1 (no repository identifier consults the interpreter's
   Unicode database at 42b30a91; set cf's identity contract fixes a code-point policy before one does) and
   CI-ALERT-STALE-EVENT-ORDER-1 (set ce).
-- **Statistical inference policy (2026-12-06; rulings 0f7f6db1 and 9e4b64f3).** `docs/standards/STATISTICAL_INFERENCE_POLICY.md`:
-  the two-sided Hoeffding-Bentkus interval (minimum form) is the immediate successor for a bounded mean of independent, not
-  necessarily identical units, with Bentkus's log-linear interpolation the preferred form and the convex-tail envelope a
-  qualification candidate; the relative-entropy interval is a numerically inverted reference; endpoint certification
+- **Statistical inference policy (2026-12-06; rulings 0f7f6db1, 9e4b64f3 and 04a8a30e).** `docs/standards/STATISTICAL_INFERENCE_POLICY.md`:
+  C1, the convex stop-loss bound, is the primary instrument for a bounded mean of independent, not necessarily identical
+  units (it equals the earlier three-way envelope, which is withdrawn), with the direct critical-sum test for a risk
+  decision and the Buehler-optimal heterogeneous Bernoulli bound for units binary by construction; the Hoeffding-Bentkus
+  forms are preserved references; the relative-entropy interval is a numerically inverted reference; endpoint certification
   (exact rational grid endpoints, enclosed logarithms, rational or outward-rounded storage) is mandatory for scientific use
   and `BOUND_VERSIONS` names bound, interpolation, budget, arithmetic, representation and design; ordinary Hoeffding is the
   regression comparator; Clopper-Pearson for identically distributed trials only; the exact sign-flip for the sharp null.
@@ -632,6 +633,12 @@ ScienceClaw ledger); every state write is one locked
   masses, the coverage profile of the issued sets, both class targets kept apart, an immutable result and a verified
   publication. Two defects registered (partition roles; positional metadata). 10,164 -> 10,227 collected (+66 / -3 by
   node identity).
+  Revised under ruling 04a8a30e before promotion: the training-conditional rank states its assumption (iid group scores
+  given the frozen predictor; finite exchangeability alone fails, 916/1001 < 0.95, now an executable negative control) and
+  the statistical inference policy names C1 the primary bounded-mean instrument (the three-way envelope withdrawn), the
+  direct critical-sum risk test, the heterogeneous Bernoulli bound for binary-by-construction units, the scope of finite-look
+  spending with planned-prefix examination, and the finite-population, calibration-conditional group-risk and
+  large-rational research. 10,227 -> 10,228 collected (+1).
 - **2026-12-02 -- set bj: issue #27 the decision register, the set-ay replay record, C2 maintenance (owner decision of
   2026-12-02, file 9480b75a).** The 2026-12-01 instruction to close #27 after a clean run missed that the publisher's destination
   check requires #27 open; the owner kept #27 as the register (retitled, a standing notice, the label reserved; owner-run block

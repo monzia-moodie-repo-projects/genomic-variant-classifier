@@ -1,7 +1,7 @@
 # Statistical Inference Policy
 
 **Status:** adopted 2026-12-06 (owner answer to question 1 of evaluation ch, and owner rulings 8c4fbb16, b90a0592,
-0f7f6db1 and 9e4b64f3).
+0f7f6db1, 9e4b64f3 and 04a8a30e; the last supersedes the earlier choice of a Hoeffding-Bentkus default by C1).
 The methods below without a repository implementation are implemented by the separately reviewable statistical-method
 qualification unit (ruling b90a0592, section 25.1); until then no claim may cite an interval this document names but the
 code does not compute.
@@ -19,18 +19,21 @@ coverage indicator or a per-unit error rate). The units need NOT be identically 
 
 | Role | Method | Status |
 |---|---|---|
-| **Default (immediate successor)** | **Two-sided Hoeffding-Bentkus interval, minimum form**: each endpoint at level alpha/2 inverts the minimum of the relative-entropy (Chernoff-Hoeffding) tail exp(-n kl(mean, p)) and the Bentkus tail, the lower endpoint by reflection x -> 1 - x | adopted; implementation in the qualification unit |
-| Preferred Hoeffding-Bentkus numerical policy | Bentkus's log-linear interpolation at a fractional observed sum s = k + theta: e F(k)^(1 - theta) F(k + 1)^theta, F the Binomial(n, p) distribution function; never wider than the ceiling form e F(ceil(s)), equal to it at theta = 0 (ruling 0f7f6db1, section 4) | adopted for qualification; the ceiling form is the qualified conservative comparator |
-| Stronger qualification candidate | The convex-tail envelope min{KL tail, log-linear Bentkus tail, C1}, C1 = inf over t > s of E[(t - B)+] / (t - s), B ~ Binomial(n, p) (convex domination, Hoeffding 1956) (ruling 0f7f6db1, section 6) | approved for qualification, not yet an admitted authority |
-| Independent mathematical reference | The relative-entropy (Kullback-Leibler, KL) interval exp(-n kl(mean, p)) <= alpha/2 per tail: a NUMERICALLY INVERTED relative-entropy bound, not a closed-form interval | reference and fallback; endpoints certified (section 1.3) |
-| Variance-adaptive alternative | Maurer and Pontil (2009), Theorem 11 | qualified separately |
+| **Default (primary fixed-sample instrument)** | **C1, the convex stop-loss bound**: P(S <= s) <= C1(s; n, p) = inf over t > s of E[(t - B)+] / (t - s), B ~ Binomial(n, p), p the average of the unit means, inverted in exact rational arithmetic at alpha/2 per tail, the lower endpoint by reflection x -> 1 - x (ruling 04a8a30e, R1) | adopted; implementation in the qualification unit |
+| Direct risk decision | The strict test C1(s; n, r) < delta at the contracted risk limit r, equivalently s < c*(n, r, delta) = t* - E[(t* - B)+] / delta with t* the smallest t such that P(B <= t) >= delta (one exact critical sum per design, shared by every compatible policy); a cutoff of zero means no observed sum can certify (ruling 04a8a30e, Part II) | adopted design; a separately versioned numerical policy, never a silent change to a historical `upper < alpha` certificate |
+| Historical and successor Hoeffding-Bentkus | The maximum and ceiling form (exact historical replay); the minimum form with the ceiling or log-linear interpolation e F(k)^(1 - theta) F(k + 1)^theta (ruling 0f7f6db1, section 4) | preserved under their own versions; references |
+| Independent mathematical reference | The relative-entropy (Kullback-Leibler, KL) interval exp(-n kl(mean, p)) <= alpha/2 per tail: a NUMERICALLY INVERTED relative-entropy bound, not a closed-form interval | reference and conservative fallback; endpoints certified (section 1.3) |
+| Variance-adaptive alternative | Maurer and Pontil (2009), Theorem 11, for a prespecified low-variance bounded comparison | qualified separately |
 | Regression comparator | Ordinary Hoeffding interval: mean +/- sqrt(log(2/alpha) / (2n)) | comparator only |
 
-Three versioned Hoeffding-Bentkus implementations are kept apart: the historical maximum and ceiling form (exact
-historical replay), the successor minimum and ceiling form (conservative comparator) and the successor minimum and
-log-linear form (preferred). No historical risk-control record changes.
+C1 is never larger than the relative-entropy tail or the Bentkus tail (a supporting line of the convex stop-loss
+function lies below the indicator 1{x <= s}; evaluation ci, R1: 33,340 measured cases), so the earlier three-way envelope
+min{KL, log-linear Bentkus, C1} equals C1 and is withdrawn. Scope: C1 is the optimal bound WITHIN the convex-majorant
+construction with the binomial comparison law; it is not the worst-case probability over all independent bounded
+distributions (genuinely binary units admit a narrower bound, section 2). Its certification needs no logarithm. No
+historical risk-control record changes.
 
-### 1.1 Why the minimum form is valid for heterogeneous units
+### 1.1 Why the Hoeffding-Bentkus minimum form (a reference) is valid for heterogeneous units
 
 Both tails bound the SAME event, so taking their minimum costs no multiplicity. The relative-entropy tail holds for the
 average of independent [0, 1] variables with average mean p (Hoeffding 1963, Theorem 1). Bentkus (2004, Theorem 1.2)
@@ -56,13 +59,16 @@ An endpoint computed by bisection in binary64 is a qualified number only after c
 endpoints in the owner's grid, 86 were not certified by interval arithmetic (by up to 56 units in the last place), so a
 final nextafter() is not enough. Four responsibilities are kept apart (ruling 0f7f6db1, section 7): approximation (a fast
 estimate), enclosure (a bound on the actual tail probability: exact rational binomial arithmetic, logarithms enclosed by
-the neighbours of a correctly rounded Decimal.ln and combined in exact Fraction arithmetic), certification (the returned
-endpoint is conservative: a point of an exact rational grid at which the enclosure certifies) and serialization (the
+the neighbours of a correctly rounded Decimal.ln and combined in exact Fraction arithmetic; C1 and the binomial tails
+are exact rationals and need none), certification (the returned endpoint is conservative: a point of an exact rational
+grid at which the exact tail passes; a claim that it is the SMALLEST such grid point also certifies that its predecessor
+fails, and a numerical guide may propose the index but never decide it; ruling 04a8a30e, section 6) and serialization (the
 endpoint is stored as an exact rational or as a separately qualified outward-rounded value; converting a certified
 rational back to binary64 can round it inward).
 
 `BOUND_VERSIONS` (conformal/risk_control.py) must identify the whole combination, so that a new numerical implementation
-never inherits a historical identity: the mathematical bound (relative entropy, Hoeffding-Bentkus, convex envelope), the
+never inherits a historical identity: the mathematical bound (relative entropy, Hoeffding-Bentkus, C1, heterogeneous
+Bernoulli), the
 interpolation (ceiling or log-linear), the error budget (an exact rational allocation), the arithmetic (certified grid or
 historical binary64), the endpoint representation (rational or outward-rounded) and the statistical design (independent
 heterogeneous bounded units). A result records its certificate (method version, population and evidence digests, the
@@ -80,8 +86,14 @@ other than the one the units were sampled from, or anything about a dependent cr
 Clopper-Pearson inverts a Binomial(n, R) tail and is exact only for IDENTICALLY distributed independent trials. For
 independent heterogeneous trials it can undercover: with P(Y1 = 1) = 1 and P(Y2 = 1) = 0.9495 its false-certificate
 probability is 0.0505 against delta 0.05 (`RISK-BERNOULLI-HOMOGENEITY-SCOPE-1`, registered with an executable witness
-in `docs/census/REGISTERED_DEFECTS_cd.json`). A binary risk over heterogeneous units uses section 1's interval.
-`conformal/risk_control.py` keeps its one-sided maximum-form Hoeffding-Bentkus bound as version 1; a change of inversion
+in `docs/census/REGISTERED_DEFECTS_cd.json`). A risk whose endpoint is binary BY CONSTRUCTION over independent,
+possibly heterogeneous units uses the Buehler-optimal heterogeneous Bernoulli bound (Hoeffding 1956; Bancal and Sekatski,
+Corollary 1; ruling 04a8a30e, R2): for a one-sided error delta <= 1/4 the upper limit is 1 at s = n events, exactly
+1 - delta/n at s = n - 1, and the Clopper-Pearson limit for s <= n - 2; the lower limit by reflection; above 1/4 the
+region-reduced supremum is inverted. The method follows the declared data-generating design, never the observed values:
+bounded losses that happen to be 0 or 1, rows of one dependent gene, and ratio risks are not independent Bernoulli
+trials. The repair of `RISK-BERNOULLI-HOMOGENEITY-SCOPE-1` requires this design qualification as well as the bound, and
+binds the exact observed sum (never a rounded mean multiplied by n). `conformal/risk_control.py` keeps its one-sided maximum-form Hoeffding-Bentkus bound as version 1; a change of inversion
 is a separately versioned review (`BOUND_VERSIONS`). Risk evidence (`BinaryEvents`, `BoundedLosses`) is immutable after
 validation (set cd: `RISK-DENOMINATOR-UNBOUND-1` reopened as an incomplete repair and completed).
 
@@ -115,8 +127,12 @@ qualification (ruling b90a0592, section 15) and never inherits section 1's valid
   new group, the group fraction for at least a fraction 1 - beta of a new group, and two class targets that are never
   reported as each other (a class-bearing group then a class member; a group and member conditional on the class).
   Row-ranked calibration is a historical replay or a forensic inspection only. These guarantees are marginal; a
-  calibration-conditional statement uses the binomial rank (`training_conditional_rank`), and a statement about several
-  new groups at once uses a batch construction (research, section 6).
+  calibration-conditional statement uses the binomial rank (`training_conditional_rank`) only when the scalar group
+  scores are independent and identically distributed given the frozen proper-training information. Finite
+  exchangeability alone does not suffice (ruling 04a8a30e, section 20: 1,001 exchangeable strata split 1,000 to one; the
+  rank 916 covers the target with probability 916/1001 < 0.95). A randomized split of a sealed finite frame is a
+  different target with an exact hypergeometric rank (951 in that example), and a statement about several new groups at
+  once uses a batch construction (both research, section 6).
 - Choosing among calibration methods by their results on the same calibration observations voids each method's
   guarantee; the method is fixed in the experiment contract before the calibration outcomes are seen.
 - APS (adaptive prediction sets) ties are a declared policy, because a tie policy changes the score and the set
@@ -126,15 +142,31 @@ qualification (ruling b90a0592, section 15) and never inherits section 1's valid
   a negative penalty. A tie-equivariant score does not make a tie-closed region under classwise thresholds.
 - Error budgets across a family of claims are allocated exactly (`DerivedAlpha.bonferroni`, `DerivedAlpha.share`).
 
-## 6. Adopted refinements and approved research (rulings 0f7f6db1 and 9e4b64f3)
+## 6. Adopted refinements and approved research (rulings 0f7f6db1, 9e4b64f3 and 04a8a30e)
 
 - Missing evidence: the one-sided contrast intervals ([a - 1, a] when only the candidate loss a is observed, [-b, 1 - b]
   when only the baseline b is) and the exact area under the receiver operating characteristic curve (AUROC) completion
   bounds (missing positive scores set to 1 for the maximum, to 0 for the minimum, and the reverse for negatives) are
   adopted; they are finite-population identification bounds, not confidence intervals.
-- Computational repetitions on a frozen dataset share one conditional mean, so error spending over planned looks (alpha
-  times 1/(j(j + 1)) at look j) and betting confidence sequences are approved research for computational precision only,
-  never for biological generalization; a fold is not a repetition.
+- Computational repetitions on a frozen dataset share one conditional mean, so error spending and betting confidence
+  sequences are approved research for computational precision only, never for biological generalization; a fold is not
+  a repetition. One terminal analysis spends the whole budget; several prespecified inferential looks spend alpha times
+  1/(j(j + 1)) at look j < K and alpha/K at look K (summing to alpha exactly), or another rational weight vector frozen
+  before the repetitions; an adaptive number of looks uses a confidence sequence (ruling 04a8a30e, R3). An examination at
+  n consumes the first n PLANNED repetitions of a frozen randomized roster, never the first n arrivals: when zeros finish
+  first, the first ten of twenty arrivals are all zero with probability 308333/524288 and the C1 upper limit 0.2589
+  excludes the true mean 0.5. A transient failure is retried as the same repetition with its attempt history.
+- Finite-population inference (research, ruling 04a8a30e): a complete census is an exact descriptive quantity; a uniform
+  sample without replacement from a sealed frame uses exact hypergeometric inversion for binary outcomes and the
+  finite-population C1 comparison (an extremal frame of ones, one residual value and zeros) for graded outcomes, with the
+  deterministic completion bounds; stratified zero-finding audits use the worst-case defect allocation; prespecified
+  sequential audits use the exact hypergeometric path recursion. None replaces an exhaustive verification that an
+  admission contract requires, and none generalizes beyond the sealed frame.
+- Calibration-conditional group risk (research, ruling 04a8a30e): over a score family fixed before calibration, the
+  smallest threshold whose group-normalized miscoverage sum passes the strict C1 test, found as a weighted quantile
+  (calibration mass > G - c*(G, epsilon, delta)); a universal set is reported as structurally valid, never as certified
+  precision. Exact rationals beyond the interpreter's decimal conversion limit travel as a versioned hexadecimal encoding
+  or a reconstructible recipe; the limit is never disabled.
 - Predictive values depend on prevalence: under label shift a positive predictive value floor is assessed at the lowest
   contracted prevalence and a negative predictive value floor at the highest (research; Black Box Shift Estimation is a
   starting instrument whose assumptions are fragile for genomic ascertainment).
@@ -144,6 +176,10 @@ qualification (ruling b90a0592, section 15) and never inherits section 1's valid
 
 ## References
 
+- Angelopoulos, Bates, Candes, Jordan, Lei (2025). Learn then Test: calibrating predictive algorithms to achieve risk
+  control. Annals of Applied Statistics, 1641-1662.
+- Bancal, Sekatski (2022). Simple Buehler-optimal confidence intervals on the average success probability of independent
+  Bernoulli trials. arXiv:2212.12558.
 - Bates, Angelopoulos, Lei, Malik, Jordan (2021). Distribution-free, risk-controlling prediction sets. Journal of the
   Association for Computing Machinery 68(6).
 - Bentkus (2004). On Hoeffding's inequalities. Annals of Probability 32(2), 1650-1673.
@@ -157,3 +193,8 @@ qualification (ruling b90a0592, section 15) and never inherits section 1's valid
 - Hoeffding (1963). Probability inequalities for sums of bounded random variables. Journal of the American Statistical
   Association 58, 13-30.
 - Maurer, Pontil (2009). Empirical Bernstein bounds and sample variance penalization. Conference on Learning Theory.
+- Vovk (2012). Conditional validity of inductive conformal predictors. Proceedings of Machine Learning Research 25.
+- Waudby-Smith, Ramdas (2020). Confidence sequences for sampling without replacement. Advances in Neural Information
+  Processing Systems 33.
+- Waudby-Smith, Ramdas (2024). Estimating means of bounded random variables by betting. Journal of the Royal Statistical
+  Society Series B 86(1), 1-27.

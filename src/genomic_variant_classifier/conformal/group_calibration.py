@@ -451,9 +451,17 @@ def class_coverage(covered: Any, labels: Any, groups: Any, class_id: int) -> dic
 
 
 def training_conditional_rank(G: int, epsilon: Any, delta: Any) -> int | None:
-    """The smallest rank k such that, for G exchangeable continuous group scores, P(F(T_(k)) >= 1 - epsilon) >= 1 - delta,
-    i.e. P(Binomial(G, 1 - epsilon) <= k - 1) >= 1 - delta; None when no k <= G suffices. A calibration-conditional
-    (probably approximately correct) statement, separate from the marginal guarantee; exact integer arithmetic."""
+    """The smallest rank k such that P(F(T_(k)) >= 1 - epsilon) >= 1 - delta, i.e. P(Binomial(G, 1 - epsilon) <= k - 1)
+    >= 1 - delta; None when no k <= G suffices. A calibration-conditional (probably approximately correct) statement,
+    separate from the marginal guarantee; exact integer arithmetic.
+
+    ASSUMPTION (owner ruling 04a8a30e, section 19): the G scalar group scores are independent and identically distributed
+    conditional on the frozen proper-training information, F their common continuous distribution function (ties make
+    the statement conservative). Finite exchangeability alone does NOT give the binomial law: 1,001 exchangeable strata
+    split uniformly into 1,000 calibration groups and one target make this rank (916 at epsilon 0.1, delta 0.05) cover
+    the target with probability 916/1001 < 0.95 (test_the_binomial_rank_needs_iid_scores_not_exchangeability_alone). A
+    randomized split of a sealed finite frame is a different target with an exact hypergeometric rank (951 there; the
+    statistical qualification unit)."""
     if isinstance(G, bool) or not isinstance(G, int) or G < 1:
         raise ValueError("G must be a positive int")
     e, d = exact_alpha(epsilon)[1], exact_alpha(delta)[1]

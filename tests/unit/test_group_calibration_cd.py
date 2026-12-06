@@ -253,6 +253,27 @@ def test_the_training_conditional_rank_is_the_binomial_quantile():
     assert math.ceil(101 * 0.9) == 91                                     # the marginal rank, for comparison
 
 
+def test_the_binomial_rank_needs_iid_scores_not_exchangeability_alone():
+    """Owner ruling 04a8a30e, sections 19 to 22 (a negative control): the binomial rank is calibration-conditional only
+    for iid scores. In the finite exchangeable world of 1,001 distinct strata split uniformly 1,000 to one, the target's
+    conditional coverage is 0 or 1, and the rank 916 covers it with probability 916/1001 < 0.95, counted here by
+    enumerating every split; the finite frame needs the hypergeometric rank 951."""
+    G, eps, dlt = 1000, F(1, 10), F(1, 20)
+    k = GC.training_conditional_rank(G, "0.1", "0.05")
+    assert k == 916
+    iid = sum((F(math.comb(G, j)) * (1 - eps) ** j * eps ** (G - j) for j in range(k)), F(0))
+    assert iid >= 1 - dlt                                                   # iid: P(Bin(1000, 0.9) <= 915) >= 0.95
+
+    covered = [0] * (G + 1)                                                 # covered[r]: splits covered at rank r
+    for target in range(1, G + 2):                                          # every split: the held-out stratum
+        calibration = [r for r in range(1, G + 2) if r != target]
+        for rank in range(1, G + 1):
+            covered[rank] += target <= calibration[rank - 1]                # covered iff target <= T_(rank)
+    assert F(covered[k], G + 1) == F(916, 1001) < 1 - dlt
+    frame_rank = next(r for r in range(1, G + 1) if F(covered[r], G + 1) >= 1 - dlt)
+    assert frame_rank == 951
+
+
 # --------------------------------------------------------------------------------- the completed-run entry point
 @pytest.fixture(scope="module")
 def run(tmp_path_factory):

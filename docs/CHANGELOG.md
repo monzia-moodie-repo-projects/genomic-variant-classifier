@@ -1,3 +1,26 @@
+## 2026-12-06 (documentation, tests) -- set cd revised before promotion: the tolerance rank's assumption, C1 the primary bounded-mean instrument
+
+Owner ruling 04a8a30e (on evaluation ci), sections 19 to 21: a statement that the binomial tolerance rank follows from finite
+exchangeability alone must be corrected before promotion, with a new validation identity. No model, feature, source,
+admission or deployment changes; no score was read; scientific fitting stays closed; no method of the statistical
+qualification unit is implemented here.
+
+- `conformal/group_calibration.py`: `training_conditional_rank` states its assumption: the group scores are independent and
+  identically distributed given the frozen proper-training information (its docstring said "exchangeable"). Finite
+  exchangeability alone fails: 1,001 exchangeable strata split 1,000 to one give the rank 916 a coverage probability of
+  916/1001 < 0.95; the finite frame needs the hypergeometric rank 951. The negative control is executable
+  (`test_the_binomial_rank_needs_iid_scores_not_exchangeability_alone`, every split enumerated). 10,227 -> 10,228.
+- `docs/standards/STATISTICAL_INFERENCE_POLICY.md`: C1 is the primary fixed-sample bounded-mean instrument (it equals the
+  three-way envelope of ruling 0f7f6db1, which is withdrawn; scope: optimal within the convex-majorant construction); the
+  direct risk decision is the strict critical-sum test s < c*(n, r, delta) (MEASURED in the sandbox: 329,260 decisions
+  agree with an independent exact C1, equality never passes); the Hoeffding-Bentkus forms are preserved references; a
+  minimal-endpoint claim certifies its predecessor; units binary by construction use the Buehler-optimal heterogeneous
+  Bernoulli bound (MEASURED: the binomial distribution function at (s + 1)/n is at least 1/4 for every n <= 160 and
+  s <= n - 2, equal to it only at n = 2, s = 0), chosen from the declared design, never the observed values; finite-look
+  spending is for prespecified inferential looks, an examination consumes the first PLANNED repetitions, not the first
+  arrivals (308333/524288); the rank's assumption; finite-population, calibration-conditional group-risk and
+  large-rational research recorded. `docs/ROADMAP.md`, README badge and `tests/EXPECTED_SUITE_SIZE` follow.
+
 ## 2026-12-06 (code, tests, documentation) -- set cd continued: APS tie instruments, transactional fits, immutable risk evidence, group-aware calibration
 
 Owner rulings 0f7f6db1 (on evaluation ch: bounded means, APS ties, shared validators) and 9e4b64f3 (group-aware calibration

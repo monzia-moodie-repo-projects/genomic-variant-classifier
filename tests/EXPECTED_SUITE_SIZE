@@ -8763,4 +8763,9 @@
 #   tests/unit/test_conformal_scores_cd.py +1 / -1 (the default test renamed for the stable default).
 #   tests/unit/test_conformal_package_exports.py +2 (the new module group_calibration in its two parametrized checks).
 #   (tests_drift/: unchanged, 22.)
-10227
+# 2026-12-06  SET CD (REVISION): THE TOLERANCE RANK'S SAMPLING ASSUMPTION CORRECTED (owner ruling 04a8a30e of 2026-12-06,
+#   sections 19 to 21) -- +1 (collected against 10,227, by node identity). tests/unit/test_group_calibration_cd.py +1 (new:
+#   test_the_binomial_rank_needs_iid_scores_not_exchangeability_alone, the ruling's negative control: rank 916 covers the
+#   held-out stratum of 1,001 exchangeable strata in 916 of 1,001 enumerated splits, below 0.95; the finite frame needs 951).
+#   (tests_drift/: unchanged, 22.)
+10228
