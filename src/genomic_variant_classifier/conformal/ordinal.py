@@ -99,7 +99,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from .split import conformal_quantile
+from .rank_policy import as_alpha
+from .split import conformal_quantile, conformal_rank
 
 # The ACMG/AMP five-tier scale in ascending order of asserted pathogenicity.
 # Index order is load-bearing: adjacency in this tuple IS the ordinal relation.
@@ -158,6 +159,21 @@ def _validate_probs(P: np.ndarray) -> np.ndarray:
             f"{row_sums[i]:.9f}"
         )
     return P
+
+
+def _tier_labels(y, n: int, K: int, what: str = "y") -> np.ndarray:
+    """Tier indices: one per row, integers (or floats holding integral values) in [0, K). A fractional label is refused,
+    never truncated (set cd: labels were cast with np.asarray(y, dtype=int), so 0.7 became tier 0)."""
+    arr = np.asarray(y)
+    if arr.ndim != 1 or arr.shape[0] != n:
+        raise ValueError(f"{what} has length {arr.shape[0] if arr.ndim else 0} (shape {arr.shape}), expected {n}")
+    if arr.dtype.kind == "f" and np.isfinite(arr).all() and (arr == np.floor(arr)).all():
+        arr = arr.astype(np.int64)
+    if arr.dtype.kind not in "iu":
+        raise ValueError(f"{what} must hold integer tier indices (a fractional label is not a tier); got {arr.dtype}")
+    if n and (arr.min() < 0 or arr.max() >= K):
+        raise ValueError(f"{what} values must lie in [0, {K - 1}]; got [{int(arr.min())}, {int(arr.max())}]")
+    return arr.astype(np.int64)
 
 
 def nested_interval_order(P: np.ndarray, tie_break: str = "low") -> np.ndarray:
@@ -256,14 +272,7 @@ def ordinal_scores_true(P: np.ndarray, y: np.ndarray, u: np.ndarray | None = Non
                         randomize: bool = False, tie_break: str = "low") -> np.ndarray:
     """Nonconformity score of the TRUE tier for each row, shape (n,)."""
     P = _validate_probs(P)
-    y = np.asarray(y, dtype=int)
-    if y.shape[0] != P.shape[0]:
-        raise ValueError(f"y has length {y.shape[0]}, expected {P.shape[0]}")
-    if y.min() < 0 or y.max() >= P.shape[1]:
-        raise ValueError(
-            f"y values must lie in [0, {P.shape[1] - 1}]; got "
-            f"[{int(y.min())}, {int(y.max())}]"
-        )
+    y = _tier_labels(y, P.shape[0], P.shape[1])
     S = ordinal_scores_all(P, u=u, randomize=randomize, tie_break=tie_break)
     return S[np.arange(P.shape[0]), y]
 
@@ -353,11 +362,10 @@ class OrdinalConformalClassifier:
     n_forced_nonempty_, n_predicted_
     """
 
-    def __init__(self, alpha: float = 0.1, randomize: bool = True, seed: int = 0,
+    def __init__(self, alpha=0.1, randomize: bool = True, seed: int = 0,
                  tie_break: str = "low", allow_degenerate_labels: bool = False,
                  force_nonempty: bool = False):
-        if not 0 < alpha < 1:
-            raise ValueError("alpha must be in (0,1)")
+        self.alpha_policy_ = as_alpha(alpha)        # the rank policy (rank_policy; set cd)
         if tie_break not in ("low", "high"):
             raise ValueError("tie_break must be 'low' or 'high'")
         self.alpha = alpha
@@ -369,6 +377,7 @@ class OrdinalConformalClassifier:
         self.q_hat_: float | None = None
         self.K_: int | None = None
         self.n_cal_: int | None = None
+        self.rank_: int | None = None
         self.classes_seen_: np.ndarray | None = None
         self.degenerate_labels_: bool = False
         # Counters, not booleans: "how many" is the question a reviewer asks, and
@@ -377,11 +386,9 @@ class OrdinalConformalClassifier:
         self.n_predicted_: int = 0
 
     def fit(self, P_cal: np.ndarray, y_cal: np.ndarray) -> "OrdinalConformalClassifier":
+        self.q_hat_ = self.rank_ = None                  # a failed fit leaves no fitted threshold
         P_cal = _validate_probs(P_cal)
-        y_cal = np.asarray(y_cal, dtype=int)
-        if y_cal.shape[0] != P_cal.shape[0]:
-            raise ValueError(
-                f"y_cal has length {y_cal.shape[0]}, P_cal has {P_cal.shape[0]} rows")
+        y_cal = _tier_labels(y_cal, P_cal.shape[0], P_cal.shape[1], "y_cal")
 
         seen = np.unique(y_cal)
         if len(seen) < MIN_ORDINAL_CLASSES:
@@ -409,7 +416,9 @@ class OrdinalConformalClassifier:
         u = rng.uniform(size=P_cal.shape[0]) if self.randomize else None
         s = ordinal_scores_true(P_cal, y_cal, u=u, randomize=self.randomize,
                                 tie_break=self.tie_break)
-        self.q_hat_ = conformal_quantile(s, self.alpha)
+        q_hat = conformal_quantile(s, self.alpha_policy_)
+        self.rank_ = conformal_rank(len(s), self.alpha_policy_)
+        self.q_hat_ = q_hat
         return self
 
     def predict_set(self, P_test: np.ndarray) -> np.ndarray:
@@ -499,9 +508,9 @@ def ordinal_report(sets: np.ndarray, y: np.ndarray, alpha: float,
         "n": int(n),
         "K": int(K),
         "alpha": float(alpha),
-        "target_coverage": float(1 - alpha),
+        "target_coverage": float(1 - float(alpha)),
         "empirical_coverage": float(covered.mean()),
-        "coverage_gap": float(covered.mean() - (1 - alpha)),
+        "coverage_gap": float(covered.mean() - (1 - float(alpha))),
         "mean_width": float(width.mean()),
         "median_width": float(np.median(width)),
         "width_histogram": {int(w): int(c) for w, c in

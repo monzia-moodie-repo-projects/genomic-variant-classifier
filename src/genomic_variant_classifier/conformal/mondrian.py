@@ -23,16 +23,19 @@ stratum group, its threshold source, support, rank (with `rank_of`: the group's 
 set for a pooled fallback) and state; a tagged state replaces any reliance on an infinite threshold in machine-readable
 output. Input lengths are checked before any pairing, and the bucket counts must add up
 to the calibration count (MONDRIAN-STRATA-TRUNCATION-1); labels must be class indices on the fitted axis and a
-prediction matrix must have the fitted column count (CONFORMAL-CLASS-UNIVERSE-1).
+prediction matrix must have the fitted column count (CONFORMAL-CLASS-UNIVERSE-1). Every rank and threshold comes from
+the one rank authority under the declared alpha's policy (rank_policy; set cd, CONFORMAL-RANK-NUMERIC-POLICY-1), and APS
+and RAPS take the declared tie policy (scores.TIE_POLICIES; successor 'strict-v1').
 """
 from __future__ import annotations
 
 import numpy as np
 
+from .rank_policy import as_alpha
 from .split import conformal_quantile, conformal_rank
 from .scores import (_validate, class_labels, lac_scores_true, lac_scores_all,
                     aps_scores_true, aps_scores_all,
-                    raps_scores_true, raps_scores_all)
+                    raps_scores_true, raps_scores_all, SUCCESSOR_TIE_POLICY, require_tie_policy)
 
 
 class MondrianConformalClassifier:
@@ -43,11 +46,12 @@ class MondrianConformalClassifier:
                fall back to the pooled threshold (recorded in fallback_groups_).
     """
 
-    def __init__(self, alpha: float = 0.1, score: str = "aps", group_mode: str = "class",
+    def __init__(self, alpha=0.1, score: str = "aps", group_mode: str = "class",
                  min_group: int = 50, randomize: bool = True, seed: int = 0,
-                 k_reg: int = 1, lam: float = 0.0, small_group_rule: str = "pooled_fallback"):
-        if not 0 < alpha < 1:
-            raise ValueError("alpha must be in (0,1)")
+                 k_reg: int = 1, lam: float = 0.0, small_group_rule: str = "pooled_fallback",
+                 tie_policy: str = SUCCESSOR_TIE_POLICY):
+        self.alpha_policy_ = as_alpha(alpha)        # refuses an alpha outside (0, 1) or of no declared policy
+        self.tie_policy = require_tie_policy(tie_policy)
         if group_mode not in ("class", "stratum", "class_stratum"):
             raise ValueError("group_mode must be 'class'|'stratum'|'class_stratum'")
         if small_group_rule not in ("pooled_fallback", "classwise"):
@@ -76,9 +80,10 @@ class MondrianConformalClassifier:
             return lac_scores_true(P, y)
         u = rng.uniform(size=len(y)) if self.randomize else None
         if self.score == "aps":
-            return aps_scores_true(P, y, u=u, randomize=self.randomize)
+            return aps_scores_true(P, y, u=u, randomize=self.randomize, tie_policy=self.tie_policy)
         if self.score == "raps":
-            return raps_scores_true(P, y, u=u, randomize=self.randomize, k_reg=self.k_reg, lam=self.lam)
+            return raps_scores_true(P, y, u=u, randomize=self.randomize, k_reg=self.k_reg, lam=self.lam,
+                                    tie_policy=self.tie_policy)
         raise ValueError(f"unknown score {self.score!r}")
 
     def _all_scores(self, P, rng):
@@ -86,9 +91,10 @@ class MondrianConformalClassifier:
             return lac_scores_all(P)
         u = rng.uniform(size=P.shape[0]) if self.randomize else None
         if self.score == "aps":
-            return aps_scores_all(P, u=u, randomize=self.randomize)
+            return aps_scores_all(P, u=u, randomize=self.randomize, tie_policy=self.tie_policy)
         if self.score == "raps":
-            return raps_scores_all(P, u=u, randomize=self.randomize, k_reg=self.k_reg, lam=self.lam)
+            return raps_scores_all(P, u=u, randomize=self.randomize, k_reg=self.k_reg, lam=self.lam,
+                                   tie_policy=self.tie_policy)
         raise ValueError(f"unknown score {self.score!r}")
 
     def _strata(self, strata, n: int):
@@ -117,13 +123,13 @@ class MondrianConformalClassifier:
         scores, or the pooled calibration set for a pooled fallback (never the group's rank beside a pooled value)."""
         n = len(vals)
         if n >= self.min_group or (self.small_group_rule == "classwise" and n > 0):
-            q = conformal_quantile(np.asarray(vals), self.alpha)
-            return (q, "within_group", "always_include" if q == np.inf else "finite", conformal_rank(n, self.alpha),
-                    "group")
+            q = conformal_quantile(np.asarray(vals), self.alpha_policy_)
+            return (q, "within_group", "always_include" if q == np.inf else "finite",
+                    conformal_rank(n, self.alpha_policy_), "group")
         if self.small_group_rule == "classwise":
             return (np.inf, "within_group", "always_include", None, None)    # absent group: conservative inclusion
         return (self.q_pooled_, "pooled_fallback", "always_include" if self.q_pooled_ == np.inf else "finite",
-                conformal_rank(n_pooled, self.alpha), "pooled")
+                conformal_rank(n_pooled, self.alpha_policy_), "pooled")
 
     def fit(self, P_cal, y_cal, strata_cal=None):
         P_cal = _validate(P_cal)
@@ -135,7 +141,7 @@ class MondrianConformalClassifier:
         self.K_ = K
         rng = np.random.default_rng(self.seed)
         s = self._true_scores(P_cal, y_cal, rng)
-        self.q_pooled_ = conformal_quantile(s, self.alpha)
+        self.q_pooled_ = conformal_quantile(s, self.alpha_policy_)
         keys = self._group_keys(y_cal, strata)
         buckets: dict = {}
         for score_val, key in zip(s, keys):

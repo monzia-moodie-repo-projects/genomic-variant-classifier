@@ -8,7 +8,10 @@ split       split conformal, and the finite-sample conformal_quantile used by
             every other module here
 mondrian    class-conditional (Mondrian) conformal -- coverage per class rather
             than on average, which is what marginal coverage hides
-grouped     group-conditional conformal over arbitrary partitions
+grouped     group-level conformal: the group is the exchangeable unit and the output an
+            assignment region over its members (exact projections and count image)
+rank_policy the one rank authority: which order statistic an alpha selects, under a
+            declared and versioned alpha policy
 coverage    coverage and efficiency diagnostics
 calibrate   probability calibration helpers
 ordinal     ordinal conformal for the American College of Medical Genetics and
@@ -33,6 +36,7 @@ from . import (  # noqa: F401
     grouped,
     mondrian,
     ordinal,
+    rank_policy,
     risk_control,
     scores,
     split,
@@ -44,6 +48,7 @@ __all__ = [
     "grouped",
     "mondrian",
     "ordinal",
+    "rank_policy",
     "risk_control",
     "scores",
     "split",

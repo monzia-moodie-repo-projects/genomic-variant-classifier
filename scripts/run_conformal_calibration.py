@@ -11,6 +11,10 @@ Set ax (2026-11-30, owner rulings 410b9765 and 3bebb5f6). Two separate requests,
   Writes conformal_forensic_inspection.json and .md through the forensic writer; never a calibration summary.
 * `--substrate` (the pre-ax spelling that sent an unbound file to the scientific path) is refused.
 
+`--alpha` is kept as the text written and parsed by the rank authority (set cd, CONFORMAL-RANK-NUMERIC-POLICY-1):
+decimal text with one to six places under decimal-micro-v1 (the default), or, with `--rank-policy legacy-binary64-v1`,
+the historical binary64 evaluation, for an explicit historical replay only.
+
 AUROC is printed as descriptive; it is not a gate. The Markdown is rendered from the JSON text written, and the console
 lines are printed from that same written JSON, so the console, the JSON and the Markdown report the same numbers.
 
@@ -36,12 +40,14 @@ from pathlib import Path
 # Support both package and direct-script execution.
 try:
     from genomic_variant_classifier.conformal import calibrate as CAL
+    from genomic_variant_classifier.conformal import rank_policy as RP
     from genomic_variant_classifier.evaluation.prediction_artifacts import IncompleteRunError
     from genomic_variant_classifier.evaluation.split_identity import SPLIT_ROLES
     from genomic_variant_classifier.prediction_contract import ContractError
 except ImportError:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
     from genomic_variant_classifier.conformal import calibrate as CAL
+    from genomic_variant_classifier.conformal import rank_policy as RP
     from genomic_variant_classifier.evaluation.prediction_artifacts import IncompleteRunError
     from genomic_variant_classifier.evaluation.split_identity import SPLIT_ROLES
     from genomic_variant_classifier.prediction_contract import ContractError
@@ -65,7 +71,9 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--group-col", help="with --inspect-unbound: the gene column (required)")
     ap.add_argument("--stratum-col", help="with --inspect-unbound: an optional stratum column")
     ap.add_argument("--scope", help="with --inspect-unbound: the methodological scope (required)")
-    ap.add_argument("--alpha", type=float, default=0.1)
+    ap.add_argument("--alpha", default="0.1", help="decimal text, one to six places (kept as written)")
+    ap.add_argument("--rank-policy", choices=(RP.DECIMAL_MICRO_V1, RP.LEGACY_BINARY64_V1), default=RP.DECIMAL_MICRO_V1,
+                    help="legacy-binary64-v1 only for the explicit replay of a historical result")
     ap.add_argument("--cal-frac", type=float, default=0.5)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--small-group-rule", choices=("pooled_fallback", "classwise"), default="pooled_fallback")
@@ -102,7 +110,9 @@ def main(argv=None) -> int:
         print("REFUSED: split_use_undeclared: --run-dir requires --role and --purpose (there is no default split)")
         return 2
     try:
-        method = CAL.CalibrationMethod(alpha=a.alpha, cal_frac=a.cal_frac, seed=a.seed,
+        alpha = (RP.LegacyBinary64Alpha(float(a.alpha)) if a.rank_policy == RP.LEGACY_BINARY64_V1
+                 else RP.DecimalAlpha.parse(a.alpha))
+        method = CAL.CalibrationMethod(alpha=alpha, cal_frac=a.cal_frac, seed=a.seed,
                                        small_group_rule=a.small_group_rule, min_group=a.min_group)
         if a.run_dir:
             exposure = (None if a.exposure_record is None

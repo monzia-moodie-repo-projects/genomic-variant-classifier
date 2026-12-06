@@ -50,6 +50,13 @@ counts and a declared methodological scope. Invalid values refuse there too: a s
 numeric text is never clipped or coerced (CALIBRATION-SCORE-DOMAIN-COERCION-1); a missing label or score is the only
 permitted missingness, and it is counted. The scientific writer and reader refuse a forensic result or document.
 
+THE RANK POLICY (set cd, CONFORMAL-RANK-NUMERIC-POLICY-1; schema /3). `CalibrationMethod.alpha` is read by the one rank
+authority (rank_policy.as_alpha): a float through its shortest decimal representation (decimal-micro-v1), decimal text,
+or an explicit DecimalAlpha, DerivedAlpha or LegacyBinary64Alpha (an explicit historical replay). The method record carries
+the alpha policy, and the split threshold's `rank` is the rank the fitted classifier actually used, with its policy, from
+the same object that produced the threshold. A schema /2 document predates the policy: its alpha was evaluated in binary64
+(legacy-binary64-v1), and the reader says so.
+
 Every artefact keeps the label 'pre-correction, methodological only, not clinically final'.
 """
 from __future__ import annotations
@@ -68,7 +75,8 @@ import pandas as pd
 
 from . import coverage as _cov
 from .mondrian import MondrianConformalClassifier
-from .split import SplitConformalClassifier, conformal_rank
+from .rank_policy import LEGACY_BINARY64_V1, as_alpha
+from .split import SplitConformalClassifier
 from ..data.splits import _gene_hash
 from ..evaluation.metrics import auroc as _auroc
 from ..evaluation.split_identity import SPLIT_ROLES
@@ -84,8 +92,12 @@ __all__ = [
 ]
 
 DISCLAIMER = "pre-correction, methodological only, not clinically final"
-SCIENTIFIC_SCHEMA = "gvc.conformal-calibration/2"
-FORENSIC_SCHEMA = "gvc.conformal-forensic-inspection/1"
+SCIENTIFIC_SCHEMA = "gvc.conformal-calibration/3"
+FORENSIC_SCHEMA = "gvc.conformal-forensic-inspection/2"
+#: earlier scientific schemas the reader still accepts, and the alpha policy their documents were computed under
+HISTORICAL_SCIENTIFIC_SCHEMAS = {"gvc.conformal-calibration/2": LEGACY_BINARY64_V1}
+#: every forensic schema, current and historical: each is refused by the scientific reader as forensic
+FORENSIC_SCHEMAS = frozenset({FORENSIC_SCHEMA, "gvc.conformal-forensic-inspection/1"})
 SUMMARY_JSON, REPORT_MD = "conformal_calibration_summary.json", "conformal_calibration_report.md"
 FORENSIC_JSON, FORENSIC_MD = "conformal_forensic_inspection.json", "conformal_forensic_inspection.md"
 AUROC_USE = "descriptive only: it neither establishes nor refutes score-label alignment (ruling 3bebb5f6, section 3)"
@@ -140,15 +152,17 @@ def _text(value: Any) -> bool:
 class CalibrationMethod:
     """The declared method: LAC split conformal plus the Mondrian class-conditional comparison."""
 
-    alpha: float = 0.1
+    alpha: Any = 0.1                # anything rank_policy.as_alpha accepts; read once, in __post_init__
     cal_frac: float = 0.5           # fraction of GENES assigned to calibration
     seed: int = 42
     small_group_rule: str = "pooled_fallback"
     min_group: int = 50
 
     def __post_init__(self) -> None:
-        if not _plain_real(self.alpha) or not 0 < self.alpha < 1:
-            raise CalibrationRefused("invalid_method", f"alpha must be a real number in (0, 1); got {self.alpha!r}")
+        try:
+            object.__setattr__(self, "_alpha_policy", as_alpha(self.alpha))
+        except (TypeError, ValueError) as exc:
+            raise CalibrationRefused("invalid_method", f"alpha: {exc}") from exc
         if not _plain_real(self.cal_frac) or not 0 < self.cal_frac < 1:
             raise CalibrationRefused("invalid_method", f"cal_frac must be a real number in (0, 1); got {self.cal_frac!r}")
         if not _plain_int(self.seed) or self.seed < 0:
@@ -158,8 +172,14 @@ class CalibrationMethod:
         if not _plain_int(self.min_group) or self.min_group < 1:
             raise CalibrationRefused("invalid_method", f"min_group must be a positive integer; got {self.min_group!r}")
 
+    @property
+    def alpha_policy(self):
+        """The declared alpha object (rank_policy) every rank and threshold of this method uses."""
+        return self._alpha_policy
+
     def record(self) -> dict:
-        return {"score": "lac", "alpha": float(self.alpha), "target_coverage": 1.0 - float(self.alpha),
+        a = float(self._alpha_policy)
+        return {"score": "lac", "alpha": a, "alpha_policy": self._alpha_policy.record(), "target_coverage": 1.0 - a,
                 "cal_frac": float(self.cal_frac), "seed": int(self.seed), "small_group_rule": self.small_group_rule,
                 "min_group": int(self.min_group), "subdivision": SUBDIVISION}
 
@@ -351,16 +371,17 @@ def _procedure(P: np.ndarray, y: np.ndarray, genes: np.ndarray, strata: np.ndarr
         raise RuntimeError("gene-disjoint invariant violated: gene(s) in both halves")
     n_cal = int(cal.sum())
 
-    scc = SplitConformalClassifier(alpha=method.alpha, score="lac", seed=method.seed).fit(P[cal], y[cal])
+    scc = SplitConformalClassifier(alpha=method.alpha_policy, score="lac", seed=method.seed).fit(P[cal], y[cal])
     sets = scc.predict_set(P[ev])
-    report = _cov.coverage_report(sets, y[ev], alpha=method.alpha,
+    report = _cov.coverage_report(sets, y[ev], alpha=float(method.alpha_policy),
                                   strata=(None if strata is None else strata[ev]), groups=genes[ev])
     finite = bool(np.isfinite(scc.q_hat_))
     split = {"threshold": float(scc.q_hat_) if finite else None, "state": "finite" if finite else "always_include",
-             "rank": conformal_rank(n_cal, method.alpha), "rank_of": "calibration_half", "n_cal": n_cal,
+             "rank": scc.rank_, "rank_policy": method.alpha_policy.policy, "rank_of": "calibration_half",
+             "n_cal": n_cal,
              "coverage": report}
 
-    mond = MondrianConformalClassifier(alpha=method.alpha, score="lac", group_mode="class", seed=method.seed,
+    mond = MondrianConformalClassifier(alpha=method.alpha_policy, score="lac", group_mode="class", seed=method.seed,
                                        small_group_rule=method.small_group_rule, min_group=method.min_group)
     mond.fit(P[cal], y[cal])
     msets = mond.predict_set(P[ev])
@@ -624,12 +645,21 @@ def _coverage_lines(c: dict) -> list[str]:
     return lines
 
 
+def _alpha_policy_text(doc: dict) -> str:
+    policy = doc["method"].get("alpha_policy")
+    if policy is None:                                   # a schema /2 document: the historical binary64 evaluation
+        return f"{HISTORICAL_SCIENTIFIC_SCHEMAS[doc['schema']]} (schema {doc['schema']} predates the recorded policy)"
+    detail = ", ".join(f"{k} {v}" for k, v in policy.items() if k != "rank_policy")
+    return f"{policy['rank_policy']} ({detail})"
+
+
 def _procedure_lines(doc: dict) -> list[str]:
     m, s, mond = doc["method"], doc["split_conformal"], doc["mondrian"]
     ab = mond["abstention"]
     lines = ["## Method",
              f"- Score: LAC (least ambiguous set-valued classifier); alpha {_f(m['alpha'])} (target coverage "
              f"{_f(m['target_coverage'])}); calibration fraction of genes {_f(m['cal_frac'])}; seed {m['seed']}",
+             f"- Rank policy: {_alpha_policy_text(doc)}",
              f"- Subdivision: {m['subdivision']}",
              f"- Small-group rule: {m['small_group_rule']} (minimum group {m['min_group']})",
              "", "## Discrimination",
@@ -659,7 +689,7 @@ def _procedure_lines(doc: dict) -> list[str]:
 
 
 def render_calibration_markdown(doc: dict) -> str:
-    if doc.get("schema") != SCIENTIFIC_SCHEMA:
+    if doc.get("schema") != SCIENTIFIC_SCHEMA and doc.get("schema") not in HISTORICAL_SCIENTIFIC_SCHEMAS:
         raise CalibrationRefused("not_a_scientific_document", f"schema {doc.get('schema')!r}")
     sub, use, rows = doc["substrate"], doc["use"], doc["rows"]
     exposure = use["exposure"]
@@ -728,8 +758,9 @@ def _refuse_constant(name: str) -> Any:
 
 
 def read_calibration_summary(path: str | Path) -> dict:
-    """The scientific reader for downstream consumers (registry, claims): a calibration summary of the current schema,
-    bound, with a declared purpose. A forensic document or a pre-ax summary is refused."""
+    """The scientific reader for downstream consumers (registry, claims): a calibration summary of the current schema
+    (or of a historical one in HISTORICAL_SCIENTIFIC_SCHEMAS, whose alpha policy that table names), bound, with a
+    declared purpose. A forensic document or a pre-ax summary is refused. The document is returned as read."""
     try:
         doc = json.loads(Path(path).read_text(encoding="utf-8"), parse_constant=_refuse_constant)
     except ValueError as exc:                                   # json.JSONDecodeError is a ValueError
@@ -737,9 +768,9 @@ def read_calibration_summary(path: str | Path) -> dict:
     if not isinstance(doc, dict):
         raise CalibrationRefused("unreadable_summary", f"{path}: not a JSON object")
     schema = doc.get("schema")
-    if schema == FORENSIC_SCHEMA:
+    if schema in FORENSIC_SCHEMAS:
         raise CalibrationRefused("forensic_document", f"{path}: a forensic inspection is not calibrated evidence")
-    if schema != SCIENTIFIC_SCHEMA:
+    if schema != SCIENTIFIC_SCHEMA and schema not in HISTORICAL_SCIENTIFIC_SCHEMAS:
         raise CalibrationRefused("unknown_schema", f"{path}: schema {schema!r} is not {SCIENTIFIC_SCHEMA}")
     if (doc.get("substrate") or {}).get("bound") is not True or (doc.get("use") or {}).get("purpose") not in PURPOSES:
         raise CalibrationRefused("unbound_or_undeclared", f"{path}: not a bound result with a declared purpose")
