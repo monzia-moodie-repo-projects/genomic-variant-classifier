@@ -4,9 +4,11 @@
   "measured_on": "main 42b30a91e97bbcdee85e6c30d3d28dd511a9e101, 2026-12-06",
   "rulings": [
     "8c4fbb16 / SHA-256 2c465a58 (rulings on evaluation cf, 2026-12-06)",
-    "b90a0592 / SHA-256 bfd432b3 (rulings on evaluation cg and the integrated reassessment, 2026-12-06)"
+    "b90a0592 / SHA-256 bfd432b3 (rulings on evaluation cg and the integrated reassessment, 2026-12-06)",
+    "0f7f6db1 / SHA-256 0ee98dab (rulings on evaluation ch: bounded-mean, APS ties, shared validators, 2026-12-06)",
+    "9e4b64f3 / SHA-256 f1be457f (rulings on group-aware calibration and hierarchical prediction, 2026-12-06)"
   ],
-  "scope": "Open defects of set cd's registration rulings in the agent layer, the freshness monitor, conformal calibration, population fit authorization, risk control, the decision policy and the legacy benchmark. Each is registered with an executable witness before its repair, which is a later set's change (agent layer and freshness: set ce; the others: the statistical and evaluation sets named in the roadmap).",
+  "scope": "Open defects of set cd's registration rulings in the agent layer, the freshness monitor, conformal calibration, population fit authorization, risk control, the decision policy, prediction artifacts and partition roles, and the legacy benchmark. Each is registered with an executable witness before its repair, which is a later set's change (agent layer and freshness: set ce; the others: the statistical and evaluation sets named in the roadmap).",
   "affects_grammar": "`path::qualified name` of a module-level function or class or a method `Class.method`, checked to exist through Python's syntax tree; `path::<module>` names code that runs at module scope (a logging handler installed on import), checked to be a Python file.",
   "why_not_the_feature_census": "docs/census/FEATURE_CENSUS_1D1a.json requires every defect's `affects` to name a census feature or information source; these defects affect no feature, so `affects` names the entry points each witness exercises.",
   "registered_defects": [
@@ -87,11 +89,27 @@
     },
     {
       "id": "BENCHMARK-LEGACY-CONTAINMENT-1",
-      "statement": "The legacy algorithm benchmark is importable and runnable outside the execution authority: it splits ROWS by StratifiedKFold (it accepts no group, so a gene or component can sit on both sides of a fold), drops a failed fold with a log warning and averages the remaining folds as if complete (no failure appears in the result or the saved summary), zero-fills missing features (main), and labels tracemalloc's Python-allocation peak 'peak RSS'. Its numbers are not admissible comparisons and nothing marks them so (crossing-validation review 53abfd16, EB-0; ruling b90a0592).",
+      "statement": "The legacy algorithm benchmark is importable and runnable outside the execution authority: it splits ROWS by StratifiedKFold (it accepts no group, so a gene or component can sit on both sides of a fold), drops a failed fold with a log warning and averages the remaining folds as if complete (no failure appears in the result or the saved summary), zero-fills missing features (main), and labels tracemalloc's Python-allocation peak 'peak RSS'. Its numbers are not admissible comparisons and nothing marks them so (crossing-validation review 53abfd16, EB-0; ruling b90a0592). If an estimator's fit raises, _evaluate_fold has already called tracemalloc.start() and never reaches tracemalloc.stop() (no finally), so tracing stays on and contaminates every later measurement in the process (ruling 0f7f6db1, section 25; measured: tracing still on after a failed fold).",
       "affects": [
         "src/genomic_variant_classifier/evaluation/benchmark.py::BenchmarkRunner.run",
         "src/genomic_variant_classifier/evaluation/benchmark.py::BenchmarkRunner._evaluate_fold",
         "src/genomic_variant_classifier/evaluation/benchmark.py::main"
+      ]
+    },
+    {
+      "id": "CALIBRATION-PARTITION-ROLE-BINDING-1",
+      "statement": "The partition schemas in data/split_protocol_v2.py define a dedicated 'conformal' partition with role CALIBRATE_CONFORMAL (FIVE_WAY and SIX_WAY), but the prediction identity authority's SPLIT_ROLES is train, val, test and holdout, and RunArtifactWriter.save_split_predictions and load_completed_split_predictions refuse any other role: predictions of the dedicated conformal-calibration partition cannot be written or read under their own role, so a calibration can only subdivide another split. Adding a string to one vocabulary would let a partition change its scientific role by a caller's word; the repair binds partition identity, role, information-use authorization and exposure history (ruling 9e4b64f3, section 3; the owner's witness, executed on main 42b30a91 and on set cd).",
+      "affects": [
+        "src/genomic_variant_classifier/evaluation/split_identity.py::<module>",
+        "src/genomic_variant_classifier/evaluation/prediction_artifacts.py::RunArtifactWriter.save_split_predictions",
+        "src/genomic_variant_classifier/evaluation/prediction_artifacts.py::load_completed_split_predictions"
+      ]
+    },
+    {
+      "id": "PREDICTION-METADATA-POSITIONAL-BINDING-1",
+      "statement": "RunArtifactWriter.save_split_predictions attaches the metadata columns (variant_id, gene_symbol, consequence, chrom, pos, ref, alt) by row position after checking only the row count: the same bound capture written with its metadata in reverse order keeps every source_observation_id in place and gives them other genes and variant identifiers, and nothing is refused. The file digest proves which bytes were published, not that the annotations describe those observations; set cd's group calibration therefore joins its groups by source_observation_id and treats the written gene_symbol as descriptive (ruling 9e4b64f3, section 4).",
+      "affects": [
+        "src/genomic_variant_classifier/evaluation/prediction_artifacts.py::RunArtifactWriter.save_split_predictions"
       ]
     }
   ]

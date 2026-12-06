@@ -54,7 +54,7 @@ def test_the_register_is_well_formed_and_every_entry_point_exists():
     assert reg["schema"] == "gvc.registered-defects/1" and reg["author"] == "Monzia Moodie"
     defects = reg["registered_defects"]
     ids = [d["id"] for d in defects]
-    assert len(ids) == len(set(ids)) == 10
+    assert len(ids) == len(set(ids)) == 12
     for d in defects:
         assert set(d) == {"id", "statement", "affects"} and d["statement"].strip()
         assert d["affects"] and len(set(d["affects"])) == len(d["affects"])
@@ -285,6 +285,22 @@ def test_witness_decision_policy_postvalidation_mutation_1(tmp_path):
 
 
 # ======================================================================================================== benchmark
+class _FailsOnLastFit:
+    """A classifier whose fifth fit (the last of five folds) raises; every copy shares the count."""
+
+    fits = [0]
+
+    def fit(self, X, y):
+        self.fits[0] += 1
+        if self.fits[0] == 5:
+            raise RuntimeError("last fold failure")
+        return self
+
+    def predict_proba(self, X):
+        p = np.clip(X[:, 0], 0.01, 0.99)
+        return np.column_stack([1 - p, p])
+
+
 class _FailsOnSecondFit:
     """A classifier whose second fit (the second fold) raises; every copy shares the count."""
 
@@ -310,8 +326,52 @@ def test_witness_benchmark_legacy_containment_1():
     rng = np.random.default_rng(0)
     y = np.tile([0, 1], 50)
     X = np.column_stack([np.clip(0.3 + 0.4 * y + rng.normal(0, 0.1, 100), 0, 1), rng.normal(size=100)])
+    import tracemalloc
     _FailsOnSecondFit.fits[0] = 0
     results = B.BenchmarkRunner(n_folds=5, random_state=0, models=[("flaky", _FailsOnSecondFit())]).run(X, y)
+    assert not tracemalloc.is_tracing()
+    try:                                                   # a failure in the LAST fold leaves tracing on for good
+        _FailsOnLastFit.fits[0] = 0
+        B.BenchmarkRunner(n_folds=5, random_state=0, models=[("last", _FailsOnLastFit())]).run(X, y)
+        assert tracemalloc.is_tracing()                    # started in _evaluate_fold, never stopped (no finally)
+    finally:
+        tracemalloc.stop()
     assert len(results) == 1 and len(results[0].fold_aurocs) == 4                  # one fold silently dropped
     assert results[0].auroc == pytest.approx(float(np.mean(results[0].fold_aurocs)))
     assert not any("fail" in f for f in vars(results[0]))                          # the result records no failure
+
+
+# ====================================================================================== partitions and prediction artifacts
+def test_witness_calibration_partition_role_binding_1():
+    _registered("CALIBRATION-PARTITION-ROLE-BINDING-1")
+    from genomic_variant_classifier.data.split_protocol_v2 import FIVE_WAY, PartitionRole
+    from genomic_variant_classifier.evaluation.split_identity import SPLIT_ROLES
+    names = [p.name for p in FIVE_WAY.partitions if p.role is PartitionRole.CALIBRATE_CONFORMAL]
+    assert names == ["conformal"] and not set(names) & SPLIT_ROLES
+    assert SPLIT_ROLES == frozenset({"train", "val", "test", "holdout"})
+
+
+def test_witness_prediction_metadata_positional_binding_1(tmp_path, monkeypatch):
+    _registered("PREDICTION-METADATA-POSITIONAL-BINDING-1")
+    import pandas as pd
+    from genomic_variant_classifier.evaluation import prediction_artifacts as PA
+    import tests.unit._run_artifact_support as SUPPORT
+    seen = {}
+    original = PA.RunArtifactWriter.save_split_predictions
+
+    def spy(self, scored, labels, meta, *, role):
+        seen[role] = (scored, labels, meta)
+        return original(self, scored, labels, meta, role=role)
+
+    monkeypatch.setattr(PA.RunArtifactWriter, "save_split_predictions", spy)
+    SUPPORT.completed_run(tmp_path / "run" / "full", seed=3)
+    monkeypatch.undo()
+    scored, labels, meta = seen["test"]
+    reversed_meta = meta.iloc[::-1].reset_index(drop=True)
+    straight = pd.read_parquet(PA.RunArtifactWriter(run_id="a", ablation="full", output_dir=tmp_path / "a")
+                               .save_split_predictions(scored, labels, meta, role="test"))
+    permuted = pd.read_parquet(PA.RunArtifactWriter(run_id="b", ablation="full", output_dir=tmp_path / "b")
+                               .save_split_predictions(scored, labels, reversed_meta, role="test"))
+    assert straight.source_observation_id.tolist() == permuted.source_observation_id.tolist()
+    assert straight.gene_symbol.tolist() != permuted.gene_symbol.tolist()     # same observations, other genes
+    assert permuted.variant_id.iloc[0] == meta.variant_id.iloc[-1]             # attached by position, not identity
