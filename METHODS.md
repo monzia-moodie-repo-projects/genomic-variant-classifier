@@ -79,16 +79,41 @@ frequencies.
 
 ### 1.3 Train / validation / test split
 
-Variants were split gene-stratified (no gene appears in more than one split)
-using GroupShuffleSplit:
+> **Correction, 2026-12-06 (set cd; owner rulings 8c4fbb16 section 29 and b90a0592
+> section 25).** This section previously stated that variants were split
+> "gene-stratified (no gene appears in more than one split)" and that the split
+> "prevents gene-level label leakage". Neither was established, and the
+> historical evaluations that relied on it are not cited as evidence.
 
-- **Train**: 70% of genes
-- **Validation**: 10% of genes (used for hyperparameter selection and Platt
-  scaling)
-- **Test / holdout**: 20% of genes (single evaluation at end of training)
+**The historical procedure.** The historical runs split variants with
+scikit-learn's `GroupShuffleSplit`, grouping rows by their **gene-symbol
+string** (`data/real_data_prep.py`, `_gene_aware_split`; `test_fraction` 0.20
+and `val_fraction` 0.10, so about 70 / 10 / 20 per cent of the gene-symbol
+GROUPS, not of genes).
 
-This strategy prevents gene-level label leakage, which inflates AUROC estimates
-when the same gene appears in both train and test sets.
+**What it did not establish.**
+
+- A gene-symbol string is not a gene: a string naming several genes, or two
+  strings that resolve to one gene, can place one gene in two partitions
+  (defect `GENE_IDENTITY_SPLIT_LEAKAGE`).
+- Measured on Run 15, 327 of its 16,964 split components (rows joined through
+  a shared variant or any resolved HGNC locus) span partitions
+  (`docs/census/POPULATION_ISOLATION_1D1b4.json`).
+
+**The claim dispositions.** The three Run 15 evaluation claims
+(`run15.c3.unseen_gene_generalization`, `run15.test.ensemble_evaluation`,
+`run15.validation.ensemble_evaluation`) carry the disposition
+`INVALIDATED_EVALUATION`, each naming `GENE_IDENTITY_SPLIT_LEAKAGE` among its
+measured defects (`docs/claims/CLAIM-0001` to `CLAIM-0003`;
+`docs/claims/README.md`). The figures those runs printed are preserved there
+as historical observations; no corrected figure is substituted.
+
+**The corrected split authority.** Canonical leakage-disjoint evaluation is
+stage 1D-1d of the [roadmap](docs/ROADMAP.md): components built on the full
+identity graph before any eligibility projection, grouping (a), every
+independently resolved HGNC locus (owner ruling aa999b96).
+`information_sources/population.py` (`audit_split`, `authorize_fit`) is its
+shadow-mode authority.
 
 ---
 
@@ -227,6 +252,19 @@ Calibrated thresholds are stored in `models/classification_thresholds.json`.
 Conformal prediction intervals (split conformal, Papadopoulos 2002) provide
 guaranteed marginal coverage at α ∈ {0.01, 0.05, 0.10, 0.20} calibrated on
 the validation split.
+
+> **Qualification, 2026-12-06 (set cd).** That guarantee holds for a new
+> observation exchangeable with the calibration UNITS. The historical
+> calibration ranked variant ROWS while genes are the dependence unit, so it does
+> not establish coverage for a new gene: with two calibration genes of 100 rows
+> each it takes rank 181 of 200 rows where the gene-level rank, 3 of 2 genes,
+> admits no finite threshold (`CONFORMAL-CALIBRATION-UNIT-MISMATCH-1`, registered
+> in `docs/census/REGISTERED_DEFECTS_cd.json` with an executable witness). A
+> group-level guarantee uses the group as the unit
+> (`conformal/grouped.py`: assignment regions, the rank taken over groups). Every
+> conformal rank now comes from one authority under a declared alpha policy
+> (`conformal/rank_policy.py`: `decimal-micro-v1`; `legacy-binary64-v1` for the
+> explicit replay of a historical result), recorded beside the threshold.
 
 ---
 

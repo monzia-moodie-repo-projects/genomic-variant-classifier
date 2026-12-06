@@ -1,3 +1,45 @@
+## 2026-12-06 (code, tests, documentation) -- set cd: claims independence, twelve registered defects, the conformal rank authority, grouped regions, the score boundary
+
+Owner rulings 8c4fbb16 (on evaluation cf) and b90a0592 (on evaluation cg and the integrated reassessment), and the owner's
+answers of 2026-12-06, 09:22 Eastern (question 1: the two-sided Hoeffding-Bentkus interval is the default bounded-mean
+interval; question 2: APS ties, choice (c)). No model, feature, source, admission or deployment changes; no score was read.
+
+- The personal email address in `pyproject.toml`, `notebooks/genomic_variant_classifier_setup.ipynb` and two review documents
+  replaced by the GitHub no-reply address (approved by the owner).
+- `information_sources/claims.py` (CLAIMS-INDEPENDENCE-ORDER-1): payload schema `gvc.upstream-independence/2` names the
+  contract's declared inputs; the parse refuses a duplicate key, a number, a non-finite constant, a missing or extra field, an
+  undeclared party and any byte string other than the one canonical rendering (records in strictly increasing order);
+  `upstream_independence_rule` requires the caller's `contract_id`. MEASURED on 42b30a91: two conflicting records gave the
+  last one read (overlap-then-disjoint SUPPORTED, disjoint-then-overlap VIOLATED); a record without a field raised KeyError.
+- `docs/census/REGISTERED_DEFECTS_cd.json` (new, schema `gvc.registered-defects/1`) and
+  `tests/unit/test_registered_defect_witnesses_cd.py`: twelve open defects, each with a witness through the real entry point
+  (section 6 of the roadmap lists them). One was measured live in the sandbox (Eastern Standard Time): the orchestrator logged
+  `2026-12-06T09:37:19Z` at 14:37:19 Coordinated Universal Time (AGENT-LOG-LOCALTIME-AS-UTC-1).
+- `conformal/rank_policy.py` (new; CONFORMAL-RANK-NUMERIC-POLICY-1): DecimalAlpha (`decimal-micro-v1`), DerivedAlpha
+  (`exact-rational-v1`, with its allocation rule) and LegacyBinary64Alpha (`legacy-binary64-v1`, explicit replay only); a
+  float is read through its shortest decimal representation; a Fraction is refused. The ruling's grid (3,996 cases):
+  decimal 0 discrepancies, binary64 230 (all higher), Fraction of the float 547. Split, Mondrian, ordinal, grouped and
+  calibration take their ranks from it and record the policy and the rank used; calibration schema
+  `gvc.conformal-calibration/3` (forensic `/2`), the reader accepting `/2` as `legacy-binary64-v1`;
+  `scripts/run_conformal_calibration.py` keeps `--alpha` as text and takes `--rank-policy`.
+- `conformal/grouped.py` (GROUPED-CONFORMAL-BOUNDARY-1): the group is the exchangeable unit and the output a `GroupRegion`
+  (`contains`, exact projection with empty-region semantics, `member_sets` for the maximum only, the exact binary count image,
+  the universal region); rules max, exact mean and inverse CDF, the historical numpy quantile evaluated but never projected;
+  one score realization for regions and coverage (it was seed + 1 for the sets and seed + 2 for the coverage); no label
+  truncation, no missing group, no calibration group at prediction, no fitted state after a failed fit;
+  `predict_group_set` removed.
+- `conformal/scores.py`: rows must sum to one within `prediction_contract._ROW_SUM_ATOL` (CONFORMAL-PROBABILITY-SIMPLEX-1;
+  `[0.8, 0.8]` passed); a supplied APS randomization is one value in [0, 1] per row; APS tie policies `legacy`, `stable-v1`
+  and `strict-v1` (CONFORMAL-APS-TIE-ORDER-1; the successor and default; bit-identical without ties). Ordinal labels are
+  never truncated.
+- `METHODS.md`: section 1.3 corrected (the historical split grouped gene-symbol strings; 327 of Run 15's 16,964 split
+  components span partitions; the three Run 15 claims INVALIDATED_EVALUATION); section 4 qualified (the calibration unit).
+- `docs/standards/STATISTICAL_INFERENCE_POLICY.md` (new): the default, reference and comparator for a bounded mean, the
+  binomial scope, paired nulls, dependence, conformal ranks and multiplicity.
+- `evaluation/decision_policy.py`: the overlap refusal names DECISION-POLICY-OVERLAP-1 as decided (2026-12-06), not yet
+  implemented.
+- Tests +66 / -1 by node identity (10,099 -> 10,164); `docs/ROADMAP.md` v23 -> v24; README badge; `docs/census/README.md`.
+
 ## 2026-12-05 (code, tests, configuration, documentation) -- the freshness probes observe what they claim; the reviewed baseline
 
 The owner's freshness-baseline block of 2026-12-05 (two observations, 17:59:25Z and 17:59:58Z; observation SHA-256

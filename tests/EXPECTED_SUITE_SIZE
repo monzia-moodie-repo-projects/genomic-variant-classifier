@@ -8728,4 +8728,20 @@
 #   workflow passes --baseline; the script against the committed baseline exits 0). tests/unit/test_workflow_action_pins.py
 #   +2 / -2 by node identity: its parameter identities carry line numbers, and data_freshness.yml's upload step moved from
 #   line 36 to 39. (tests_drift/: unchanged, 22.)
-10099
+# 2026-12-06  SET CD: CLAIMS INDEPENDENCE, TWELVE REGISTERED DEFECTS, THE CONFORMAL RANK AUTHORITY, GROUPED REGIONS, THE SCORE
+#   BOUNDARY (owner rulings 8c4fbb16 and b90a0592 of 2026-12-06, and the owner's answers of 09:22 Eastern) -- +66 / -1 (collected
+#   against 10,099, by node identity). tests/unit/test_claims_independence_cd.py +18 (new: schema version 2 names the declared
+#   inputs; a pair recorded twice is unknown in every order; one document has one byte string; the contract identity is bound;
+#   an undeclared party; ten malformed payloads; duplicate keys, numbers, constants and non-canonical bytes; a directed
+#   relationship). tests/unit/test_registered_defect_witnesses_cd.py +15 (new: the register's integrity, one witness per entry,
+#   no identifier shared with another register, and the twelve witnesses). tests/unit/test_conformal_rank_policy_cd.py +13
+#   (new: the ruling's 3,996-case grid, 0 / 230 / 547; five examples; the float, Fraction and text rules; derived allocations;
+#   integer agreement to 10**16; every consumer records the rank it used; the calibration schema /3 and its reader; the
+#   command keeps the alpha text). tests/unit/test_conformal_scores_cd.py +7 (new: the simplex, the randomization domain, ordinal
+#   labels never truncated, four and partial ties under each policy, bit-identical without ties, the successor default).
+#   tests/unit/test_grouped_conformal_cd.py +10 (new: the mean counterexample, projection and count image against exhaustive
+#   enumeration for each exact rule (300 blocks each), an empty region, the historical quantile never projected, the universal
+#   region, one realization, the input boundary, the common-class output gone). tests/unit/test_conformal_package_exports.py +2
+#   (the new module rank_policy in its two parametrized checks). tests/conformal/test_grouped.py +1 / -1:
+#   test_predict_group_set_determinism became test_predict_region_determinism. (tests_drift/: unchanged, 22.)
+10164
