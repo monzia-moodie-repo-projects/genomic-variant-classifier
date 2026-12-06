@@ -25,7 +25,12 @@ output. Input lengths are checked before any pairing, and the bucket counts must
 to the calibration count (MONDRIAN-STRATA-TRUNCATION-1); labels must be class indices on the fitted axis and a
 prediction matrix must have the fitted column count (CONFORMAL-CLASS-UNIVERSE-1). Every rank and threshold comes from
 the one rank authority under the declared alpha's policy (rank_policy; set cd, CONFORMAL-RANK-NUMERIC-POLICY-1), and APS
-and RAPS take the declared tie policy (scores.TIE_POLICIES; successor 'strict-v1').
+and RAPS take the declared tie policy (scores.TIE_POLICIES; default 'stable-v1', ruling 0f7f6db1). fit() is transactional
+(ruling 0f7f6db1, section 18): the object is made explicitly unfitted first (thresholds, provenance, counts and the
+unseen-group tally of an earlier fit are cleared) and every fitted attribute is published together at the end, so a
+failed refit never leaves one attempt's class axis beside another's thresholds. Equal scores of tied classes can still
+fall on different sides of different classwise thresholds: a tie-equivariant score does not make a tie-closed region
+(ruling 0f7f6db1, section 20); no closure is applied here.
 """
 from __future__ import annotations
 
@@ -35,7 +40,8 @@ from .rank_policy import as_alpha
 from .split import conformal_quantile, conformal_rank
 from .scores import (_validate, class_labels, lac_scores_true, lac_scores_all,
                     aps_scores_true, aps_scores_all,
-                    raps_scores_true, raps_scores_all, SUCCESSOR_TIE_POLICY, require_tie_policy)
+                    raps_scores_true, raps_scores_all, DEFAULT_TIE_POLICY, require_tie_policy,
+                    require_raps_parameters)
 
 
 class MondrianConformalClassifier:
@@ -49,7 +55,7 @@ class MondrianConformalClassifier:
     def __init__(self, alpha=0.1, score: str = "aps", group_mode: str = "class",
                  min_group: int = 50, randomize: bool = True, seed: int = 0,
                  k_reg: int = 1, lam: float = 0.0, small_group_rule: str = "pooled_fallback",
-                 tie_policy: str = SUCCESSOR_TIE_POLICY):
+                 tie_policy: str = DEFAULT_TIE_POLICY):
         self.alpha_policy_ = as_alpha(alpha)        # refuses an alpha outside (0, 1) or of no declared policy
         self.tie_policy = require_tie_policy(tie_policy)
         if group_mode not in ("class", "stratum", "class_stratum"):
@@ -58,6 +64,9 @@ class MondrianConformalClassifier:
             raise ValueError("small_group_rule must be 'pooled_fallback' or 'classwise'")
         if isinstance(min_group, bool) or not isinstance(min_group, (int, np.integer)) or min_group < 1:
             raise ValueError("min_group must be a positive integer")
+        if score not in ("lac", "aps", "raps"):
+            raise ValueError(f"unknown score {score!r}")
+        require_raps_parameters(k_reg, lam)
         self.small_group_rule = small_group_rule
         self.threshold_provenance_: dict = {}
         self.unseen_at_predict_: dict = {}
@@ -131,17 +140,22 @@ class MondrianConformalClassifier:
         return (self.q_pooled_, "pooled_fallback", "always_include" if self.q_pooled_ == np.inf else "finite",
                 conformal_rank(n_pooled, self.alpha_policy_), "pooled")
 
+    def _unfit(self) -> None:
+        self.K_, self.q_pooled_ = None, None
+        self.q_by_group_, self.fallback_groups_, self.group_counts_, self.threshold_provenance_ = {}, [], {}, {}
+        self.unseen_at_predict_ = {}
+
     def fit(self, P_cal, y_cal, strata_cal=None):
+        self._unfit()                                         # explicitly unfitted until the end
         P_cal = _validate(P_cal)
         n, K = P_cal.shape
         y_cal = class_labels(y_cal, n, K)
         strata = self._strata(strata_cal, n)
         if n == 0:
             raise ValueError("empty calibration set")
-        self.K_ = K
         rng = np.random.default_rng(self.seed)
         s = self._true_scores(P_cal, y_cal, rng)
-        self.q_pooled_ = conformal_quantile(s, self.alpha_policy_)
+        q_pooled = conformal_quantile(s, self.alpha_policy_)
         keys = self._group_keys(y_cal, strata)
         buckets: dict = {}
         for score_val, key in zip(s, keys):
@@ -151,17 +165,26 @@ class MondrianConformalClassifier:
         if self.group_mode == "class":                       # the declared class universe, absent classes included
             for k in range(K):
                 buckets.setdefault(("c", k), [])
-        self.q_by_group_, self.fallback_groups_, self.group_counts_, self.threshold_provenance_ = {}, [], {}, {}
-        for key, vals in buckets.items():
-            self.group_counts_[key] = len(vals)
-            q, source, state, rank, rank_of = self._threshold(vals, n)
-            self.q_by_group_[key] = q
-            if source == "pooled_fallback":
-                self.fallback_groups_.append((key, len(vals)))
-            self.threshold_provenance_[key] = {
-                "support": len(vals), "threshold_source": source, "state": state, "rank": rank, "rank_of": rank_of,
-                "threshold": (None if q == np.inf else float(q)),
-                "class_absent": len(vals) == 0, "small_group_rule": self.small_group_rule, "min_group": int(self.min_group)}
+        q_by_group, fallback, counts, provenance = {}, [], {}, {}
+        self.q_pooled_ = q_pooled                            # read by _threshold; cleared again if anything fails
+        try:
+            for key, vals in buckets.items():
+                counts[key] = len(vals)
+                q, source, state, rank, rank_of = self._threshold(vals, n)
+                q_by_group[key] = q
+                if source == "pooled_fallback":
+                    fallback.append((key, len(vals)))
+                provenance[key] = {
+                    "support": len(vals), "threshold_source": source, "state": state, "rank": rank, "rank_of": rank_of,
+                    "threshold": (None if q == np.inf else float(q)),
+                    "class_absent": len(vals) == 0, "small_group_rule": self.small_group_rule,
+                    "min_group": int(self.min_group)}
+        except BaseException:
+            self._unfit()
+            raise
+        # publish together (nothing below can raise)
+        self.K_, self.q_by_group_, self.fallback_groups_, self.group_counts_ = K, q_by_group, fallback, counts
+        self.threshold_provenance_ = provenance
         return self
 
     def _seen_or_unseen(self, key):

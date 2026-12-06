@@ -59,7 +59,7 @@ import pandas as pd
 
 from .rank_policy import SCALE, as_alpha, rank as _rank
 from .scores import (_validate, class_labels, lac_scores_true, lac_scores_all, aps_scores_true, aps_scores_all,
-                     SUCCESSOR_TIE_POLICY, require_tie_policy)
+                     DEFAULT_TIE_POLICY, require_tie_policy)
 
 RULES = ("max", "mean", "inverse_cdf", "quantile")
 EXACT_RULES = ("max", "mean", "inverse_cdf")
@@ -232,7 +232,7 @@ class GroupedConformalClassifier:
     """
 
     def __init__(self, alpha=0.1, score: str = "aps", group_agg: str = "max", q: float = 0.9,
-                 randomize: bool = True, seed: int = 0, tie_policy: str = SUCCESSOR_TIE_POLICY):
+                 randomize: bool = True, seed: int = 0, tie_policy: str = DEFAULT_TIE_POLICY):
         self.alpha_policy_ = as_alpha(alpha)
         if score not in SCORES:
             raise ValueError(f"score must be one of {SCORES}; got {score!r}")

@@ -17,17 +17,29 @@ CRITICAL CONVENTION: calibration (true-label) scores and prediction (all-class) 
 the identical rule and the identical per-row u, or class-conditional coverage drifts. Both paths
 below share _aps_exclusive_mass() and _aps_ranks() to guarantee that.
 
-TIES (set cd, CONFORMAL-APS-TIE-ORDER-1, owner ruling 2026-12-06, choice (c)). The exclusive mass used to be taken in
-np.argsort(-P)'s order, whose default sort is not stable: four tied classes received masses 0, 0.25, 0.5 and 0.75 in an
-order the sort chose, while the docstring promised "STRICTLY above" and "stable". A tie policy is now declared:
+TIES (set cd, CONFORMAL-APS-TIE-ORDER-1; owner rulings of 2026-12-06: answer (c) at 09:22 Eastern and ruling 0f7f6db1,
+sections 10 to 15). The exclusive mass used to be taken in np.argsort(-P)'s order, whose default sort is not guaranteed
+stable, while the docstring promised "STRICTLY above" and "stable". A tie policy is now declared. Changing it changes the
+nonconformity score and the geometry of the prediction sets, so it is a methodological policy, not a sorting detail:
 
-    'legacy'     the historical np.argsort(-P) order, kept for the replay of historical scores only
-    'stable-v1'  a stable sort: tied classes follow the declared class order (lower index first)
-    'strict-v1'  the documented definition: a class's exclusive mass is the mass of the classes STRICTLY more probable,
-                 so tied classes share it (and share their RAPS rank, 1 + the number strictly more probable). The successor
-                 and the default.
+    'legacy'     the historical np.argsort(-P) order; for the replay of historical scores only
+    'stable-v1'  ordered APS with a stable sort: tied classes follow the declared class order (lower index first). The
+                 conventional ordered baseline and the DEFAULT. Under a perfectly specified model it is oracle-pivotal
+                 (the true class's score is Uniform(0, 1)), like any fixed ordering.
+    'strict-v1'  strict-mass APS, a separately identified COMPARATOR (not a successor): a class's exclusive mass is the
+                 mass of the classes STRICTLY more probable, so tied classes share it, and u multiplies the class's own
+                 probability. It is permutation-equivariant but not oracle-pivotal: for contexts (1/4,1/4,1/4,1/4) and
+                 (0.7,0.1,0.1,0.1), equally frequent, its 90 percent population threshold 11/15 covers them 100 and 80
+                 percent (ruling 0f7f6db1, section 12.1).
+    'block-v1'   probability-block APS, a qualification candidate: H_y + u * M_y, with H_y the mass strictly above and
+                 M_y the whole tie block's mass; tied classes receive equal scores and the oracle score is Uniform(0, 1).
 
-Without ties the three policies give bit-identical scores (the sorted order and its cumulative sum are the same).
+Ties are exact binary64 equality (no tolerance). RAPS ranks follow the tie policy (ruling 0f7f6db1, section 14): the
+ordered position h + j under 'legacy' and 'stable-v1', the competition rank h + 1 under 'strict-v1' and the end-of-block
+rank h + m under 'block-v1' (h classes strictly more probable, m tied classes). Without ties every policy gives
+bit-identical scores. Randomly permuted tied ranks need an observation-keyed randomization identity and belong to set cf.
+RAPS refuses a negative or non-finite lambda and a k_reg that is not a non-negative integer: a negative penalty reverses
+the probability order (main 42b30a91: lam=-1 scored [[0.75, 0.25]] as [[-0.25, -1.0]]).
 
 THE PROBABILITY BOUNDARY (set cd, CONFORMAL-PROBABILITY-SIMPLEX-1). Every row must sum to one within the prediction
 contract's tolerance (prediction_contract._ROW_SUM_ATOL, one authority): [0.8, 0.8] passed the entrywise range check and
@@ -40,8 +52,8 @@ import numpy as np
 
 from ..prediction_contract import _ROW_SUM_ATOL as ROW_SUM_ATOL
 
-TIE_POLICIES = ("legacy", "stable-v1", "strict-v1")
-SUCCESSOR_TIE_POLICY = "strict-v1"
+TIE_POLICIES = ("legacy", "stable-v1", "strict-v1", "block-v1")
+DEFAULT_TIE_POLICY = "stable-v1"
 
 
 def require_tie_policy(value: str) -> str:
@@ -49,6 +61,19 @@ def require_tie_policy(value: str) -> str:
     if value not in TIE_POLICIES:
         raise ValueError(f"tie_policy must be one of {TIE_POLICIES}; got {value!r}")
     return value
+
+
+def require_raps_parameters(k_reg, lam) -> tuple[int, float]:
+    """RAPS regularization: k_reg a non-negative integer (not a bool), lam a finite real number >= 0 (not a bool)."""
+    if isinstance(k_reg, (bool, np.bool_)) or not isinstance(k_reg, (int, np.integer)) or int(k_reg) < 0:
+        raise ValueError(f"k_reg must be a non-negative integer; got {k_reg!r}")
+    if isinstance(lam, (bool, np.bool_)) or not isinstance(lam, (int, float, np.integer, np.floating)):
+        raise ValueError(f"lam must be a real number; got {lam!r}")
+    lam = float(lam)
+    if not np.isfinite(lam) or lam < 0.0:
+        raise ValueError(f"lam must be finite and non-negative (a negative penalty reverses the probability order); "
+                         f"got {lam!r}")
+    return int(k_reg), lam
 
 
 def _validate(P: np.ndarray) -> np.ndarray:
@@ -122,52 +147,65 @@ def _descending(P: np.ndarray, policy: str) -> np.ndarray:
     return np.argsort(-P, axis=1, kind="stable")
 
 
-def _aps_exclusive_mass(P: np.ndarray, tie_policy: str = SUCCESSOR_TIE_POLICY) -> np.ndarray:
-    """For each (row, class), the probability mass above the class under the declared tie policy (see the module
-    docstring): 'strict-v1' takes the mass of the classes STRICTLY more probable."""
+def _tie_runs(sorted_P: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """For each sorted position: the first and the last position of its run of exactly equal probabilities."""
+    n, K = sorted_P.shape
+    first = np.tile(np.arange(K), (n, 1))
+    last = first.copy()
+    for j in range(1, K):
+        tied = sorted_P[:, j] == sorted_P[:, j - 1]
+        first[:, j] = np.where(tied, first[:, j - 1], first[:, j])
+    for j in range(K - 2, -1, -1):
+        tied = sorted_P[:, j] == sorted_P[:, j + 1]
+        last[:, j] = np.where(tied, last[:, j + 1], last[:, j])
+    return first, last
+
+
+def _aps_parts(P: np.ndarray, tie_policy: str = DEFAULT_TIE_POLICY) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(exclusive mass, randomized width, RAPS rank) of every (row, class) under the declared tie policy. The APS score
+    is exclusive + u * width (u = 1 for the deterministic variant); see the module docstring for the policies."""
     policy = require_tie_policy(tie_policy)
     n, K = P.shape
     order = _descending(P, policy)
     sorted_P = np.take_along_axis(P, order, axis=1)
-    cum_excl_sorted = np.cumsum(sorted_P, axis=1) - sorted_P     # mass of the positions before each rank
-    if policy == "strict-v1":
-        for j in range(1, K):                                    # a tied run shares its first member's mass
-            tied = sorted_P[:, j] == sorted_P[:, j - 1]
-            cum_excl_sorted[:, j] = np.where(tied, cum_excl_sorted[:, j - 1], cum_excl_sorted[:, j])
-    excl = np.empty_like(P)
+    cum_excl = np.cumsum(sorted_P, axis=1) - sorted_P             # mass of the positions before each rank
+    width = sorted_P.copy()
+    ranks = np.tile(np.arange(1, K + 1), (n, 1))
+    if policy in ("strict-v1", "block-v1"):
+        first, last = _tie_runs(sorted_P)
+        cum_excl = np.take_along_axis(cum_excl, first, axis=1)      # the mass strictly above the tie block
+        if policy == "strict-v1":
+            ranks = first + 1                                       # competition rank h + 1
+        else:
+            width = sorted_P * (last - first + 1)                   # u multiplies the whole block's mass M_y = m * p
+                                                                    # (exactly p when m = 1: no-tie bit identity)
+            ranks = last + 1                                        # end-of-block rank h + m
     rows = np.arange(n)[:, None]
-    excl[rows, order] = cum_excl_sorted
-    return excl
+    excl, wid, rk = np.empty_like(P), np.empty_like(P), np.empty((n, K), dtype=int)
+    excl[rows, order], wid[rows, order], rk[rows, order] = cum_excl, width, ranks
+    return excl, wid, rk
 
 
-def _aps_ranks(P: np.ndarray, tie_policy: str = SUCCESSOR_TIE_POLICY) -> np.ndarray:
-    """1-based rank of each class within its row's descending order; under 'strict-v1', 1 + the number of classes
-    strictly more probable (tied classes share a rank)."""
-    policy = require_tie_policy(tie_policy)
-    n, K = P.shape
-    order = _descending(P, policy)
-    sorted_ranks = np.tile(np.arange(1, K + 1), (n, 1))
-    if policy == "strict-v1":
-        sorted_P = np.take_along_axis(P, order, axis=1)
-        for j in range(1, K):
-            tied = sorted_P[:, j] == sorted_P[:, j - 1]
-            sorted_ranks[:, j] = np.where(tied, sorted_ranks[:, j - 1], sorted_ranks[:, j])
-    ranks = np.empty((n, K), dtype=int)
-    rows = np.arange(n)[:, None]
-    ranks[rows, order] = sorted_ranks
-    return ranks
+def _aps_exclusive_mass(P: np.ndarray, tie_policy: str = DEFAULT_TIE_POLICY) -> np.ndarray:
+    """For each (row, class), the probability mass above the class under the declared tie policy."""
+    return _aps_parts(P, tie_policy)[0]
+
+
+def _aps_ranks(P: np.ndarray, tie_policy: str = DEFAULT_TIE_POLICY) -> np.ndarray:
+    """1-based RAPS rank of each class under the declared tie policy (ordered, competition or end-of-block)."""
+    return _aps_parts(P, tie_policy)[2]
 
 
 def aps_scores_true(P: np.ndarray, y: np.ndarray, u: np.ndarray | None = None,
                     rng: np.random.Generator | None = None, randomize: bool = True,
-                    tie_policy: str = SUCCESSOR_TIE_POLICY) -> np.ndarray:
+                    tie_policy: str = DEFAULT_TIE_POLICY) -> np.ndarray:
     """APS score of the TRUE label: rho_y + u * P[y]. u is one draw per row."""
     P = _validate(P)
     y = class_labels(y, P.shape[0], P.shape[1])
     n = len(y)
-    excl = _aps_exclusive_mass(P, tie_policy)
+    excl, width, _ = _aps_parts(P, tie_policy)
     rho_true = excl[np.arange(n), y]
-    p_true = P[np.arange(n), y]
+    p_true = width[np.arange(n), y]         # P[y], or the tie block's mass under 'block-v1'
     if not randomize:
         return rho_true + p_true            # deterministic (upper) variant
     if u is None:
@@ -179,24 +217,25 @@ def aps_scores_true(P: np.ndarray, y: np.ndarray, u: np.ndarray | None = None,
 
 def aps_scores_all(P: np.ndarray, u: np.ndarray | None = None,
                    rng: np.random.Generator | None = None, randomize: bool = True,
-                   tie_policy: str = SUCCESSOR_TIE_POLICY) -> np.ndarray:
+                   tie_policy: str = DEFAULT_TIE_POLICY) -> np.ndarray:
     """APS score for EVERY class: rho_k + u * P[k], with the SAME per-row u across classes."""
     P = _validate(P)
     n, K = P.shape
-    excl = _aps_exclusive_mass(P, tie_policy)
+    excl, width, _ = _aps_parts(P, tie_policy)
     if not randomize:
-        return excl + P
+        return excl + width
     if u is None:
         if rng is None:
             rng = np.random.default_rng(0)
         u = rng.uniform(size=n)
-    return excl + _validate_u(u, n)[:, None] * P
+    return excl + _validate_u(u, n)[:, None] * width
 
 
 # ---------------------------------------------------------------- RAPS
 def raps_scores_true(P: np.ndarray, y: np.ndarray, u: np.ndarray | None = None,
                      rng: np.random.Generator | None = None, randomize: bool = True,
-                     k_reg: int = 1, lam: float = 0.0, tie_policy: str = SUCCESSOR_TIE_POLICY) -> np.ndarray:
+                     k_reg: int = 1, lam: float = 0.0, tie_policy: str = DEFAULT_TIE_POLICY) -> np.ndarray:
+    k_reg, lam = require_raps_parameters(k_reg, lam)
     P = _validate(P)
     y = class_labels(y, P.shape[0], P.shape[1])
     base = aps_scores_true(P, y, u=u, rng=rng, randomize=randomize, tie_policy=tie_policy)
@@ -206,7 +245,8 @@ def raps_scores_true(P: np.ndarray, y: np.ndarray, u: np.ndarray | None = None,
 
 def raps_scores_all(P: np.ndarray, u: np.ndarray | None = None,
                     rng: np.random.Generator | None = None, randomize: bool = True,
-                    k_reg: int = 1, lam: float = 0.0, tie_policy: str = SUCCESSOR_TIE_POLICY) -> np.ndarray:
+                    k_reg: int = 1, lam: float = 0.0, tie_policy: str = DEFAULT_TIE_POLICY) -> np.ndarray:
+    k_reg, lam = require_raps_parameters(k_reg, lam)
     P = _validate(P)
     base = aps_scores_all(P, u=u, rng=rng, randomize=randomize, tie_policy=tie_policy)
     ranks = _aps_ranks(P, tie_policy)

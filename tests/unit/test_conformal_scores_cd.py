@@ -1,6 +1,7 @@
 """The set-cd repair of the shared conformal score boundary: the probability simplex (CONFORMAL-PROBABILITY-SIMPLEX-1),
-the APS randomization domain, and the declared APS tie policies (CONFORMAL-APS-TIE-ORDER-1; owner ruling of 2026-12-06,
-choice (c): 'stable-v1' and 'strict-v1', 'strict-v1' the successor, 'legacy' kept for historical scores).
+the APS randomization domain, and the declared APS tie policies (CONFORMAL-APS-TIE-ORDER-1; owner rulings of 2026-12-06,
+choice (c) and ruling 0f7f6db1: 'stable-v1' the conventional ordered baseline and default, 'strict-v1' a separately
+identified comparator, 'block-v1' a qualification candidate, 'legacy' kept for historical scores).
 
 Measured on main 42b30a91: scores._validate accepted [0.8, 0.8]; four tied classes received exclusive masses
 0, 0.25, 0.5 and 0.75 in np.argsort's default order (not stable: 2,000 of 2,000 rows of 40 tied classes differed from
@@ -89,15 +90,17 @@ def test_without_ties_the_three_policies_are_bit_identical():
         assert np.array_equal(a, outs[0][0]) and np.array_equal(b, outs[0][1])
 
 
-def test_the_successor_is_the_default_and_tied_classes_enter_a_set_together():
-    assert sc.SUCCESSOR_TIE_POLICY == "strict-v1"
+def test_stable_ordered_aps_is_the_default_and_the_symmetric_policies_keep_a_full_tie_together():
+    assert sc.DEFAULT_TIE_POLICY == "stable-v1" and not hasattr(sc, "SUCCESSOR_TIE_POLICY")
     m = SplitConformalClassifier(score="aps", randomize=False)
-    assert m.tie_policy == "strict-v1"
+    assert m.tie_policy == "stable-v1" and MondrianConformalClassifier().tie_policy == "stable-v1"
     rng = np.random.default_rng(6)
     Pc = _probs(500, 4, 7)
-    m.fit(Pc, rng.integers(0, 4, 500))
-    sets = m.predict_set(np.full((3, 4), 0.25))
-    assert all(row.all() or not row.any() for row in sets)
+    y = rng.integers(0, 4, 500)
+    for policy in ("strict-v1", "block-v1"):
+        sets = SplitConformalClassifier(score="aps", randomize=False, tie_policy=policy).fit(Pc, y).predict_set(
+            np.full((3, 4), 0.25))
+        assert all(row.all() or not row.any() for row in sets)
     with pytest.raises(ValueError, match="tie_policy"):
         SplitConformalClassifier(tie_policy="auto")
     with pytest.raises(ValueError):

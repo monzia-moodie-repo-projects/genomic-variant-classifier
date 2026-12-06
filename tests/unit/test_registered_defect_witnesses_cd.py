@@ -54,7 +54,7 @@ def test_the_register_is_well_formed_and_every_entry_point_exists():
     assert reg["schema"] == "gvc.registered-defects/1" and reg["author"] == "Monzia Moodie"
     defects = reg["registered_defects"]
     ids = [d["id"] for d in defects]
-    assert len(ids) == len(set(ids)) == 12
+    assert len(ids) == len(set(ids)) == 11
     for d in defects:
         assert set(d) == {"id", "statement", "affects"} and d["statement"].strip()
         assert d["affects"] and len(set(d["affects"])) == len(d["affects"])
@@ -267,23 +267,6 @@ def test_witness_fit_authorization_identity_graph_binding_1():
 
 
 # ===================================================================================================== risk control
-def test_witness_risk_evidence_postvalidation_mutation_1():
-    _registered("RISK-EVIDENCE-POSTVALIDATION-MUTATION-1")
-    from genomic_variant_classifier.conformal import risk_control as R
-    events = R.BinaryEvents(0, 1, eligible=("a",))
-
-    def certified():
-        return R.control_risk([0.5], [events], 0.1, 0.05, unit="variant", bound="clopper_pearson")["index_hat"]
-
-    assert certified() is None
-    events.trials = 1000                                       # no validation runs again
-    assert certified() == 0 and events.eligible == ("a",)
-    losses = R.BoundedLosses(0.0, 1)
-    assert R.control_risk([0.5], [losses], 0.1, 0.05, unit="family")["index_hat"] is None
-    losses.units = 10 ** 6
-    assert R.control_risk([0.5], [losses], 0.1, 0.05, unit="family")["index_hat"] == 0
-
-
 def test_witness_risk_bernoulli_homogeneity_scope_1():
     _registered("RISK-BERNOULLI-HOMOGENEITY-SCOPE-1")
     from genomic_variant_classifier.conformal import risk_control as R

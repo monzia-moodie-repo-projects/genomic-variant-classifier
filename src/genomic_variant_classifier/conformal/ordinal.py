@@ -100,6 +100,8 @@ from __future__ import annotations
 import numpy as np
 
 from .rank_policy import as_alpha
+from ..prediction_contract import _ROW_SUM_ATOL as ROW_SUM_ATOL
+from .scores import _validate_u
 from .split import conformal_quantile, conformal_rank
 
 # The ACMG/AMP five-tier scale in ascending order of asserted pathogenicity.
@@ -127,12 +129,17 @@ class OrdinalLabelError(ValueError):
 def _validate_probs(P: np.ndarray) -> np.ndarray:
     """Shape, finiteness, non-negativity and normalisation of a probability matrix.
 
-    Rows are required to sum to 1 within 1e-6. A matrix whose rows do not sum to
+    Rows are required to sum to 1 within the prediction contract's tolerance (prediction_contract._ROW_SUM_ATOL, the one
+    authority every conformal score uses; set cd reconciled the ordinal module's own 1e-6). A matrix whose rows do not sum to
     one is not a probability matrix, and every quantity below -- cumulative mass,
     the nesting order, the threshold -- would be silently wrong rather than
     loudly wrong.
     """
-    P = np.asarray(P, dtype=float)
+    arr = np.asarray(P)
+    if arr.dtype.kind not in "fiu":                  # set cd: qualify the type BEFORE any conversion (ruling 0f7f6db1)
+        raise ValueError(f"P must hold real numbers; got dtype {arr.dtype} (a bool, text or object matrix is not a "
+                         "probability matrix, and converting it first would erase the invalid representation)")
+    P = arr.astype(float)
     if P.ndim != 2:
         raise ValueError(f"P must be 2-D (n, K); got shape {P.shape}")
     n, K = P.shape
@@ -152,10 +159,10 @@ def _validate_probs(P: np.ndarray) -> np.ndarray:
         raise ValueError("P contains negative probabilities")
     row_sums = P.sum(axis=1)
     off = np.abs(row_sums - 1.0)
-    if off.max() > 1e-6:
+    if off.max() > ROW_SUM_ATOL:
         i = int(np.argmax(off))
         raise ValueError(
-            f"P rows must sum to 1 (tolerance 1e-6); worst row {i} sums to "
+            f"P rows must sum to 1 (tolerance {ROW_SUM_ATOL}); worst row {i} sums to "
             f"{row_sums[i]:.9f}"
         )
     return P
@@ -190,7 +197,7 @@ def nested_interval_order(P: np.ndarray, tie_break: str = "low") -> np.ndarray:
     """
     if tie_break not in ("low", "high"):
         raise ValueError("tie_break must be 'low' or 'high'")
-    P = np.asarray(P, dtype=float)
+    P = _validate_probs(P)
     n, K = P.shape
     idx = np.arange(n)
 
@@ -261,10 +268,7 @@ def ordinal_scores_all(P: np.ndarray, u: np.ndarray | None = None,
     if randomize:
         if u is None:
             raise ValueError("randomize=True requires u")
-        u = np.asarray(u, dtype=float).reshape(-1, 1)
-        if u.shape[0] != P.shape[0]:
-            raise ValueError(f"u has length {u.shape[0]}, expected {P.shape[0]}")
-        mass = mass - u * P
+        mass = mass - _validate_u(u, P.shape[0])[:, None] * P     # one finite value in [0, 1] per row, shape (n,)
     return mass
 
 
@@ -311,8 +315,8 @@ def distance_to_set(sets: np.ndarray, y: np.ndarray) -> np.ndarray:
     so they are penalised rather than silently scoring well.
     """
     sets = np.asarray(sets, dtype=bool)
-    y = np.asarray(y, dtype=int)
     n, K = sets.shape
+    y = _tier_labels(y, n, K)                     # a fractional tier is refused, never truncated
     tiers = np.arange(K)[None, :]
     d = np.abs(tiers - y[:, None])
     d_masked = np.where(sets, d, np.iinfo(np.int32).max)
@@ -386,11 +390,16 @@ class OrdinalConformalClassifier:
         self.n_predicted_: int = 0
 
     def fit(self, P_cal: np.ndarray, y_cal: np.ndarray) -> "OrdinalConformalClassifier":
-        self.q_hat_ = self.rank_ = None                  # a failed fit leaves no fitted threshold
+        """Transactional (set cd, ruling 0f7f6db1, section 18): explicitly unfitted first, every fitted attribute
+        published together at the end. degenerate_labels_ is decided afresh by each fit (on main 42b30a91 a degenerate
+        fit left it True through every later non-degenerate fit)."""
+        self.q_hat_ = self.K_ = self.n_cal_ = self.rank_ = self.classes_seen_ = None
+        self.degenerate_labels_ = False
         P_cal = _validate_probs(P_cal)
         y_cal = _tier_labels(y_cal, P_cal.shape[0], P_cal.shape[1], "y_cal")
 
         seen = np.unique(y_cal)
+        degenerate = False
         if len(seen) < MIN_ORDINAL_CLASSES:
             msg = (
                 f"calibration labels take only {len(seen)} distinct value(s) "
@@ -407,18 +416,17 @@ class OrdinalConformalClassifier:
             )
             if not self.allow_degenerate_labels:
                 raise OrdinalLabelError(msg)
-            self.degenerate_labels_ = True
+            degenerate = True
 
-        self.K_ = P_cal.shape[1]
-        self.n_cal_ = P_cal.shape[0]
-        self.classes_seen_ = seen
         rng = np.random.default_rng(self.seed)
         u = rng.uniform(size=P_cal.shape[0]) if self.randomize else None
         s = ordinal_scores_true(P_cal, y_cal, u=u, randomize=self.randomize,
                                 tie_break=self.tie_break)
         q_hat = conformal_quantile(s, self.alpha_policy_)
-        self.rank_ = conformal_rank(len(s), self.alpha_policy_)
-        self.q_hat_ = q_hat
+        rank_ = conformal_rank(len(s), self.alpha_policy_)
+        # publish together (nothing below can raise)
+        self.K_, self.n_cal_, self.classes_seen_, self.degenerate_labels_ = P_cal.shape[1], P_cal.shape[0], seen, degenerate
+        self.rank_, self.q_hat_ = rank_, q_hat
         return self
 
     def predict_set(self, P_test: np.ndarray) -> np.ndarray:
@@ -485,10 +493,8 @@ def ordinal_report(sets: np.ndarray, y: np.ndarray, alpha: float,
     inside another number.
     """
     sets = np.asarray(sets, dtype=bool)
-    y = np.asarray(y, dtype=int)
     n, K = sets.shape
-    if y.shape[0] != n:
-        raise ValueError(f"y has length {y.shape[0]}, sets has {n} rows")
+    y = _tier_labels(y, n, K)                     # a fractional tier is refused, never truncated
     names = tier_names if tier_names is not None else tuple(f"tier_{i}" for i in range(K))
     if len(names) != K:
         raise ValueError(f"tier_names has {len(names)} entries, K={K}")

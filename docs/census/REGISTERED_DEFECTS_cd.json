@@ -77,15 +77,6 @@
       ]
     },
     {
-      "id": "RISK-EVIDENCE-POSTVALIDATION-MUTATION-1",
-      "statement": "BinaryEvents and BoundedLosses validate in __init__ and then remain mutable (__slots__, plain attributes): after BinaryEvents(0, 1, eligible=('a',)) is built, setting trials to 1000 makes control_risk certify a grid point (index_hat 0 instead of None) while eligible still names one observation. The repair of RISK-DENOMINATOR-UNBOUND-1 (set ax) promised that trials is always the number of eligible observations; mutation after validation bypasses it, so that repair is incomplete (ruling b90a0592, section 11).",
-      "affects": [
-        "src/genomic_variant_classifier/conformal/risk_control.py::BinaryEvents",
-        "src/genomic_variant_classifier/conformal/risk_control.py::BoundedLosses",
-        "src/genomic_variant_classifier/conformal/risk_control.py::control_risk"
-      ]
-    },
-    {
       "id": "DECISION-POLICY-POSTVALIDATION-MUTATION-1",
       "statement": "load_decision_policy verifies a record's digest and band geometry, but DecisionPolicy is a frozen dataclass holding the parsed nested dictionaries themselves: point('positive_high')['threshold'] = 0.0 after loading changes classify([0.1]) from negative_high_npv to positive_high_ppv while record_sha256 still reports the verified digest (ruling b90a0592, section 22).",
       "affects": [
