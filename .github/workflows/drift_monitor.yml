@@ -39,9 +39,13 @@ concurrency:
 # Network resilience for the drift profile's installation (137 wheels, nannyml's 23 MB among them), as ci.yml has had since
 # 2026-07-25 after a dropped download failed its drift job (run 30178381817). pip maps these onto --retries and --timeout for every
 # invocation, the installer's included. Added 2026-11-02 (DRIFT-PROFILE-LOCK), when this workflow began installing the same lock.
+# CORRECTED 2026-12-07 (CI-PIP-RESUME-BYPASS-1): connection retries never resumed a download whose body was cut short; pip 26.1.2
+# crashed instead (measured; ci.yml carries the account). The toolchain record now pins pip 26.3, and PIP_RESUME_RETRIES is the
+# resumption budget declared in deps/profiles.py (RESUME_RETRIES); the installer refuses any other value.
 env:
   PIP_RETRIES: "5"
   PIP_DEFAULT_TIMEOUT: "60"
+  PIP_RESUME_RETRIES: "5"
 
 jobs:
 

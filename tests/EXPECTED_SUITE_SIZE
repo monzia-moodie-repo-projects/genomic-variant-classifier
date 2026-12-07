@@ -8768,4 +8768,13 @@
 #   test_the_binomial_rank_needs_iid_scores_not_exchangeability_alone, the ruling's negative control: rank 916 covers the
 #   held-out stratum of 1,001 exchangeable strata in 916 of 1,001 enumerated splits, below 0.95; the finite frame needs 951).
 #   (tests_drift/: unchanged, 22.)
-10228
+# 2026-12-07  SET TC: THE GENERATOR TOOLCHAIN MOVES TO PIP 26.3 AND PIP-TOOLS 7.7.0 (ruling D3 of evaluation ck,
+#   CI-PIP-RESUME-BYPASS-1) -- +7 (collected against 10,228). tests/unit/test_pip_download_resumption.py +4 (new: the
+#   environment runs the toolchain record's pip; a cut-short download is resumed from the bytes received; a resume at the
+#   wrong offset is refused and leaves nothing; without a budget the refusal is clean -- all four FAIL under pip 26.1.2,
+#   measured, three with the ProtocolError crash). tests/unit/test_dependency_profiles.py +3 (the pins and one resumption
+#   budget in both workflows; the installer refuses a different budget before creating anything; both train-test lock headers
+#   carry the build constraint). By node identity +45 / -38: the seven above, and 38 identities of
+#   tests/unit/test_workflow_action_pins.py renamed, not lost -- they carry ci.yml and drift_monitor.yml line numbers, which
+#   the edits moved (+6 and +4 lines). (tests_drift/: unchanged, 22.)
+10235

@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 from genomic_variant_classifier.deps.governance import ARTIFACTS
-from genomic_variant_classifier.deps.profiles import DRIFT, PROFILES, TRAIN_TEST, install_command
+from genomic_variant_classifier.deps.profiles import DRIFT, PIP, PROFILES, RESUME_RETRIES, TRAIN_TEST, install_command
 
 logger = logging.getLogger(__name__)
 
@@ -193,7 +193,7 @@ def _observation(tmp_path, rows, env):
 
 def _rows(pins):
     rows = [{"name": k, "version": v, "requires_dist": [], "provides_extra": [], "metadata_path": "/s/" + k} for k, v in pins.items()]
-    return rows + [{"name": "pip", "version": "26.1.2", "requires_dist": [], "provides_extra": [], "metadata_path": "/s/pip"},
+    return rows + [{"name": "pip", "version": PIP[1], "requires_dist": [], "provides_extra": [], "metadata_path": "/s/pip"},
                    {"name": "genomic-variant-classifier", "version": "0.1.0", "requires_dist": [], "provides_extra": [], "metadata_path": "/s/g"}]
 
 
@@ -267,14 +267,44 @@ def test_the_installer_takes_the_pip_record_exactly_and_refuses_a_malformed_one(
     text = (ROOT / "requirements-generator-toolchain.txt").read_text(encoding="utf-8")
     record = mod.pip_record(text)
     lines = record.splitlines()
-    assert lines[0] == "pip==26.1.2 \\" and len(lines) >= 2 and all(l.strip().startswith("--hash=sha256:") for l in lines[1:])
+    head = "pip=={} \\".format(PIP[1])
+    assert lines[0] == head and len(lines) >= 2 and all(l.strip().startswith("--hash=sha256:") for l in lines[1:])
     assert record in text
     with pytest.raises(ValueError, match="exactly one line"):
-        mod.pip_record(text.replace("pip==26.1.2 \\", "pip==26.1.3 \\"))
+        mod.pip_record(text.replace(head, "pip==26.1.2 \\"))
     with pytest.raises(ValueError, match="exactly one line"):
         mod.pip_record(text + "\n" + record)
     with pytest.raises(ValueError, match="not a pin followed only by hashes"):
-        mod.pip_record("pip==26.1.2 \\\n    --hash=md5:00\n")
+        mod.pip_record(head + "\n    --hash=md5:00\n")
+
+
+def test_the_toolchain_pins_the_resuming_pip_and_one_resumption_budget_everywhere():
+    """CI-PIP-RESUME-BYPASS-1 (ruling D3, 2026-12-07). pip 26.1.2 crashed on a cut-short download instead of resuming (measured
+    in 20 fault scenarios on Linux and Windows); pip 26.3 conformed in all 20. The pin, the record and every workflow that
+    installs a profile must agree on the pip and on the resumption budget, or the installer refuses."""
+    assert PIP == ("pip", "26.3") and RESUME_RETRIES == 5
+    source = (ROOT / "requirements-generator-toolchain.in").read_text(encoding="utf-8").splitlines()
+    assert "pip==26.3" in source and "pip-tools==7.7.0" in source
+    for workflow in ("ci.yml", "drift_monitor.yml"):
+        text = (ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
+        assert re.findall(r'^\s+PIP_RESUME_RETRIES: "(\d+)"$', text, flags=re.M) == [str(RESUME_RETRIES)], workflow
+
+
+def test_the_installer_refuses_a_different_resumption_budget_before_creating_anything(tmp_path, capsys, monkeypatch):
+    mod = _installer()
+    monkeypatch.setenv("PIP_RESUME_RETRIES", str(RESUME_RETRIES + 1))
+    target = tmp_path / "env"
+    assert mod.main(["--profile", "drift", "--target", "linux-3.12", "--venv", str(target)]) == 2
+    assert "PIP_RESUME_RETRIES" in capsys.readouterr().out and not target.exists()
+
+
+def test_the_train_test_locks_were_generated_with_their_build_constraints():
+    """Lock generation builds metadata for the source-only distributions in isolated environments; without --build-constraint
+    those used the newest setuptools (84.2.1 measured in the built wheels, Linux and Windows), not the pinned 70.2.0. Both
+    train-test locks record the command that pins it (bodies unchanged: measured byte-identical apart from this header line)."""
+    for lock, _ in TRAIN_TEST.locks:
+        header = (ROOT / lock).read_text(encoding="utf-8").splitlines()[4]
+        assert "--pip-args='--no-cache-dir --build-constraint {}'".format(TRAIN_TEST.build_constraints) in header, lock
 
 
 def test_the_installer_refuses_an_existing_environment_before_creating_anything(tmp_path, capsys):
