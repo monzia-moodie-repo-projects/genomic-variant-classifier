@@ -22,7 +22,11 @@ never from a caller's assertion.
   relationships; this module decides what they support. ``upstream_independence_rule`` is the upstream evidence rule for an
   independence statement: it requires EVERY relationship among the claim's parties, so one A-B record cannot support a
   claim that also needs evidence about C, and it issues only the statement the evidence establishes ("documented
-  participant-disjoint across the named inputs"), not joint independence of every loss.
+  participant-disjoint across the named inputs"), not joint independence of every loss. Since set cd
+  (CLAIMS-INDEPENDENCE-ORDER-1, owner ruling 2026-12-06) the rule is bound to one sealed contract's identity, parses its
+  payload strictly (canonical bytes including one record order, exact fields, no duplicate key, declared parties only)
+  and never lets record order decide: two records of one canonical pair, or anything malformed, is UNKNOWN, never the
+  last one read.
 * Statistics: ``within_unit_auc`` (within split component AUROC -- area under the receiver operating characteristic curve --
   with both estimands, unit-macro and pair-weighted, and the excluded one-class units) and ``paired_unit_bootstrap``.
 
@@ -292,14 +296,23 @@ class ClaimsAuthority:
 
 
 # ===================================================================================================== independence
-UPSTREAM_INDEPENDENCE_SCHEMA = "gvc.upstream-independence/1"
+#: Version 2 (set cd, CLAIMS-INDEPENDENCE-ORDER-1): the payload also names the contract's declared inputs, so the rule can
+#: refuse a claim about a party the contract never declared. No version-1 payload was ever pinned (the module is shadow).
+UPSTREAM_INDEPENDENCE_SCHEMA = "gvc.upstream-independence/2"
+_UPSTREAM_KEYS = frozenset({"schema", "scope", "contract_id", "inputs", "relationships"})
+_RELATIONSHIP_KEYS = frozenset({"relationship", "left", "right", "state", "basis"})
+
+
+def _render_upstream(doc: Mapping[str, Any]) -> bytes:
+    """The one canonical rendering of an upstream independence document (sorted keys, compact separators, ASCII)."""
+    return (json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
 
 
 def upstream_independence_payload(contract: Any, scope: Mapping[str, str]) -> bytes:
     """The upstream evidence payload for a sealed analysis contract's relationships, under one complete upstream scope.
 
-    Canonical JSON (sorted keys): the schema, the scope, the contract's identity and every recorded relationship with its
-    state and sources. The payload is evidence only once a registry pins it (``TrustedPin``)."""
+    Canonical JSON (sorted keys): the schema, the scope, the contract's identity, its declared inputs and every recorded
+    relationship with its state and sources. The payload is evidence only once a registry pins it (``TrustedPin``)."""
     from genomic_variant_classifier.inference.analysis_contract import SealedContract
     if type(contract) is not SealedContract:
         raise TypeError("contract must be a SealedContract")
@@ -307,47 +320,124 @@ def upstream_independence_payload(contract: Any, scope: Mapping[str, str]) -> by
     rels = [{"relationship": x.relationship.value, "left": x.left, "right": x.right, "state": x.state.value,
              "basis": list(x.basis)} for x in contract.independence]
     doc = {"schema": UPSTREAM_INDEPENDENCE_SCHEMA, "scope": sc, "contract_id": contract.contract_id,
+           "inputs": sorted(x.name for x in contract.inputs),
            "relationships": sorted(rels, key=lambda r: (r["relationship"], r["left"], r["right"]))}
-    return (json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+    return _render_upstream(doc)
 
 
-def upstream_independence_rule(parties: Sequence[str], relationship: Any, version_id: str) -> Rule:
-    """The upstream rule for "documented <relationship>-disjoint across the named inputs".
+class _Malformed(ValueError):
+    """A payload that is not exactly a canonical upstream independence document (internal to the rule)."""
 
-    SUPPORTED only when the payload is an upstream independence record for exactly the requested scope and EVERY
-    required pair among ``parties`` is recorded documented_disjoint (each unordered pair for a symmetric relationship, each
-    ordered pair for a directed one); VIOLATED when any required pair is documented_overlap; UNKNOWN otherwise (a pair
-    missing or unresolved, or a payload for another scope)."""
-    from genomic_variant_classifier.inference.analysis_contract import Relationship
+
+def _strict_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    keys = [k for k, _ in pairs]
+    if len(keys) != len(set(keys)):
+        raise _Malformed("duplicate JSON key")
+    return dict(pairs)
+
+
+def _refuse_constant(name: str) -> Any:
+    raise _Malformed(f"non-finite JSON constant {name}")
+
+
+def _refuse_float(text: str) -> Any:
+    raise _Malformed("a number where only strings are defined")
+
+
+def _parse_upstream(payload: bytes) -> dict[str, Any]:
+    """Strict parse: UTF-8 JSON with no duplicate key, no number and no non-finite constant, the exact key sets of schema
+    version 2, every value of its declared type, the relationship records in strictly increasing (relationship, left,
+    right) order, and bytes equal to the canonical rendering of what was parsed (so key order, record order, spacing and
+    escapes cannot vary the identity of one document: one document has exactly one byte string and one digest)."""
+    if type(payload) is not bytes:
+        raise _Malformed("payload must be bytes")
+    try:
+        doc = json.loads(payload.decode("utf-8"), object_pairs_hook=_strict_object, parse_constant=_refuse_constant,
+                         parse_float=_refuse_float, parse_int=_refuse_float)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise _Malformed(f"not JSON: {exc}") from None
+    if type(doc) is not dict or set(doc) != _UPSTREAM_KEYS or doc["schema"] != UPSTREAM_INDEPENDENCE_SCHEMA:
+        raise _Malformed("not an upstream independence document of schema version 2")
+    if type(doc["scope"]) is not dict:
+        raise _Malformed("scope is not an object")
+    _complete_scope("upstream", doc["scope"], "payload")              # raises ValueError: exact dimensions, nonempty str
+    if type(doc["contract_id"]) is not str or not HEX64.match(doc["contract_id"]):
+        raise _Malformed("contract_id is not a lower-case SHA-256")
+    inputs = doc["inputs"]
+    if type(inputs) is not list or len(inputs) < 2 or any(type(n) is not str or not n.strip() for n in inputs) \
+            or inputs != sorted(set(inputs)):
+        raise _Malformed("inputs are at least two distinct nonempty str, sorted")
+    rels = doc["relationships"]
+    if type(rels) is not list:
+        raise _Malformed("relationships is not a list")
+    for r in rels:
+        if type(r) is not dict or set(r) != _RELATIONSHIP_KEYS:
+            raise _Malformed("a relationship record does not have exactly its five fields")
+        if any(type(r[k]) is not str or not r[k].strip() for k in ("relationship", "left", "right", "state")):
+            raise _Malformed("relationship fields are nonempty str")
+        if r["left"] == r["right"] or r["left"] not in inputs or r["right"] not in inputs:
+            raise _Malformed("a relationship names a party twice or a party the contract did not declare")
+        basis = r["basis"]
+        if type(basis) is not list or not basis or any(type(b) is not str or not b.strip() for b in basis) \
+                or len(set(basis)) != len(basis):
+            raise _Malformed("basis is a nonempty list of distinct nonempty str")
+    order = [(r["relationship"], r["left"], r["right"]) for r in rels]
+    if any(a >= b for a, b in zip(order, order[1:])):
+        raise _Malformed("relationships are not in strictly increasing (relationship, left, right) order")
+    if _render_upstream(doc) != payload:
+        raise _Malformed("bytes are not the canonical rendering of the document")
+    return doc
+
+
+def upstream_independence_rule(parties: Sequence[str], relationship: Any, version_id: str, *, contract_id: str) -> Rule:
+    """The upstream rule for "documented <relationship>-disjoint across the named inputs", bound to ONE sealed contract.
+
+    SUPPORTED only when the payload is a canonical upstream independence record (schema version 2) of the contract named by
+    ``contract_id`` -- an identity the caller establishes independently, never read from the payload -- for exactly the
+    requested scope, every party is one of the contract's declared inputs, and EVERY required pair among ``parties`` is
+    recorded documented_disjoint (each unordered pair for a symmetric relationship, each ordered pair for a directed one);
+    VIOLATED when any required pair is documented_overlap and the record is otherwise valid; UNKNOWN otherwise -- a pair
+    missing or unresolved, another contract or scope, an undeclared party, a malformed, non-canonical or duplicated
+    record, or two records of the same canonical pair (CLAIMS-INDEPENDENCE-ORDER-1, set cd: the version-1 rule let the
+    last of two conflicting records win, raised on a record without a field and ignored the contract's identity). Record
+    order never decides a result: the canonical document has one record order, and any other is UNKNOWN."""
+    from genomic_variant_classifier.inference.analysis_contract import Overlap, Relationship
     names = tuple(parties)
     if len(names) < 2 or any(type(n) is not str or not n.strip() for n in names) or len(set(names)) != len(names):
         raise ValueError("parties are at least two distinct nonempty str")
     if type(relationship) is not Relationship:
         raise TypeError("relationship must be an analysis_contract.Relationship")
     _nonempty_str(version_id, "version_id")
+    if type(contract_id) is not str or not HEX64.match(contract_id):
+        raise ValueError("contract_id is the lower-case SHA-256 of the sealed contract, established by the caller")
     if relationship.directed:
         required = [(a, b) for a in names for b in names if a != b]
     else:
         required = [tuple(sorted((a, b))) for i, a in enumerate(names) for b in names[i + 1:]]
     required = sorted(set(required))
+    known_states = {o.value for o in Overlap}
+    known_relationships = {r.value for r in Relationship}
 
     def evaluate(payload: bytes, scope: Mapping[str, str]) -> EvidenceStatus:
         try:
-            doc = json.loads(payload)
-        except (ValueError, UnicodeDecodeError):
+            doc = _parse_upstream(payload)
+        except ValueError:                                     # _Malformed, and _complete_scope's ValueError
             return EvidenceStatus.UNKNOWN
-        if not isinstance(doc, dict) or doc.get("schema") != UPSTREAM_INDEPENDENCE_SCHEMA or doc.get("scope") != dict(scope):
+        if doc["contract_id"] != contract_id or doc["scope"] != dict(scope) or not set(names) <= set(doc["inputs"]):
             return EvidenceStatus.UNKNOWN
-        states: dict[tuple[str, str], str] = {}
-        for r in doc.get("relationships", ()):
-            if r.get("relationship") != relationship.value:
-                continue
-            pair = (r["left"], r["right"]) if relationship.directed else tuple(sorted((r["left"], r["right"])))
-            states[pair] = r["state"]
-        found = [states.get(p) for p in required]
-        if "documented_overlap" in found:
+        states: dict[tuple[str, tuple[str, str]], str] = {}
+        for r in doc["relationships"]:
+            if r["relationship"] not in known_relationships or r["state"] not in known_states:
+                return EvidenceStatus.UNKNOWN
+            directed = Relationship(r["relationship"]).directed
+            key = (r["relationship"], (r["left"], r["right"]) if directed else tuple(sorted((r["left"], r["right"]))))
+            if key in states:                                  # one assertion per relationship and canonical pair
+                return EvidenceStatus.UNKNOWN
+            states[key] = r["state"]
+        found = [states.get((relationship.value, p)) for p in required]
+        if Overlap.DOCUMENTED_OVERLAP.value in found:
             return EvidenceStatus.VIOLATED
-        if all(v == "documented_disjoint" for v in found):
+        if all(v == Overlap.DOCUMENTED_DISJOINT.value for v in found):
             return EvidenceStatus.SUPPORTED
         return EvidenceStatus.UNKNOWN
 

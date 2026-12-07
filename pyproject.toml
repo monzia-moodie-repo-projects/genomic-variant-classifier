@@ -20,7 +20,7 @@ description = "Research platform for human variant effects, disease-gene priorit
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
-    { name = "Monzia Moodie", email = "monzia.moodie@gmail.com" },
+    { name = "Monzia Moodie", email = "147558868+monzia-moodie@users.noreply.github.com" },
 ]
 
 [project.urls]

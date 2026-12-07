@@ -1,3 +1,109 @@
+## 2026-12-06 (documentation, tests) -- set cd revised before promotion: the tolerance rank's assumption, C1 the primary bounded-mean instrument
+
+Owner ruling 04a8a30e (on evaluation ci), sections 19 to 21: a statement that the binomial tolerance rank follows from finite
+exchangeability alone must be corrected before promotion, with a new validation identity. No model, feature, source,
+admission or deployment changes; no score was read; scientific fitting stays closed; no method of the statistical
+qualification unit is implemented here.
+
+- `conformal/group_calibration.py`: `training_conditional_rank` states its assumption: the group scores are independent and
+  identically distributed given the frozen proper-training information (its docstring said "exchangeable"). Finite
+  exchangeability alone fails: 1,001 exchangeable strata split 1,000 to one give the rank 916 a coverage probability of
+  916/1001 < 0.95; the finite frame needs the hypergeometric rank 951. The negative control is executable
+  (`test_the_binomial_rank_needs_iid_scores_not_exchangeability_alone`, every split enumerated). 10,227 -> 10,228.
+- `docs/standards/STATISTICAL_INFERENCE_POLICY.md`: C1 is the primary fixed-sample bounded-mean instrument (it equals the
+  three-way envelope of ruling 0f7f6db1, which is withdrawn; scope: optimal within the convex-majorant construction); the
+  direct risk decision is the strict critical-sum test s < c*(n, r, delta) (MEASURED in the sandbox: 329,260 decisions
+  agree with an independent exact C1, equality never passes); the Hoeffding-Bentkus forms are preserved references; a
+  minimal-endpoint claim certifies its predecessor; units binary by construction use the Buehler-optimal heterogeneous
+  Bernoulli bound (MEASURED: the binomial distribution function at (s + 1)/n is at least 1/4 for every n <= 160 and
+  s <= n - 2, equal to it only at n = 2, s = 0), chosen from the declared design, never the observed values; finite-look
+  spending is for prespecified inferential looks, an examination consumes the first PLANNED repetitions, not the first
+  arrivals (308333/524288); the rank's assumption; finite-population, calibration-conditional group-risk and
+  large-rational research recorded. `docs/ROADMAP.md`, README badge and `tests/EXPECTED_SUITE_SIZE` follow.
+
+## 2026-12-06 (code, tests, documentation) -- set cd continued: APS tie instruments, transactional fits, immutable risk evidence, group-aware calibration
+
+Owner rulings 0f7f6db1 (on evaluation ch: bounded means, APS ties, shared validators) and 9e4b64f3 (group-aware calibration
+and hierarchical prediction), the second answering the calibration-unit question of 10:43 Eastern. No model, feature,
+source, admission or deployment changes; no score was read; scientific fitting stays closed.
+
+- `conformal/scores.py`: APS tie policies are separately identified instruments: `stable-v1` (ordered, the conventional
+  default), `strict-v1` (a comparator; not oracle-pivotal: the ruling's 11/15 counterexample covers its two contexts 100 and
+  80 per cent, reproduced exactly), `block-v1` (H_y + u M_y, oracle-pivotal and tie-symmetric, a qualification candidate) and
+  `legacy`; RAPS ranks ordered, competition and end-of-block; RAPS refuses a negative or non-finite lambda and a k_reg that is
+  not a non-negative integer (MEASURED on 42b30a91: lam = -1 scored [[0.75, 0.25]] as [[-0.25, -1.0]]). MEASURED on numpy
+  2.4.4: np.argsort's default order differed from the stable order in 331 of 4,000 rows of four classes with ties.
+- `conformal/split.py`, `mondrian.py`, `ordinal.py`: conformal_quantile refuses a non-finite, non-real or multi-dimensional
+  score vector (MEASURED: [0.2, nan] gave a NaN threshold); fits are transactional (explicitly unfitted first, published
+  together); a Mondrian refit clears the unseen-group tally; an ordinal refit decides `degenerate_labels_` afresh (it stayed
+  True); ordinal probabilities are type-checked before conversion and share the prediction contract's row-sum tolerance and
+  the APS randomization validator; the ordinal report refuses a fractional tier.
+- `conformal/risk_control.py`: RISK-DENOMINATOR-UNBOUND-1 reopened as an incomplete repair and completed: `BinaryEvents` and
+  `BoundedLosses` are immutable after validation; copy and pickle rebuild through the validating constructor.
+- `conformal/group_calibration.py` (new) and `conformal/calibrate.py` (CONFORMAL-CALIBRATION-UNIT-MISMATCH-1 repaired): a
+  `CalibrationContract` declares grouping, member identity, sampling target and method; methods `group-hcp-member-v1`
+  (preferred for a uniformly chosen member of a new group), `group-random-member-v1` (recorded, outcome-independent selection;
+  the comparator), `group-max-v1`, `group-fraction-v1`, `group-class-bearing-hcp-v1`, `group-member-conditional-class-cap-v1`
+  and `group-random-member-mondrian-v1`; exact masses by group-size bucket, no row rank beside an HCP threshold; the row
+  procedure kept as `row-historical-replay-v1` (historical replay and forensic inspection only); groups joined by
+  `source_observation_id`; the coverage profile of the issued sets (row-weighted, group-member, group-all, group-fraction);
+  each class result names its calibrated target. 2,100 random designs agree with the owner's reference. `CalibrationResult`
+  is immutable with a record digest; publication is atomic with a completion manifest written last; `read_calibration_summary`
+  verifies it (the owner's minimal asserted-bound witness is refused); `read_historical_calibration_summary` reads schema /2
+  unauthenticated; `scripts/run_conformal_calibration.py` takes the contract flags.
+- `conformal/coverage.py`: `group_coverage_disjoint` refuses a missing group identity (MEASURED: it dropped the row and
+  reported 1.0).
+- Registered (`docs/census/REGISTERED_DEFECTS_cd.json`, twelve open): CALIBRATION-PARTITION-ROLE-BINDING-1 and
+  PREDICTION-METADATA-POSITIONAL-BINDING-1; BENCHMARK-LEGACY-CONTAINMENT-1 also witnesses the tracemalloc leak. Withdrawn
+  with their repairs: CONFORMAL-CALIBRATION-UNIT-MISMATCH-1 and RISK-EVIDENCE-POSTVALIDATION-MUTATION-1 (the latter an
+  identifier the ruling replaced by reopening RISK-DENOMINATOR-UNBOUND-1).
+- `docs/standards/STATISTICAL_INFERENCE_POLICY.md`: the log-linear Hoeffding-Bentkus form preferred, the convex-tail
+  envelope a qualification candidate, the relative-entropy interval a numerically inverted reference, endpoint certification
+  mandatory, `BOUND_VERSIONS` dimensions; the group-calibration and APS policies; adopted refinements and approved research.
+  `METHODS.md` section 4; `docs/ROADMAP.md` v24 entries; tests +66 / -3 by node identity (10,164 -> 10,227); README badge.
+
+## 2026-12-06 (code, tests, documentation) -- set cd: claims independence, twelve registered defects, the conformal rank authority, grouped regions, the score boundary
+
+Owner rulings 8c4fbb16 (on evaluation cf) and b90a0592 (on evaluation cg and the integrated reassessment), and the owner's
+answers of 2026-12-06, 09:22 Eastern (question 1: the two-sided Hoeffding-Bentkus interval is the default bounded-mean
+interval; question 2: APS ties, choice (c)). No model, feature, source, admission or deployment changes; no score was read.
+
+- The personal email address in `pyproject.toml`, `notebooks/genomic_variant_classifier_setup.ipynb` and two review documents
+  replaced by the GitHub no-reply address (approved by the owner).
+- `information_sources/claims.py` (CLAIMS-INDEPENDENCE-ORDER-1): payload schema `gvc.upstream-independence/2` names the
+  contract's declared inputs; the parse refuses a duplicate key, a number, a non-finite constant, a missing or extra field, an
+  undeclared party and any byte string other than the one canonical rendering (records in strictly increasing order);
+  `upstream_independence_rule` requires the caller's `contract_id`. MEASURED on 42b30a91: two conflicting records gave the
+  last one read (overlap-then-disjoint SUPPORTED, disjoint-then-overlap VIOLATED); a record without a field raised KeyError.
+- `docs/census/REGISTERED_DEFECTS_cd.json` (new, schema `gvc.registered-defects/1`) and
+  `tests/unit/test_registered_defect_witnesses_cd.py`: twelve open defects, each with a witness through the real entry point
+  (section 6 of the roadmap lists them). One was measured live in the sandbox (Eastern Standard Time): the orchestrator logged
+  `2026-12-06T09:37:19Z` at 14:37:19 Coordinated Universal Time (AGENT-LOG-LOCALTIME-AS-UTC-1).
+- `conformal/rank_policy.py` (new; CONFORMAL-RANK-NUMERIC-POLICY-1): DecimalAlpha (`decimal-micro-v1`), DerivedAlpha
+  (`exact-rational-v1`, with its allocation rule) and LegacyBinary64Alpha (`legacy-binary64-v1`, explicit replay only); a
+  float is read through its shortest decimal representation; a Fraction is refused. The ruling's grid (3,996 cases):
+  decimal 0 discrepancies, binary64 230 (all higher), Fraction of the float 547. Split, Mondrian, ordinal, grouped and
+  calibration take their ranks from it and record the policy and the rank used; calibration schema
+  `gvc.conformal-calibration/3` (forensic `/2`), the reader accepting `/2` as `legacy-binary64-v1`;
+  `scripts/run_conformal_calibration.py` keeps `--alpha` as text and takes `--rank-policy`.
+- `conformal/grouped.py` (GROUPED-CONFORMAL-BOUNDARY-1): the group is the exchangeable unit and the output a `GroupRegion`
+  (`contains`, exact projection with empty-region semantics, `member_sets` for the maximum only, the exact binary count image,
+  the universal region); rules max, exact mean and inverse CDF, the historical numpy quantile evaluated but never projected;
+  one score realization for regions and coverage (it was seed + 1 for the sets and seed + 2 for the coverage); no label
+  truncation, no missing group, no calibration group at prediction, no fitted state after a failed fit;
+  `predict_group_set` removed.
+- `conformal/scores.py`: rows must sum to one within `prediction_contract._ROW_SUM_ATOL` (CONFORMAL-PROBABILITY-SIMPLEX-1;
+  `[0.8, 0.8]` passed); a supplied APS randomization is one value in [0, 1] per row; APS tie policies `legacy`, `stable-v1`
+  and `strict-v1` (CONFORMAL-APS-TIE-ORDER-1; bit-identical without ties; the default became `stable-v1` under ruling 0f7f6db1). Ordinal labels are
+  never truncated.
+- `METHODS.md`: section 1.3 corrected (the historical split grouped gene-symbol strings; 327 of Run 15's 16,964 split
+  components span partitions; the three Run 15 claims INVALIDATED_EVALUATION); section 4 qualified (the calibration unit).
+- `docs/standards/STATISTICAL_INFERENCE_POLICY.md` (new): the default, reference and comparator for a bounded mean, the
+  binomial scope, paired nulls, dependence, conformal ranks and multiplicity.
+- `evaluation/decision_policy.py`: the overlap refusal names DECISION-POLICY-OVERLAP-1 as decided (2026-12-06), not yet
+  implemented.
+- Tests +66 / -1 by node identity (10,099 -> 10,164); `docs/ROADMAP.md` v23 -> v24; README badge; `docs/census/README.md`.
+
 ## 2026-12-05 (code, tests, configuration, documentation) -- the freshness probes observe what they claim; the reviewed baseline
 
 The owner's freshness-baseline block of 2026-12-05 (two observations, 17:59:25Z and 17:59:58Z; observation SHA-256

@@ -131,20 +131,36 @@ class BinaryEvents:
     `eligible` is the sorted tuple of eligible observation identities when the aggregator that made this object
     knew them (positive_class_events); `trials` is ALWAYS their number then, so a denominator cannot be supplied
     apart from the observations that define it (RISK-DENOMINATOR-UNBOUND-1).
+
+    IMMUTABLE (set cd, RISK-DENOMINATOR-UNBOUND-1 reopened as an incomplete repair, ruling 0f7f6db1, section 29): the
+    set ax repair validated in __init__ but left the attributes assignable, so after BinaryEvents(0, 1, eligible=('a',))
+    setting trials to 1000 made control_risk certify a grid point while eligible still named one observation. Every
+    attribute is now fixed at construction; assignment and deletion raise.
     """
 
     __slots__ = ("events", "trials", "eligible")
 
     def __init__(self, events, trials, eligible=None):
-        self.events = _exact_int(events, "events")
-        self.trials = _exact_int(trials, "trials")
-        if self.trials <= 0 or not 0 <= self.events <= self.trials:
-            raise ValueError(f"need 0 <= events <= trials and trials > 0; got {self.events} of {self.trials}")
+        events = _exact_int(events, "events")
+        trials = _exact_int(trials, "trials")
+        if trials <= 0 or not 0 <= events <= trials:
+            raise ValueError(f"need 0 <= events <= trials and trials > 0; got {events} of {trials}")
         if eligible is not None:
             eligible = tuple(eligible)
-            if len(eligible) != self.trials or len(set(eligible)) != len(eligible):
+            if len(eligible) != trials or len(set(eligible)) != len(eligible):
                 raise ValueError("the eligible identities must be exactly the trials, without duplicates")
-        self.eligible = eligible
+        object.__setattr__(self, "events", events)
+        object.__setattr__(self, "trials", trials)
+        object.__setattr__(self, "eligible", eligible)
+
+    def __setattr__(self, name, value):
+        raise AttributeError(f"BinaryEvents is immutable; {name} was fixed when its eligible observations were bound")
+
+    def __delattr__(self, name):
+        raise AttributeError(f"BinaryEvents is immutable; {name} cannot be deleted")
+
+    def __reduce__(self):                      # copy and pickle rebuild through the validating constructor
+        return (BinaryEvents, (self.events, self.trials, self.eligible))
 
     @property
     def risk(self) -> float:
@@ -159,7 +175,8 @@ class BinaryEvents:
 
 
 class BoundedLosses:
-    """The mean of per-unit losses in [0, 1] over `units` independent units (a graded or family-weighted risk)."""
+    """The mean of per-unit losses in [0, 1] over `units` independent units (a graded or family-weighted risk).
+    Immutable, like BinaryEvents (set cd, RISK-DENOMINATOR-UNBOUND-1 completed)."""
 
     __slots__ = ("mean", "units")
 
@@ -169,10 +186,20 @@ class BoundedLosses:
         mean = float(mean)
         if not (math.isfinite(mean) and 0.0 <= mean <= 1.0):
             raise ValueError(f"mean must be finite and lie in [0, 1]; got {mean!r}")
-        self.mean = mean
-        self.units = _exact_int(units, "units")
-        if self.units <= 0:
-            raise ValueError(f"units must be positive; got {self.units}")
+        units = _exact_int(units, "units")
+        if units <= 0:
+            raise ValueError(f"units must be positive; got {units}")
+        object.__setattr__(self, "mean", mean)
+        object.__setattr__(self, "units", units)
+
+    def __setattr__(self, name, value):
+        raise AttributeError(f"BoundedLosses is immutable; {name} was fixed at construction")
+
+    def __delattr__(self, name):
+        raise AttributeError(f"BoundedLosses is immutable; {name} cannot be deleted")
+
+    def __reduce__(self):
+        return (BoundedLosses, (self.mean, self.units))
 
     @property
     def risk(self) -> float:

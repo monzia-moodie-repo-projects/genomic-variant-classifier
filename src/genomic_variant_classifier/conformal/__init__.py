@@ -8,9 +8,18 @@ split       split conformal, and the finite-sample conformal_quantile used by
             every other module here
 mondrian    class-conditional (Mondrian) conformal -- coverage per class rather
             than on average, which is what marginal coverage hides
-grouped     group-conditional conformal over arbitrary partitions
+grouped     group-level conformal: the group is the exchangeable unit and the output an
+            assignment region over its members (exact projections and count image)
+group_calibration
+            group-aware calibration: the declared biological group is the calibration
+            unit; hierarchical conformal prediction (HCP), random member, group
+            maximum, group fraction and the two class-conditional targets, with exact
+            masses
+rank_policy the one rank authority: which order statistic an alpha selects, under a
+            declared and versioned alpha policy
 coverage    coverage and efficiency diagnostics
-calibrate   probability calibration helpers
+calibrate   conformal calibration of a completed run: the group contract, the
+            historical row replay and the forensic inspection
 ordinal     ordinal conformal for the American College of Medical Genetics and
             Genomics / Association for Molecular Pathology five-tier scale;
             every prediction set is a CONTIGUOUS interval of adjacent tiers
@@ -30,9 +39,11 @@ does, and adding a submodule without exporting it turns the suite red.
 from . import (  # noqa: F401
     calibrate,
     coverage,
+    group_calibration,
     grouped,
     mondrian,
     ordinal,
+    rank_policy,
     risk_control,
     scores,
     split,
@@ -41,9 +52,11 @@ from . import (  # noqa: F401
 __all__ = [
     "calibrate",
     "coverage",
+    "group_calibration",
     "grouped",
     "mondrian",
     "ordinal",
+    "rank_policy",
     "risk_control",
     "scores",
     "split",

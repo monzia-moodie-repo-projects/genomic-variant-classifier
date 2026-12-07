@@ -88,8 +88,8 @@ def _assess(contract, parties, rel=P, scope=SCOPE):
     payload = cl.upstream_independence_payload(contract, scope)
     ev = cl.Evidence("upstream", scope, payload, "registry")
     pin = cl.TrustedPin("upstream", "registry", ev.content_sha256, scope)
-    authority = cl.ClaimsAuthority(pins={("upstream", ev.content_sha256): pin},
-                                   rules={"upstream": cl.upstream_independence_rule(parties, rel, "ax-1")})
+    rule = cl.upstream_independence_rule(parties, rel, "ax-1", contract_id=contract.contract_id)
+    authority = cl.ClaimsAuthority(pins={("upstream", ev.content_sha256): pin}, rules={"upstream": rule})
     out = authority.assess(cl.ClaimKind.INDEPENDENT_CLINICAL_EVIDENCE, cl.Tier.EXPLORATORY, cl.Experiment(**SCOPE),
                            {"upstream": ev})
     assert out["publish_supported"] is False                                 # the other required facts are not evaluated
@@ -121,7 +121,7 @@ def test_a_directed_claim_needs_both_directions():
 
 def test_a_payload_for_another_scope_supports_nothing():
     contract = _draft((_i("burden", "trans"),)).seal()
-    rule = cl.upstream_independence_rule(("burden", "trans"), P, "ax-1")
+    rule = cl.upstream_independence_rule(("burden", "trans"), P, "ax-1", contract_id=contract.contract_id)
     other = dict(SCOPE, population="p2")
     assert rule.evaluate(cl.upstream_independence_payload(contract, other), SCOPE) is cl.EvidenceStatus.UNKNOWN
     assert rule.evaluate(b"not json", SCOPE) is cl.EvidenceStatus.UNKNOWN
@@ -129,11 +129,11 @@ def test_a_payload_for_another_scope_supports_nothing():
 
 def test_the_rule_and_the_payload_refuse_malformed_requests():
     with pytest.raises(ValueError):
-        cl.upstream_independence_rule(("burden",), P, "v")
+        cl.upstream_independence_rule(("burden",), P, "v", contract_id=H)
     with pytest.raises(ValueError):
-        cl.upstream_independence_rule(("a", "a"), P, "v")
+        cl.upstream_independence_rule(("a", "a"), P, "v", contract_id=H)
     with pytest.raises(TypeError):
-        cl.upstream_independence_rule(("a", "b"), "participant_overlap", "v")
+        cl.upstream_independence_rule(("a", "b"), "participant_overlap", "v", contract_id=H)
     with pytest.raises(TypeError):
         cl.upstream_independence_payload(_draft(()), SCOPE)
     with pytest.raises(ValueError):

@@ -32,6 +32,9 @@ from genomic_variant_classifier.prediction_contract import canonical_digest
 import tests.unit._run_artifact_support as SUPPORT
 
 REPO = Path(__file__).resolve().parents[2]
+#: set cd (CONFORMAL-CALIBRATION-UNIT-MISMATCH-1, rulings 0f7f6db1 and 9e4b64f3): the row-ranked procedure these set-ax
+#: tests exercise is now a historical replay only; a new calibration declares a group contract (test_group_calibration_cd)
+REPLAY = {"purpose": "historical_replay", "replay_of": "set ax row-ranked calibration (row-historical-replay-v1)"}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -149,7 +152,7 @@ def _expected_digest(rows):
 
 # CALIBRATION-ALIGNMENT-AUROC-GATE-1 ---------------------------------------------------------------------------------
 def test_a_correctly_bound_constant_predictor_is_calibrated_and_its_auroc_is_one_half(constant_run):
-    res = CAL.calibrate_completed_run(constant_run, role="val", purpose="method_development")
+    res = CAL.calibrate_completed_run(constant_run, role="val", **REPLAY)
     assert res.auroc == 0.5 and np.unique(load_completed_split_predictions(constant_run, "val").scores).size == 1
     assert res.coverage["abstention"]["full_rate"] == 1.0                   # honest: no decisive classification
     assert not hasattr(CAL, "AlignmentError") and not hasattr(CAL, "load_and_verify")
@@ -161,15 +164,14 @@ def test_the_writer_to_reader_reconciliation_holds_on_the_honest_run(captured):
     for role in ("val", "test"):
         expected = _expected_rows(seen[role])
         assert_same_bound_observations(expected, _actual_rows(run, role))
-        purpose = "method_development" if role == "val" else "historical_replay"
-        res = CAL.calibrate_completed_run(run, role=role, purpose=purpose,
-                                          replay_of=None if role == "val" else "the 1c conformal fixture")
+        purpose = "historical_replay"
+        res = CAL.calibrate_completed_run(run, role=role, purpose=purpose, replay_of="the 1c conformal fixture")
         assert res.rows["observations_sha256"] == _expected_digest(expected)
 
 
 def test_a_within_class_permutation_keeps_auroc_and_counts_but_fails_reconciliation(captured, tmp_path):
     run, seen = captured
-    honest = CAL.calibrate_completed_run(run, role="val", purpose="method_development")
+    honest = CAL.calibrate_completed_run(run, role="val", **REPLAY)
     bad = _copy(run, tmp_path / "r")
     frame = pd.read_parquet(bad / "val_predictions.parquet")
     rng = np.random.default_rng(0)
@@ -179,7 +181,7 @@ def test_a_within_class_permutation_keeps_auroc_and_counts_but_fails_reconciliat
         scores[idx] = scores[rng.permutation(idx)]
     frame["selected_score"] = scores
     _rewrite_listed(bad, "val_predictions.parquet", _parquet_bytes(frame))
-    moved = CAL.calibrate_completed_run(bad, role="val", purpose="method_development")
+    moved = CAL.calibrate_completed_run(bad, role="val", **REPLAY)
     assert (scores != load_completed_split_predictions(run, "val").scores).sum() > 300
     assert moved.auroc == honest.auroc and moved.n_total == honest.n_total          # AUROC cannot see it
     expected = _expected_rows(seen["val"])
@@ -192,24 +194,24 @@ def test_a_wrong_group_binding_is_refused_or_visible_in_its_recorded_digest(capt
     run, _ = captured
     frame = load_completed_split_predictions(run, "val").frame
     genes = dict(zip(frame.source_observation_id, frame.gene_symbol))
-    joined = CAL.calibrate_completed_run(run, role="val", purpose="method_development", groups=genes)
+    joined = CAL.calibrate_completed_run(run, role="val", **REPLAY, groups=genes)
     src = joined.rows["group_source"]
     assert src["kind"] == "joined_by_source_observation_id" and src["n"] == 400
     assert src["sha256"] == canonical_digest("gvc.calibration-join.v1", sorted([k, v] for k, v in genes.items()))
     keys = list(genes)
     swapped = dict(genes, **{keys[0]: genes[keys[1]], keys[1]: genes[keys[0]]})
     assert genes[keys[0]] != genes[keys[1]]
-    other = CAL.calibrate_completed_run(run, role="val", purpose="method_development", groups=swapped)
+    other = CAL.calibrate_completed_run(run, role="val", **REPLAY, groups=swapped)
     assert other.rows["group_source"]["sha256"] != src["sha256"]
     for bad, code in (({k: v for k, v in list(genes.items())[1:]}, "join_universe_mismatch"),
                       (dict(genes, extra="G"), "join_universe_mismatch"),
                       (dict(genes, **{keys[0]: " "}), "join_value_missing"),
                       ([("a", "b")], "invalid_join")):
         with pytest.raises(CAL.CalibrationRefused) as exc:
-            CAL.calibrate_completed_run(run, role="val", purpose="method_development", groups=bad)
+            CAL.calibrate_completed_run(run, role="val", **REPLAY, groups=bad)
         assert exc.value.code == code
     with pytest.raises(CAL.CalibrationRefused) as exc:
-        CAL.calibrate_completed_run(run, role="val", purpose="method_development",
+        CAL.calibrate_completed_run(run, role="val", **REPLAY,
                                     strata={k: "missense" for k in keys[:-1]})
     assert exc.value.code == "join_universe_mismatch"
 
@@ -329,7 +331,11 @@ def test_unauthorized_split_use_is_refused_independently_of_the_binding(captured
 def test_a_final_claim_on_a_preserved_unexposed_split_records_its_exposure(captured):
     run, _ = captured
     record = _exposure(run)
-    res = CAL.calibrate_completed_run(run, role="test", purpose="final_heldout_claim", exposure=record)
+    frame = load_completed_split_predictions(run, "test").frame
+    contract = CAL.CalibrationContract("gene_symbol", "source_observation", "new_group_uniform_member",
+                                       "group-hcp-member-v1", None, None, None, None)
+    res = CAL.calibrate_completed_run(run, role="test", purpose="final_heldout_claim", exposure=record,
+                                      contract=contract, groups=dict(zip(frame.source_observation_id, frame.gene_symbol)))
     assert res.use == {"role": "test", "purpose": "final_heldout_claim", "replay_of": None,
                        "exposure": record.record(), "scientific_status": CAL.SCIENTIFIC_STATUS["final_heldout_claim"]}
     for bad in (dict(role="validation"), dict(split_sha256="x"), dict(preserved_population=" "),
@@ -341,7 +347,7 @@ def test_a_final_claim_on_a_preserved_unexposed_split_records_its_exposure(captu
 # THRESHOLD PROVENANCE (ruling 410b9765, section 2) -------------------------------------------------------------------
 def test_every_class_reports_the_threshold_it_received_through_the_normal_caller(captured):
     run, _ = captured
-    pooled = CAL.calibrate_completed_run(run, role="val", purpose="method_development",
+    pooled = CAL.calibrate_completed_run(run, role="val", **REPLAY,
                                          method=CAL.CalibrationMethod(min_group=100))
     c0, c1 = pooled.mondrian["per_class"]
     n_cal = pooled.n_cal
@@ -351,8 +357,8 @@ def test_every_class_reports_the_threshold_it_received_through_the_normal_caller
                                                        c1["rank_of"]) == (
         "pooled_descriptive_fallback", "pooled_fallback", conformal_rank(n_cal, 0.1), "pooled")
     assert c1["establishes_class_conditional_coverage"] is False and c1["threshold"] == pytest.approx(
-        CAL.calibrate_completed_run(run, role="val", purpose="method_development").q_hat_lac)
-    classwise = CAL.calibrate_completed_run(run, role="val", purpose="method_development",
+        CAL.calibrate_completed_run(run, role="val", **REPLAY).q_hat_lac)
+    classwise = CAL.calibrate_completed_run(run, role="val", **REPLAY,
                                             method=CAL.CalibrationMethod(min_group=100, small_group_rule="classwise"))
     w1 = classwise.mondrian["per_class"][1]
     assert (w1["threshold_kind"], w1["rank"], w1["rank_of"]) == (
@@ -400,10 +406,10 @@ def test_an_unbound_file_is_refused_at_the_scientific_entry_and_remains_inspecta
 
 def test_the_scientific_reader_accepts_only_a_current_bound_summary(captured, tmp_path):
     run, _ = captured
-    j, _ = CAL.write_calibration_result(CAL.calibrate_completed_run(run, role="val", purpose="method_development"),
+    j, _ = CAL.write_calibration_result(CAL.calibrate_completed_run(run, role="val", **REPLAY),
                                         tmp_path / "s")
     doc = CAL.read_calibration_summary(j)
-    assert doc["schema"] == CAL.SCIENTIFIC_SCHEMA and doc["use"]["purpose"] == "method_development"
+    assert doc["schema"] == CAL.SCIENTIFIC_SCHEMA and doc["use"]["purpose"] == "historical_replay"
     for change in ({"schema": "gvc.conformal-calibration/1"}, {"substrate": {"bound": False}}, {"use": {}}):
         p = tmp_path / "x.json"
         p.write_text(json.dumps({**doc, **change}), encoding="utf-8")
@@ -426,7 +432,7 @@ def _cli(monkeypatch, argv):
 def _expected_lines(doc):
     split = doc["split_conformal"]
     lines = [f"AUROC (descriptive): {CAL._f(doc['auroc'])} -- {doc['auroc_use']}",
-             f"Split conformal: threshold {CAL._f(split['threshold'])} ({split['state']}); marginal coverage "
+             f"Split conformal (row-historical-replay-v1): threshold {CAL._f(split['threshold'])} ({split['state']}); marginal coverage "
              f"{CAL._f(split['coverage']['marginal_coverage'])} (target {CAL._f(split['coverage']['target'])})"]
     for r in doc["mondrian"]["per_class"]:
         lines.append(f"Mondrian class {r['target_class']}: {r['threshold_kind']} (source {r['threshold_source']}, "
@@ -441,12 +447,12 @@ def _expected_lines(doc):
 def test_the_command_json_and_markdown_agree(captured, monkeypatch, capsys, tmp_path):
     run, _ = captured
     out = tmp_path / "out"
-    assert _cli(monkeypatch, ["--run-dir", str(run), "--role", "val", "--purpose", "method_development",
+    assert _cli(monkeypatch, ["--run-dir", str(run), "--role", "val", "--purpose", "historical_replay", "--replay-of", REPLAY["replay_of"],
                               "--min-group", "100", "--outdir", str(out)]) == 0
     console = capsys.readouterr().out
     doc = json.loads((out / CAL.SUMMARY_JSON).read_text(encoding="utf-8"))
     md = (out / CAL.REPORT_MD).read_text(encoding="utf-8")
-    assert doc == CAL.calibrate_completed_run(run, role="val", purpose="method_development",
+    assert doc == CAL.calibrate_completed_run(run, role="val", **REPLAY,
                                               method=CAL.CalibrationMethod(min_group=100)).to_dict()
     assert md == CAL.render_calibration_markdown(doc)
     for line in _expected_lines(doc):

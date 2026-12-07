@@ -165,8 +165,8 @@ def _check_geometry(points: Mapping[str, dict]) -> None:
             f"{negative['operator']} {negative['threshold']!r} clears the negative_moderate floor, so a score "
             "between them would be both. Each side's predictive value is a property of its whole call set, so "
             "assigning the overlap to either side (or to neither) changes a call set and voids its selected "
-            "operating point; no tie rule is chosen here. Raise the moderate floors, or see the open ruling "
-            "DECISION-POLICY-OVERLAP-1.")
+            "operating point; no tie rule is chosen here. Raise the moderate floors. DECISION-POLICY-OVERLAP-1 was "
+            "decided on 2026-12-06 (owner ruling b90a0592: joint constrained optimization), not yet implemented.")
 
 
 def build_decision_policy(bound: Any, *, positive_high: float = 0.95, positive_moderate: float = 0.80,

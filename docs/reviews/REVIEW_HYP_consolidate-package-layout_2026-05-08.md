@@ -408,7 +408,7 @@ version = "0.1.0"
 description = "Ensemble ML system for pathogenic variant classification"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
-authors = [{name = "Monzia Moodie", email = "monzia.moodie@gmail.com"}]
+authors = [{name = "Monzia Moodie", email = "147558868+monzia-moodie@users.noreply.github.com"}]
 license = {file = "LICENSE"}
 # Runtime dependencies are managed via pip-tools (requirements.in / requirements.lock).
 # Editable installs do NOT pull from pyproject's dependencies array; install lockfile separately:

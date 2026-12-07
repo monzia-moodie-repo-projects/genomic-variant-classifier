@@ -1,6 +1,6 @@
 # GenAssoc / genomic-variant-classifier - Living Roadmap
 
-**Version: 2026-12-05 (v23: the freshness probes repaired and the reviewed baseline committed)  |  Owner: Monzia Moodie**
+**Version: 2026-12-06 (v24: set cd -- claims independence, registered defects, the conformal rank authority, grouped regions, APS tie policies and group-aware calibration)  |  Owner: Monzia Moodie**
 
 Repo: github.com/monzia-moodie-repo-projects/genomic-variant-classifier
 
@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **10,099 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **10,228 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -148,6 +148,7 @@ mixed, unfiltered, ClinVar-ascertained extract; strict admission does not certif
 | Set ax -- the evaluation-interface repairs (owner rulings 410b9765 and 3bebb5f6): risk control, the analysis contract's independence relationships, calibration and the conformal estimators. 19 defects registered with executable witnesses (`docs/census/EVALUATION_INTERFACE_DEFECTS_ax.json`); each repair removes its witness and registration and adds the inverted test | REGISTERED (commit 1); risk control REPAIRED (commit 2: typed evidence per grid point, certified and pointwise masks, non-monotonicity recorded); independence REPAIRED (commit 3: the contract records relationships between declared inputs, the claims authority's upstream rule decides); the estimator boundary REPAIRED (commit 4: probabilities, labels, the class axis and strata validated; per-class threshold provenance under a declared small-group rule); calibration REPAIRED (commit 5: bound completed-run values only, AUROC descriptive, declared split role and purpose with an exposure record for a final claim, unbound files refused and inspected only forensically, threshold provenance in the public report); all 19 repaired |
 | Set ay -- source monitor (owner rulings of 2026-12-01, decision file 4354bec0): gnomAD (Genome Aggregation Database) 4.1.2 approved as the RELEASE-MONITORING BASELINE only (successor record `docs/approvals/APPROVAL_2026-12-01_gnomad-4.1.2.json`, supersedes the 4.1.1 record); `release/lr/` recognised exactly as the separately versioned gnomAD long-read product (interpretation semantics v2) | MERGED AND VERIFIED via pull request #92 at `4f8030a9`, tree `7602b6bf`. Source run 46796999731/1 produced a complete, reconciled observation with zero review items; verifier run 46797035982/1 published and acknowledged the decision on #27 (comment 7333120067). The two ay findings are resolved for that observation. Issue #27 remains open as the deployment-pinned decision register (the closure instruction of the 2026-12-01 record is superseded by `docs/measurements/DECISION_2026-12-02_issue-27-decision-register.md`). Issues #21 and #22 track qualification and adoption; production stays on v4.1 |
 | Set bj -- the source-monitor decision register (owner decision of 2026-12-02 on issue #27, file 9480b75a): #27 retitled, its standing notice and the label's reserved description set by the owner-run block RT; the set-ay replay record (`records/verification/source-monitor-transitions/`, typed owner `repository_records/monitor_transition.py`: publication and observation replay established, scientific exposure not; both findings attributed to the policy amendment on byte-identical captures); C2 maintenance: one normalized decision renders the whole comment, a classification line, the specific refusal code in the delivery outcome, history replayed under the renderer that published it | MERGED AND VERIFIED via pull request #93 at `c403615d`, tree `dde66c60`; the after-merge verification, the branch deletion and the cleanup passed on the owner's machine 2026-12-02 |
+| Set cd -- scientific interpretation and uncertainty authorities (owner rulings 8c4fbb16, b90a0592, 0f7f6db1 and 9e4b64f3, 2026-12-06): the claims authority's upstream independence rule bound to one sealed contract and one canonical document (CLAIMS-INDEPENDENCE-ORDER-1); open defects registered with executable witnesses (`docs/census/REGISTERED_DEFECTS_cd.json`, twelve); one conformal rank authority (`conformal/rank_policy.py`; CONFORMAL-RANK-NUMERIC-POLICY-1); grouped conformal as assignment regions (GROUPED-CONFORMAL-BOUNDARY-1); the probability simplex, randomization and calibration-score boundaries; APS tie policies as separately identified instruments (stable-v1 the default, strict-v1 a comparator, block-v1 a candidate) with tie-aware RAPS ranks (CONFORMAL-APS-TIE-ORDER-1); transactional conformal fits; RISK-DENOMINATOR-UNBOUND-1 reopened and completed (immutable risk evidence); group-aware calibration (`conformal/group_calibration.py`: HCP, random member, maximum, fraction, two class targets; CONFORMAL-CALIBRATION-UNIT-MISMATCH-1 repaired; immutable, verified calibration publication); METHODS.md sections 1.3 and 4; the statistical inference policy (`docs/standards/STATISTICAL_INFERENCE_POLICY.md`) | BUILT 2026-12-06 (branch `repairs/claims-conformal-registrations-20261206`); awaiting the owner's validation and pull request |
 | Shortcut and ascertainment audit (annotation-availability-only negative control; length, family and curation matching beside the declared estimand) | AFTER 1D-1d (needs canonical identities) |
 | Family-level coverage claims on real predictions | AFTER 1D-1d and a qualified protein-family manifest; synthetic qualification only until then |
 
@@ -178,7 +179,45 @@ Present-state items, by identifier; each is recorded in full where it was filed.
 - **INLINE-SPLIT-PASTE-1.** Joining two inline fragments fused tokens and failed PowerShell parsing before execution. Distribute one digest-pinned, parse-checked script per block; keep any inline copy whole.
 - **Observed wall times (single runs, rounded).** Research-scope V1 failed 52:23, repeat passed 108:27 (6,507.46 s); collection probe 1:44; V2 wrong artifact 0:23, accepted 0:38; DM 24:54; DG 2:13; am cleanup stopped 0:52, revision B passed 7:16. Previous complete cleanup 50:56. Shadow-record delivery (au), as the owner reported them: V1 passed 16:32:29 to 18:30:11 UTC (1:57:42), 3,985 targeted tests passed -- measured; the prepared 3,991 was a prediction, superseded, because the targeted set omitted the six tests of tests/unit/test_readme_package_inventory.py that the full suite ran; V2 0:45; cleanup 5:08; DM 27:12 (its record: targeted 3,987 passed, 6 skipped, 5 xfailed in 24:18); DG 2:26; CLEANUP 3:32 (4.10 GB, 122,829 files). All times are finished_utc minus started_utc of each block's own record. Operational estimates are separate from these observations.
 
-- **Open owner decisions.** DECISION-POLICY-OVERLAP-1 (the threshold partition rule).
+- **Decided 2026-12-06 (owner ruling b90a0592, Part II).** DECISION-POLICY-OVERLAP-1: overlapping single-side optima do not
+  make a policy infeasible; thresholds are chosen by joint constrained optimization (two-tail joint policy primary, the
+  exclusive five-band optimization a research arm). Not yet implemented: `evaluation/decision_policy.py` still refuses an
+  overlap.
+- **Registered 2026-12-06 (set cd; executable witnesses, `docs/census/REGISTERED_DEFECTS_cd.json`).**
+  AGENT-HEARTBEAT-NEWEST-TIMESTAMP-1, AGENT-LOG-LOCALTIME-AS-UTC-1, FRESHNESS-HTTP-STATUS-AS-FINGERPRINT-1,
+  FRESHNESS-RESULT-OBSERVATION-BINDING-1, FRESHNESS-OBSERVATION-ACKNOWLEDGMENT-ORDER-1 and FRESHNESS-CRASH-EXIT-COLLISION-1
+  (repairs: set ce, AMS-M3); FIT-AUTHORIZATION-IDENTITY-GRAPH-BINDING-1 (before scientific authorization promotion);
+  DECISION-POLICY-POSTVALIDATION-MUTATION-1 (decision-policy successor); RISK-BERNOULLI-HOMOGENEITY-SCOPE-1 (statistical
+  qualification unit); BENCHMARK-LEGACY-CONTAINMENT-1 (EB-0; it also leaves tracemalloc tracing after a failed fold);
+  CALIBRATION-PARTITION-ROLE-BINDING-1 (the dedicated conformal partition cannot be written or read under its role) and
+  PREDICTION-METADATA-POSITIONAL-BINDING-1 (metadata attached by position) for the 1D population-authority integration.
+  Repaired within set cd: CONFORMAL-CALIBRATION-UNIT-MISMATCH-1 (group-aware calibration) and RISK-DENOMINATOR-UNBOUND-1
+  (reopened as an incomplete repair and completed; registered first as RISK-EVIDENCE-POSTVALIDATION-MUTATION-1, an
+  identifier withdrawn by ruling 0f7f6db1, section 29). Approved and recorded here without a repository witness:
+  PREANCHOR-INVENTORY-CONTAINMENT-1 (the owner-side anchor kit's inventory helpers accepted a `../outside` path twice and
+  ignored an unlisted file; outside the repository; the next anchor kit verifies exact membership, containment and
+  uniqueness, and Windows reserved names), IDENTITY-UNICODE-DATABASE-1 (no repository identifier consults the interpreter's
+  Unicode database at 42b30a91; set cf's identity contract fixes a code-point policy before one does) and
+  CI-ALERT-STALE-EVENT-ORDER-1 (set ce).
+- **Statistical inference policy (2026-12-06; rulings 0f7f6db1, 9e4b64f3 and 04a8a30e).** `docs/standards/STATISTICAL_INFERENCE_POLICY.md`:
+  C1, the convex stop-loss bound, is the primary instrument for a bounded mean of independent, not necessarily identical
+  units (it equals the earlier three-way envelope, which is withdrawn), with the direct critical-sum test for a risk
+  decision and the Buehler-optimal heterogeneous Bernoulli bound for units binary by construction; the Hoeffding-Bentkus
+  forms are preserved references; the relative-entropy interval is a numerically inverted reference; endpoint certification
+  (exact rational grid endpoints, enclosed logarithms, rational or outward-rounded storage) is mandatory for scientific use
+  and `BOUND_VERSIONS` names bound, interpolation, budget, arithmetic, representation and design; ordinary Hoeffding is the
+  regression comparator; Clopper-Pearson for identically distributed trials only; the exact sign-flip for the sharp null.
+  Implementation: the statistical-method qualification unit (it consumes the existing conformal and risk-control
+  authorities; it does not become another statistical library), with the sharper missing-loss bounds, the exact AUROC
+  completion bounds and heterogeneous Bernoulli inference. Approved research: error spending and confidence sequences for
+  computational repetitions; robust predictive values under label shift; EB-0 benchmark containment and the comparative
+  experiment program.
+- **Hierarchical predictive inference (approved research, ruling 9e4b64f3).** Weighted hierarchical calibration over
+  canonical components with an independently justified test-mass bound (a gene-balanced target without duplicating
+  exchangeable units), exact batch ranks for several new groups and the two-level group-fraction batch guarantee, a joint
+  class-profile group score, conservative calibration from score enclosures, certified minimal HCP thresholds at genome
+  scale, selection-conditional inference for nominated candidates, Generalized HCP and HCP-squared; prioritized as the
+  ruling's section 21 lists them.
 - **Decided 2026-11-18 (owner rulings e755519d, ace92e09).** SIFT, PolyPhen-2 and CADD come from dbNSFP under the owner's
   academic licence (5.4a, acquired); the project is strictly research and non-commercial. Stage 2B keeps two transcript
   policies with separate identities (clinical-context reconstruction from ClinVar's preferred name; a prespecified policy
@@ -575,6 +614,31 @@ ScienceClaw ledger); every state write is one locked
   `response.http_status` (no interpretation ingredient: the source monitor's bound files are unchanged), the freshness profile
   r1 -> r2, `configs/data_freshness_baseline.json` (new) and `data_freshness.yml` (`--baseline`). No model, feature, source,
   admission or deployment changes. 10,078 -> 10,099 collected (+23 / -2 by node identity).
+- **2026-12-06 -- set cd (owner rulings 8c4fbb16 and b90a0592; the owner's answers of 09:22 Eastern).** Recorded in sections
+  5 and 6. The personal email address in four files replaced by the GitHub no-reply address. Claims: payload schema version 2
+  names the contract's declared inputs; a strict parse (no duplicate key, number or non-finite constant; exact fields;
+  declared parties; one canonical record order) and a required `contract_id`; a pair recorded twice is UNKNOWN, never the last
+  record read. Conformal: one rank authority; the ruling's grid reproduced (3,996 cases: decimal 0 discrepancies, binary64 230,
+  all higher, Fraction of the float 547); calibration schema /3 records the alpha policy and the rank used (the reader accepts
+  /2 as legacy-binary64-v1); grouped regions checked against exhaustive enumeration on 900 random blocks; rows must sum to one
+  within the prediction contract's tolerance; APS ties declared (bit-identical without ties).
+  10,099 -> 10,164 collected (+66 / -1 by node identity).
+  Continued under rulings 0f7f6db1 and 9e4b64f3: APS tie policies are separately identified instruments (stable-v1 the
+  conventional default; strict-v1 a comparator, not oracle-pivotal by the ruling's exact 11/15 counterexample; block-v1
+  H + u M a qualification candidate) with RAPS ranks ordered, competition and end-of-block; RAPS refuses a negative or
+  non-finite penalty; conformal_quantile refuses a non-finite score; ordinal probabilities are type-checked before
+  conversion; split, Mondrian and ordinal fits are transactional; risk evidence is immutable (RISK-DENOMINATOR-UNBOUND-1
+  completed). Group-aware calibration repairs CONFORMAL-CALIBRATION-UNIT-MISMATCH-1: the row rank only as a historical
+  replay, a declared contract (grouping, member identity, sampling target, method) for every new calibration, exact
+  masses, the coverage profile of the issued sets, both class targets kept apart, an immutable result and a verified
+  publication. Two defects registered (partition roles; positional metadata). 10,164 -> 10,227 collected (+66 / -3 by
+  node identity).
+  Revised under ruling 04a8a30e before promotion: the training-conditional rank states its assumption (iid group scores
+  given the frozen predictor; finite exchangeability alone fails, 916/1001 < 0.95, now an executable negative control) and
+  the statistical inference policy names C1 the primary bounded-mean instrument (the three-way envelope withdrawn), the
+  direct critical-sum risk test, the heterogeneous Bernoulli bound for binary-by-construction units, the scope of finite-look
+  spending with planned-prefix examination, and the finite-population, calibration-conditional group-risk and
+  large-rational research. 10,227 -> 10,228 collected (+1).
 - **2026-12-02 -- set bj: issue #27 the decision register, the set-ay replay record, C2 maintenance (owner decision of
   2026-12-02, file 9480b75a).** The 2026-12-01 instruction to close #27 after a clean run missed that the publisher's destination
   check requires #27 open; the owner kept #27 as the register (retitled, a standing notice, the label reserved; owner-run block

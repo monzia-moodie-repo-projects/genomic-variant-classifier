@@ -476,17 +476,19 @@ def test_the_conformal_command_runs_on_a_completed_run_and_names_it(tmp_path, mo
     import run_conformal_calibration as R
     out = tmp_path / "out"
     monkeypatch.setattr(sys, "argv", ["x", "--run-dir", str(run_with_val), "--role", "val", "--purpose",
-                                      "method_development", "--outdir", str(out)])
+                                      "historical_replay", "--replay-of", "the package 1c conformal acceptance",
+                                      "--outdir", str(out)])
     assert R.main() == 0
     summary = json.loads((out / "conformal_calibration_summary.json").read_text(encoding="utf-8"))
-    assert summary["substrate"]["bound"] is True and summary["use"]["purpose"] == "method_development"
+    assert summary["substrate"]["bound"] is True and summary["use"]["purpose"] == "historical_replay"
     assert summary["substrate"]["combiner_sha256"] == load_completed_split_predictions(
         run_with_val, "val").predictor["combiner_sha256"]
     assert "## Substrate (bound)" in (out / "conformal_calibration_report.md").read_text(encoding="utf-8")
     missing = tmp_path / "missing"
     missing.mkdir()
     monkeypatch.setattr(sys, "argv", ["x", "--run-dir", str(missing), "--role", "val", "--purpose",
-                                      "method_development", "--outdir", str(tmp_path / "o2")])
+                                      "historical_replay", "--replay-of", "the package 1c conformal acceptance",
+                                      "--outdir", str(tmp_path / "o2")])
     assert R.main() == 2
     assert not (tmp_path / "o2").exists()
 
