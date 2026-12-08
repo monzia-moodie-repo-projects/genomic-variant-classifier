@@ -1,3 +1,43 @@
+## 2026-12-07 (dependencies, workflows, tests) -- set tc: the generator toolchain moves to pip 26.3 and pip-tools 7.7.0 (CI-PIP-RESUME-BYPASS-1)
+
+Ruling D3 of evaluation ck. Continuous integration run #1032 on main failed when a download of the 223,642,416-byte xgboost 2.1.4
+wheel was cut short (`IncompleteRead(12254735 bytes read, 211387681 more expected)`); ci.yml had recorded the same failure on
+2026-07-25 (run 30178381817) and answered it with `PIP_RETRIES`, which acts only before a response body arrives. No model,
+feature, source, admission or deployment changes; no score was read; scientific fitting stays closed.
+
+- Measured, not taken from the changelog: a fault-injection harness against a local index (20 scenarios: cut-short bodies with
+  a clean close, a reset or a stall; Range ignored; a resume at the wrong offset; content changed between requests; repeated
+  cuts within and beyond the budget; the budget by option and by environment; wrong bytes; connection retries). pip 26.1.2
+  conformed in 7 of 20: every cut-short body crashed with a ProtocolError traceback, also under `PIP_RETRIES=5` and
+  `PIP_DEFAULT_TIMEOUT=60`, and a wrong-offset resume was caught only by the hash check. pip 26.3 conformed in 20 of 20.
+  Identical on Linux and on Windows (owner block W1, run twice, 14 of 14 checks each).
+- `requirements-generator-toolchain.in` and `.txt`: pip 26.3 and pip-tools 7.7.0, every other pin unchanged. Each toolchain,
+  installed from its own record, regenerates that record: byte-identical on Linux (three runs); on Windows identical in every
+  requirement and hash line, colorama's annotation naming build and click (the committed record was generated on Linux).
+- `deps/profiles.py`: `PIP` 26.3 and `RESUME_RETRIES` 5. `scripts/install_locked_profile.py` sets `PIP_RESUME_RETRIES` to that
+  value, refuses a caller whose value differs, prints the download policy, and checks the version of the pip it installed.
+  `ci.yml` and `drift_monitor.yml` declare `PIP_RESUME_RETRIES` and their account of `PIP_RETRIES` is corrected.
+- Both train-test locks: the generation command now passes `--build-constraint build-constraints-train-test.txt` through
+  `--pip-args`. Without it, the isolated metadata builds of deflate-dict, dict-hash and pyspark used the newest setuptools
+  (84.2.1, read from the built wheels) instead of the pinned 70.2.0. Bodies unchanged: regenerated under both toolchains, the
+  locks differ from the committed ones only in header line 5 (Linux in the sandbox, Windows by W1, SHA-256 ffc35076...).
+- Tests: `tests/unit/test_pip_download_resumption.py` (new) runs this environment's pip against a local index -- it resumes a
+  cut-short body from the bytes received, refuses a resume at the wrong offset, refuses cleanly without a budget;
+  `tests/unit/test_dependency_profiles.py` derives the pin from `deps/profiles.py` and adds three checks (the pins and one
+  budget in both workflows; the installer's refusal; the build constraint in both lock headers). 10,228 -> 10,235 collected,
+  +45 / -38 by node identity: 38 identities of `tests/unit/test_workflow_action_pins.py` carry the two workflows' line
+  numbers, which the edits moved.
+- Bytecode, measured with the sandbox's pip configuration disabled: the drift and train-test profiles installed by both pips
+  compile the same files except pip's own and one: `joblib/test/test_func_inspect_special_encoding.py`, declared
+  `# -*- coding: big5 -*-`, is not compiled under pip 26.3 (train-test: 21,263 compiled files under 26.3 and 21,218 under
+  26.1.2, the difference made of pip's own files and that one). pip 26.3 blocks imports inside its own process from file installation onward
+  (pip #13842), and its compile step skips a file whose decoding needs a blocked codec. The file is a test of joblib's own,
+  which nothing here imports; Python compiles it on first import if ever needed. No correctness effect.
+- Found and left for the workflow-hygiene change with the scheduled-at-head rule (decision D4 of evaluation ck):
+  `data_freshness.yml` and `teardown_abort_diagnostic.yml` still upgrade pip unpinned (`python -m pip install --upgrade pip`).
+  Changing the freshness workflow now would make the next merge verification compare scheduled runs of two different
+  workflow definitions, which is exactly the case D4 must rule on first.
+
 ## 2026-12-06 (documentation, tests) -- set cd revised before promotion: the tolerance rank's assumption, C1 the primary bounded-mean instrument
 
 Owner ruling 04a8a30e (on evaluation ci), sections 19 to 21: a statement that the binomial tolerance rank follows from finite

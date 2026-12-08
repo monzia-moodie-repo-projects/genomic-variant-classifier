@@ -11,13 +11,19 @@ on:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository_owner }}/genomic-variant-classifier
-  # Network resilience for every `pip install` in every job. A dropped connection
-  # mid-download from the Python Package Index (observed 2026-07-25, run 30178381817:
-  # IncompleteRead on the 23 MB nannyml wheel) failed the whole drift job with no
-  # retry. pip maps these env vars onto --retries and --timeout for EVERY invocation,
-  # so the resilience lives in ONE place rather than on a dozen install lines.
+  # Network resilience for every `pip install` in every job. pip maps these env vars onto --retries and --timeout for EVERY
+  # invocation, so the resilience lives in ONE place rather than on a dozen install lines.
+  #
+  # CORRECTED 2026-12-07 (CI-PIP-RESUME-BYPASS-1, ruling D3). PIP_RETRIES was set after run 30178381817 (2026-07-25: IncompleteRead
+  # on the 23 MB nannyml wheel) on the belief that it retries such a failure. It does not: connection retries act before a response
+  # body arrives, and pip 26.1.2 let a body cut short escape as a ProtocolError traceback without resuming -- measured in 20 fault
+  # scenarios against a local index, on Linux and on Windows, also with PIP_RETRIES=5 and PIP_DEFAULT_TIMEOUT=60 exactly as here.
+  # Run #1032 on main (2026-12-07) failed the same way on the 223,642,416-byte xgboost 2.1.4 wheel. pip 26.2 fixed it (#14079 and
+  # #14131); the toolchain record now pins pip 26.3, which conformed in all 20 scenarios. PIP_RESUME_RETRIES is the resumption
+  # budget, declared once in deps/profiles.py (RESUME_RETRIES); scripts/install_locked_profile.py refuses any other value.
   PIP_RETRIES: "5"
   PIP_DEFAULT_TIMEOUT: "60"
+  PIP_RESUME_RETRIES: "5"
 
 jobs:
   # ─────────────────────────────────────────────────────────────────────────
@@ -232,7 +238,7 @@ jobs:
       # coverage 7.17.0 on 2026-10-31 (pull request #56), while every validation on the owner's machine ran pytest 9.0.3.
       # requirements-dev.lock was never installed here (CI-INSTALLS-DEV-RANGES-1, corrected wording).
       #
-      # Now: a fresh environment OUTSIDE the checkout; pip 26.1.2 from the generator toolchain's hashed record; the lock
+      # Now: a fresh environment OUTSIDE the checkout; pip 26.3 (26.1.2 until 2026-12-07) from the generator toolchain's hashed record; the lock
       # with --require-hashes --no-deps (every artifact's bytes checked, nothing resolved); the project editable without
       # dependencies or build isolation (setuptools comes from the lock); then the proof that the result IS the lock
       # (inventory, dependency closure, target, pip check). The same lock serves Python 3.11 and 3.12: two independent

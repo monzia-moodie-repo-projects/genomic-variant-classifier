@@ -31,8 +31,14 @@ from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
 
-PIP = ("pip", "26.1.2")
+PIP = ("pip", "26.3")
 PROJECT = ("genomic-variant-classifier", "0.1.0")
+# CI-PIP-RESUME-BYPASS-1 (ruling D3, 2026-12-07): how many times pip resumes or restarts a download whose body was cut short. pip
+# 26.1.2 never resumed a truncated body (a ProtocolError escaped as a traceback, measured in 20 fault scenarios on Linux and on
+# Windows; CI run #1032 on main lost the xgboost 2.1.4 wheel that way), whatever PIP_RETRIES said: connection retries are a
+# different mechanism. pip 26.2 and later resume it. The value is declared here, not left to pip's default, so a change of default
+# cannot change the installer silently; the installer refuses a caller whose PIP_RESUME_RETRIES differs.
+RESUME_RETRIES = 5
 TOOLCHAIN_SOURCE, TOOLCHAIN_LOCK = "requirements-generator-toolchain.in", "requirements-generator-toolchain.txt"
 
 _LINUX = {"implementation_name": "cpython", "os_name": "posix", "platform_machine": "x86_64", "platform_release": "6.18.44-fc-v185",
