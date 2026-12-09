@@ -1,3 +1,37 @@
+## 2026-12-09 (documentation) -- set cq: the research portfolio reconciled, documentation only (ADR-0006)
+
+Owner rulings e3f4c3ef (quantitative inference), 975b371e (four parts: D1 to D18, S01 to S24, G0 to G5 and X01 to X16,
+Thresholds I to III), dda67483 (P01 to P26, R01 to R40) and b08e4996 (CO-01 to CO-23), audited in evaluations cm, cn, co and
+cp. Ruling b08e4996 (part 1, sections 27 to 29; part 2, section 25) approved this reconciliation and its conditions. No code,
+model, feature, source, admission or deployment change; no test added or removed; scientific fitting stays closed.
+
+- `docs/architecture/decisions/ADR-0006-research-portfolio-and-decision-succession.md` (new; normative; domains
+  scientific_policy and project_state): the portfolio describes and never authorizes, and its state is derived from the
+  owning authorities; the locations; the typed identifier grammar (`PRG-`, `WP-`, `CAP-`, `INST-`, `QUESTION-`, `HYP-`,
+  `EST-`, `GATE-`, `DEC-`, `CL-`, `STUDY-`), never retroactive and never encoding mutable properties; contextual aliases
+  `resolve(source context, identifier)`; clause-level decision succession with permanent withdrawal and explicit
+  reinstatement (CO-01), compare-and-set heads and scoped typed relations; one gate system; four state dimensions with
+  readiness derived as R = Q and A and D and P; the documentation-only boundary. Index row in the decision records README.
+- `docs/research/PORTFOLIO.md` (new; descriptive): the ten programs with their adopted activity and activation gate;
+  historical program and package aliases, each with its basis (ruled, correspondence, proposed); `GATE-I` to `GATE-III`
+  transcribed from the ruling; all 49 obligations of the retired gates G0 to G5 with two dispositions each (20 mapped, 16
+  retained, 10 strengthened, 3 superseded, none withdrawn), every line citation checked against the ruling text; five
+  obligations of G2 (fit authorization, shortcut analysis, statistical interpretation, historical reproducibility,
+  operational reliability) carried into `GATE-I`, whose own table omits them although G2 corresponds to Threshold I;
+  thirteen capabilities with their dependencies and the record that holds each one's state; `WP-QUANTITATIVE-00` to `-07`
+  with all four successive scope statements; `STUDY-ASTHMA-001` with the CO-23 completion criteria.
+- `docs/research/DECISION_PROJECTION.md` (new; descriptive): the manifest fields ADR-0001 requires for the four ruling
+  files (SHA-256, bytes, newlines, line ending, final newline), measured on the received bytes; 30 readings of identifiers
+  that mean different things in different contexts, each with its context; 180 adopted decisions in eight series, titles copied from the rulings, each with
+  its class, relations (explicit or semantic) and effective state (D5 superseded by S01; X03 superseded by the single gate
+  system; P09 and R38 satisfied by set tc's merge); evaluation cp's five refinements recorded as proposals.
+- `docs/ROADMAP.md` v26: set tc recorded as merged (pull request #99) with its three post-merge records and the owner's
+  pip-tools 7.7.0 decision; a present-state block per program in section 5; ROADMAP-DOCX-STALE-1 registered
+  (`docs/ROADMAP.docx` still renders version 2 of 2026-06-09); the set bj and set ax entries of section 10 returned to date
+  order. 84,860 -> 88,950 bytes of the 120,000-byte bound, which is not raised.
+- Measured while reconciling: the repository already uses `GATE-1` (the 2026-08-08 work unit, 48 occurrences), one glyph
+  from `GATE-I`; `docs/hypotheses/` holds engineering hypotheses named `HYP_`, a namespace separate from `HYP-`.
+
 ## 2026-12-07 (dependencies, workflows, tests) -- set tc: the generator toolchain moves to pip 26.3 and pip-tools 7.7.0 (CI-PIP-RESUME-BYPASS-1)
 
 Ruling D3 of evaluation ck. Continuous integration run #1032 on main failed when a download of the 223,642,416-byte xgboost 2.1.4
