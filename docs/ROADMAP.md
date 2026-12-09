@@ -1,6 +1,6 @@
 # GenAssoc / genomic-variant-classifier - Living Roadmap
 
-**Version: 2026-12-07 (v25: set tc -- the generator toolchain moves to pip 26.3, which resumes a cut-short download)  |  Owner: Monzia Moodie**
+**Version: 2026-12-09 (v26: set cq -- the research portfolio reconciled: programs, gates and decisions recorded, documentation only)  |  Owner: Monzia Moodie**
 
 Repo: github.com/monzia-moodie-repo-projects/genomic-variant-classifier
 
@@ -149,7 +149,7 @@ mixed, unfiltered, ClinVar-ascertained extract; strict admission does not certif
 | Set ay -- source monitor (owner rulings of 2026-12-01, decision file 4354bec0): gnomAD (Genome Aggregation Database) 4.1.2 approved as the RELEASE-MONITORING BASELINE only (successor record `docs/approvals/APPROVAL_2026-12-01_gnomad-4.1.2.json`, supersedes the 4.1.1 record); `release/lr/` recognised exactly as the separately versioned gnomAD long-read product (interpretation semantics v2) | MERGED AND VERIFIED via pull request #92 at `4f8030a9`, tree `7602b6bf`. Source run 46796999731/1 produced a complete, reconciled observation with zero review items; verifier run 46797035982/1 published and acknowledged the decision on #27 (comment 7333120067). The two ay findings are resolved for that observation. Issue #27 remains open as the deployment-pinned decision register (the closure instruction of the 2026-12-01 record is superseded by `docs/measurements/DECISION_2026-12-02_issue-27-decision-register.md`). Issues #21 and #22 track qualification and adoption; production stays on v4.1 |
 | Set bj -- the source-monitor decision register (owner decision of 2026-12-02 on issue #27, file 9480b75a): #27 retitled, its standing notice and the label's reserved description set by the owner-run block RT; the set-ay replay record (`records/verification/source-monitor-transitions/`, typed owner `repository_records/monitor_transition.py`: publication and observation replay established, scientific exposure not; both findings attributed to the policy amendment on byte-identical captures); C2 maintenance: one normalized decision renders the whole comment, a classification line, the specific refusal code in the delivery outcome, history replayed under the renderer that published it | MERGED AND VERIFIED via pull request #93 at `c403615d`, tree `dde66c60`; the after-merge verification, the branch deletion and the cleanup passed on the owner's machine 2026-12-02 |
 | Set cd -- scientific interpretation and uncertainty authorities (owner rulings 8c4fbb16, b90a0592, 0f7f6db1 and 9e4b64f3, 2026-12-06): the claims authority's upstream independence rule bound to one sealed contract and one canonical document (CLAIMS-INDEPENDENCE-ORDER-1); open defects registered with executable witnesses (`docs/census/REGISTERED_DEFECTS_cd.json`, twelve); one conformal rank authority (`conformal/rank_policy.py`; CONFORMAL-RANK-NUMERIC-POLICY-1); grouped conformal as assignment regions (GROUPED-CONFORMAL-BOUNDARY-1); the probability simplex, randomization and calibration-score boundaries; APS tie policies as separately identified instruments (stable-v1 the default, strict-v1 a comparator, block-v1 a candidate) with tie-aware RAPS ranks (CONFORMAL-APS-TIE-ORDER-1); transactional conformal fits; RISK-DENOMINATOR-UNBOUND-1 reopened and completed (immutable risk evidence); group-aware calibration (`conformal/group_calibration.py`: HCP, random member, maximum, fraction, two class targets; CONFORMAL-CALIBRATION-UNIT-MISMATCH-1 repaired; immutable, verified calibration publication); METHODS.md sections 1.3 and 4; the statistical inference policy (`docs/standards/STATISTICAL_INFERENCE_POLICY.md`) | MERGED 2026-12-07 (pull request #97, merge commit e16abed3 after the owner's validation; merge verification `GVC_delivery_cd_merge_verified_20261207T124431Z.json`, branch deleted `GVC_branches_deleted_20261207T170431Z.json`, workspaces removed `GVC_cleanup_20261207T171254Z.json`) |
-| Set tc -- generator toolchain pip 26.3 with pip-tools 7.7.0 (ruling D3 of evaluation ck, CI-PIP-RESUME-BYPASS-1): pip 26.1.2 crashed on a cut-short download instead of resuming (CI run #1032; 20 fault scenarios measured on Linux and Windows, 7 conforming; pip 26.3, 20); the toolchain record regenerated and reproduced from its own installation; one resumption budget (`deps/profiles.py` RESUME_RETRIES, enforced by the installer and both workflows); the train-test lock command pins the build backend of source-only distributions during generation (--build-constraint; bodies unchanged); `tests/unit/test_pip_download_resumption.py` tests the installed pip against a local index | BUILT 2026-12-07 (branch `repairs/toolchain-pip-resume-20261207`); Windows qualification W1 passed twice; awaiting the owner's validation and pull request |
+| Set tc -- generator toolchain pip 26.3 with pip-tools 7.7.0 (ruling D3 of evaluation ck, CI-PIP-RESUME-BYPASS-1): pip 26.1.2 crashed on a cut-short download instead of resuming (CI run #1032; 20 fault scenarios measured on Linux and Windows, 7 conforming; pip 26.3, 20); the toolchain record regenerated and reproduced from its own installation; one resumption budget (`deps/profiles.py` RESUME_RETRIES, enforced by the installer and both workflows); the train-test lock command pins the build backend of source-only distributions during generation (--build-constraint; bodies unchanged); `tests/unit/test_pip_download_resumption.py` tests the installed pip against a local index | MERGED 2026-12-08 (pull request #99, merge commit bf7b3c2b after the owner's validation; merge verification `GVC_delivery_tc_merge_verified_20261208T224128Z.json`, branch deleted `GVC_branches_deleted_20261208T232933Z.json`, workspaces removed `GVC_cleanup_20261208T233205Z.json`); the owner's `.venv312` aligned to pip-tools 7.7.0 (`GVC_venv312_piptools_20261208T235804Z.json`; owner decision of 2026-12-08: keep 7.7.0) |
 | Shortcut and ascertainment audit (annotation-availability-only negative control; length, family and curation matching beside the declared estimand) | AFTER 1D-1d (needs canonical identities) |
 | Family-level coverage claims on real predictions | AFTER 1D-1d and a qualified protein-family manifest; synthetic qualification only until then |
 
@@ -169,6 +169,26 @@ binding licenses exact replay only (`BINDING_SCOPE`; general inference on a new 
 **Standing preconditions for any run** (unchanged): zero known defects before launch, an all-models smoke test with no skip
 flags, a freshly generated preflight, and the wall-clock estimate stated and accepted before any command expected to exceed
 fifteen minutes.
+
+**Research portfolio (owner rulings e3f4c3ef, 975b371e, dda67483 and b08e4996; ADR-0006).** The definitions live in
+`docs/research/PORTFOLIO.md` (programs, capabilities and dependencies, gates `GATE-I` to `GATE-III` with every obligation
+of the retired gates G0 to G5 dispositioned, the quantitative work packages, the first asthma study's criteria) and the
+decisions in `docs/research/DECISION_PROJECTION.md` (every adopted decision with its contextual identity, succession
+relations and effective state). Both are descriptive: a portfolio entry authorizes no fit, source, artifact or claim.
+Present state:
+
+| Program | State |
+|---|---|
+| `PRG-FOUNDATIONS` | active: the critical path above (1D-1c, then 1D-1d, then 1D-2) |
+| `PRG-VARIANT` | active under the refusals above (no scientific training is reachable) |
+| `PRG-QUANTITATIVE` | adopted (Q-R01 to Q-R24); no work package started. `WP-QUANTITATIVE-00` (mathematical reference qualification) proceeds in parallel with the statistical qualification unit and the calibration authority repair; Q1 waits for stable interfaces |
+| `PRG-DISEASE` | `STUDY-ASTHMA-001`, a bounded parallel lane (CO-14, CO-23): no analysis contract sealed and no comparison run (section 1); next, source acquisition (accession GCST90085447's identity, the FinnGen Data Freeze 13 endpoint) and reference adjudication, independent of classifier development |
+| `PRG-CAUSAL`, `PRG-MULTIMODAL`, `PRG-PERTURBATIONAL`, `PRG-SPATIAL`, `PRG-TRANSLATIONAL`, `PRG-PROSPECTIVE` | preparatory research only; nothing in the repository |
+
+No gate is reached. `GATE-I` (1D-2 + Q0 + Q1 + applicable Q2) has fifteen obligations, none yet met; the portfolio's
+capability table names where each capability's state is recorded. Set cq (this reconciliation: ADR-0006, the two portfolio
+documents, this section) is BUILT 2026-12-09 on branch `docs/portfolio-reconciliation-20261209`, awaiting the owner's
+validation and pull request.
 
 # 6. Open register
 
@@ -349,6 +369,11 @@ ScienceClaw ledger); every state write is one locked
   `['a','b\nc']` (equal row count) share a digest, as do `[]` and `['']`; empty and duplicate keys are not refused. Possible
   effect: two different row orders bound to one identity. Historical impact: untraced. Both repairs belong to one
   representation-identity contract (length-framed keys, refused empty, control-character and duplicate keys).
+- **Registered 2026-12-09 (set cq; measured at `bf7b3c2b`).** ROADMAP-DOCX-STALE-1: `docs/ROADMAP.docx` renders this
+  roadmap's version 2 of 2026-06-09 and has not been regenerated since; a derived presentation that disagrees with its
+  source (ADR-0001). The owner decides whether it is regenerated by `scripts/make_roadmap_docx.py` with every roadmap
+  change or retired. Only historical installer scripts write it and `scripts/audit_docs_state.ps1` reports its presence;
+  no test, workflow or library module reads it.
 - **Scheduled.** The legacy-roadmap carry-forward audit: 47 of the 55 item identifiers in the first archive were not
   mentioned in the roadmap when measured on 2026-09-28; absence is not resolution.
 
@@ -511,6 +536,33 @@ ScienceClaw ledger); every state write is one locked
   reader guide `docs/measurements/MEASUREMENT_2026-11-30_run15-shadow-evidence-family-reader-guide.md`. Revision 3's
   verifier, run under revision 4's release checks, accepts exactly the two counterexamples its failure record lists.
   9,737 -> 9,800 collected (+63 / -0).
+- **2026-11-30 -- set ax opened: the evaluation-interface defect register (owner rulings 410b9765 and 3bebb5f6).** 19 defects in
+  risk control (the pointwise `controls` mask, a non-finite grid or tolerance, a caller-supplied denominator, graded losses
+  bounded as binary events, probabilities read as set membership, an impossible abstention, the Hoeffding-Bentkus inversion's
+  documentation, a monotonicity gate that refuses a valid fixed-sequence certificate), the analysis contract (independence as
+  a boolean authority; undeclared, conflicting and duplicate relationships), calibration (an AUROC (area under the receiver operating
+  characteristic curve) gate standing in for alignment, score-domain coercion, an undeclared split purpose) and the conformal estimators (fallback provenance, strata
+  truncation, the class universe, a NaN probability), each with an executable witness. 9,800 -> 9,823 collected (+23 / -0).
+  Commit 2 repairs the eight risk-control defects: `control_risk` certifies the frozen grid's suffix from typed evidence per
+  grid point (`BinaryEvents` from `positive_class_events`, whose trials are the eligible observations; `BoundedLosses` from
+  `bounded_unit_losses`), Clopper-Pearson takes integer events only, the report (schema gvc.risk-control/2) carries
+  `pointwise_pass` and `certified_mask` (no `controls`), the grid's digest and reference, the bound's version and the declared
+  unit, and records empirical-risk and upper-bound increases instead of refusing them. 9,823 -> 9,842 (+32 / -13).
+  Commit 3 repairs the four contract defects: the analysis contract (schema version 2) records each relationship once, between
+  declared inputs, with one or more sources, and refuses undeclared parties, duplicates and contradictions; the
+  `independence_claimed` boolean is retired, and `claims.upstream_independence_rule` requires every pair among the claim's
+  parties. 9,842 -> 9,850 (+16 / -8).
+  Commit 4 repairs the four estimator defects: probability matrices must be finite and real, labels class indices on the fitted
+  axis, prediction matrices the fitted width and strata one per row; Mondrian records `threshold_provenance_` for every class of
+  the axis (absent classes included) under a declared `small_group_rule` ('pooled_fallback', historical, or 'classwise', the
+  finite-sample within-group rank with conservative inclusion), and counts unseen strata at prediction. 9,850 -> 9,861 (+17 / -6).
+  Commit 5 repairs the three calibration defects, the last: `calibrate_completed_run` consumes the bound selected score and
+  label directly, takes the gene from the writer's own annotation or a join by source observation with an exact universe,
+  records AUROC descriptively (a correctly bound constant predictor is calibrated, AUROC 0.5) and the digest of every
+  calibrated observation, and requires a declared split role and purpose (historical replay, method development on the
+  validation split, or a final held-out claim with an unexposed exposure record); an unbound file is refused at the
+  scientific entry and only inspected forensically, as a separate type written to separate files that the scientific writer
+  and reader refuse; the report carries each class's threshold source, kind and rank. 9,861 -> 9,876 (+21 / -6).
 - **2026-12-01 -- set ay: the gnomAD 4.1.2 monitoring baseline and the release/lr/ namespace (owner rulings of 2026-12-01).** The
   source monitor had been red on every scheduled run since 2026-09-27 for two review items: `release/4.1.2/` (newer than the
   approved 4.1.1) and the unsupported name `release/lr/`. The owner approved 4.1.2 as the monitoring baseline only (a
@@ -542,6 +594,18 @@ ScienceClaw ledger); every state write is one locked
   file names a sandbox path; the CI-shaped rehearsal now runs with the sandbox hidden. 9,964 -> 9,965 collected (+1 / -0).
   MERGED AND VERIFIED via pull request #94 at `6641882d`, tree `81d0212b`; the after-merge verification (record `06d9bf25`),
   the branch deletion (`e2b677e2`) and the cleanup (`85a6ba1a`) passed on the owner's machine 2026-12-03.
+- **2026-12-02 -- set bj: issue #27 the decision register, the set-ay replay record, C2 maintenance (owner decision of
+  2026-12-02, file 9480b75a).** The 2026-12-01 instruction to close #27 after a clean run missed that the publisher's destination
+  check requires #27 open; the owner kept #27 as the register (retitled, a standing notice, the label reserved; owner-run block
+  RT) and superseded the instruction in a dated correction. The set-ay transition is preserved as a replay record: the receipt
+  renders byte for byte to the acknowledged comment; the 2026-11-30 and 2026-12-02 captures are byte-identical, and replaying
+  both under the predecessor and successor policies attributes the two cleared findings entirely to the policy amendment
+  (baseline 4.1.1 -> 4.1.2 clears the 4.1.2 witness; semantics v2 clears release/lr/). C2 maintenance: a permutation of the same
+  reviews rendered different bodies and blocked acknowledgment recovery (comments.modified_ack), latent today but reachable
+  with a second target; the comment now renders from one normalized decision and names its classification, the delivery outcome
+  records the specific refusal code, and historical comments replay under the renderer that published them
+  (`tests/unit/_c2_render_v1.py`; the qualification-record test had compared them with the current renderer).
+  9,893 -> 9,941 collected (+48 / -0).
 - **2026-12-03 to 2026-12-04 -- the December acquisition and the T1 anchor (owner rulings 49f93bc6, 378f3a41, b032a7e2,
   41855e2c, 1ce92909 and the placement ruling b007a8f3 of 2026-12-04).** The census record above merged and verified (pull
   request #94). The selected object of T0 was acquired once: `variant_summary_2026-12.txt.gz` from the official NCBI URL,
@@ -649,42 +713,15 @@ ScienceClaw ledger); every state write is one locked
   (bodies unchanged); pip 26.3 leaves one big5-encoded joblib test file uncompiled (no correctness effect). No model,
   feature, source, admission or deployment changes; no score read. 10,228 -> 10,235 collected (+45 / -38 by node identity:
   seven new tests; 38 workflow-pin identities carry `ci.yml` and `drift_monitor.yml` line numbers, which the edits moved).
-- **2026-12-02 -- set bj: issue #27 the decision register, the set-ay replay record, C2 maintenance (owner decision of
-  2026-12-02, file 9480b75a).** The 2026-12-01 instruction to close #27 after a clean run missed that the publisher's destination
-  check requires #27 open; the owner kept #27 as the register (retitled, a standing notice, the label reserved; owner-run block
-  RT) and superseded the instruction in a dated correction. The set-ay transition is preserved as a replay record: the receipt
-  renders byte for byte to the acknowledged comment; the 2026-11-30 and 2026-12-02 captures are byte-identical, and replaying
-  both under the predecessor and successor policies attributes the two cleared findings entirely to the policy amendment
-  (baseline 4.1.1 -> 4.1.2 clears the 4.1.2 witness; semantics v2 clears release/lr/). C2 maintenance: a permutation of the same
-  reviews rendered different bodies and blocked acknowledgment recovery (comments.modified_ack), latent today but reachable
-  with a second target; the comment now renders from one normalized decision and names its classification, the delivery outcome
-  records the specific refusal code, and historical comments replay under the renderer that published them
-  (`tests/unit/_c2_render_v1.py`; the qualification-record test had compared them with the current renderer).
-  9,893 -> 9,941 collected (+48 / -0).
-- **2026-11-30 -- set ax opened: the evaluation-interface defect register (owner rulings 410b9765 and 3bebb5f6).** 19 defects in
-  risk control (the pointwise `controls` mask, a non-finite grid or tolerance, a caller-supplied denominator, graded losses
-  bounded as binary events, probabilities read as set membership, an impossible abstention, the Hoeffding-Bentkus inversion's
-  documentation, a monotonicity gate that refuses a valid fixed-sequence certificate), the analysis contract (independence as
-  a boolean authority; undeclared, conflicting and duplicate relationships), calibration (an AUROC (area under the receiver operating
-  characteristic curve) gate standing in for alignment, score-domain coercion, an undeclared split purpose) and the conformal estimators (fallback provenance, strata
-  truncation, the class universe, a NaN probability), each with an executable witness. 9,800 -> 9,823 collected (+23 / -0).
-  Commit 2 repairs the eight risk-control defects: `control_risk` certifies the frozen grid's suffix from typed evidence per
-  grid point (`BinaryEvents` from `positive_class_events`, whose trials are the eligible observations; `BoundedLosses` from
-  `bounded_unit_losses`), Clopper-Pearson takes integer events only, the report (schema gvc.risk-control/2) carries
-  `pointwise_pass` and `certified_mask` (no `controls`), the grid's digest and reference, the bound's version and the declared
-  unit, and records empirical-risk and upper-bound increases instead of refusing them. 9,823 -> 9,842 (+32 / -13).
-  Commit 3 repairs the four contract defects: the analysis contract (schema version 2) records each relationship once, between
-  declared inputs, with one or more sources, and refuses undeclared parties, duplicates and contradictions; the
-  `independence_claimed` boolean is retired, and `claims.upstream_independence_rule` requires every pair among the claim's
-  parties. 9,842 -> 9,850 (+16 / -8).
-  Commit 4 repairs the four estimator defects: probability matrices must be finite and real, labels class indices on the fitted
-  axis, prediction matrices the fitted width and strata one per row; Mondrian records `threshold_provenance_` for every class of
-  the axis (absent classes included) under a declared `small_group_rule` ('pooled_fallback', historical, or 'classwise', the
-  finite-sample within-group rank with conservative inclusion), and counts unseen strata at prediction. 9,850 -> 9,861 (+17 / -6).
-  Commit 5 repairs the three calibration defects, the last: `calibrate_completed_run` consumes the bound selected score and
-  label directly, takes the gene from the writer's own annotation or a join by source observation with an exact universe,
-  records AUROC descriptively (a correctly bound constant predictor is calibrated, AUROC 0.5) and the digest of every
-  calibrated observation, and requires a declared split role and purpose (historical replay, method development on the
-  validation split, or a final held-out claim with an unexposed exposure record); an unbound file is refused at the
-  scientific entry and only inspected forensically, as a separate type written to separate files that the scientific writer
-  and reader refuse; the report carries each class's threshold source, kind and rank. 9,861 -> 9,876 (+21 / -6).
+- **2026-12-09 -- set cq: the research portfolio reconciled, documentation only (owner rulings e3f4c3ef, 975b371e,
+  dda67483 and b08e4996; evaluations cm to cp).** ADR-0006 records the architecture: the portfolio describes and never
+  authorizes; typed identifiers with contextual aliases resolved by source context; clause-level decision succession with
+  permanent withdrawal (CO-01); one gate system, Thresholds I to III as `GATE-I` to `GATE-III`, with all 49 obligations
+  of the retired gates G0 to G5 dispositioned (20 mapped, 16 retained, 10 strengthened, 3 superseded, none withdrawn;
+  five G2 obligations carried into `GATE-I`, whose own table omits them); four state dimensions with derived readiness.
+  `docs/research/PORTFOLIO.md` defines the ten programs, thirteen capabilities, the gates, the quantitative work packages
+  `WP-QUANTITATIVE-00` to `-07` and `STUDY-ASTHMA-001`; `docs/research/DECISION_PROJECTION.md` projects 180 adopted
+  decisions in eight series (and evaluation cp's five proposals) with their relations and effective state. Section 5
+  states each program's present activity; set tc recorded as merged; ROADMAP-DOCX-STALE-1 registered; the set bj and set ax
+  entries of this section returned to date order. No code, model, feature, source, admission or deployment change.
+  10,235 collected (unchanged).
