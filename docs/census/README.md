@@ -270,3 +270,14 @@ The register is cross-domain (agent layer, monitoring, conformal, population, ev
 own schema; `affects` uses the same `path::qualified name` grammar, plus `path::<module>` for code that runs at module scope.
 An integrity test refuses an identifier that another register already uses. The remaining repairs belong to later sets (the
 agent layer and freshness to set ce), each removing its witness and registration and adding the inverted test.
+
+## Set cr: a registered defect with a witness (owner ruling 8be995f2, CQ-10, 2026-12-09)
+
+`REGISTERED_DEFECTS_cr.json` (schema `gvc.registered-defects/1`) registers 1 open defect with an executable witness in
+`tests/unit/test_registered_defect_witnesses_cr.py` that passes while the defect exists: the reference-evaluator boundary
+releases any dictionary its endpoint callback returns as "evaluated" -- an endpoint at another nomination budget, an
+impossible recovery count -- and never compares the run intent's contract, environment and implementation identities
+with a sealed contract, the observed environment or the running checkout (EVALUATION-ENDPOINT-CONTRACT-BINDING-1). The
+repair, before the first asthma benchmark result is released, binds the endpoint by the symbol-closure digest of
+`inference/endpoints.py::recovery_contrast` (evaluation cr, CR-3), removes the witness and the registration and adds the
+inverted test. An integrity test refuses an identifier another register already uses.

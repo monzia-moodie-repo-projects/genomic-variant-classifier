@@ -31,9 +31,9 @@ if (Test-Path "docs\sessions") {
     Get-ChildItem "docs\sessions" -Filter *.md | Sort-Object Name | ForEach-Object { $_.Name }
 } else { "MISSING: docs\sessions" }
 
-Hdr "(4) docx regen tool + current ROADMAP.docx"
-if (Test-Path "scripts\make_roadmap_docx.py") { "scripts\make_roadmap_docx.py: PRESENT" } else { "scripts\make_roadmap_docx.py: MISSING" }
-if (Test-Path "docs\ROADMAP.docx") { "docs\ROADMAP.docx: PRESENT ($((Get-Item 'docs\ROADMAP.docx').Length) bytes)" } else { "docs\ROADMAP.docx: MISSING" }
+Hdr "(4) the on-demand Word export (docs\ROADMAP.docx retired 2026-12-09, owner ruling 8be995f2, CQ-04)"
+if (Test-Path "scripts\make_roadmap_docx.py") { "scripts\make_roadmap_docx.py: PRESENT (writes only outside the repository: --output is required)" } else { "scripts\make_roadmap_docx.py: MISSING" }
+if (Test-Path "docs\ROADMAP.docx") { "docs\ROADMAP.docx: PRESENT -- UNEXPECTED: it was retired; docs\ROADMAP.md is the only roadmap" } else { "docs\ROADMAP.docx: absent, as expected (retired)" }
 
 Hdr "(5) untracked helper scripts still in the tree (for-the-record decision)"
 git status --short | Select-String "^\?\?"

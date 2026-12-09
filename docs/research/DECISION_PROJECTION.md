@@ -4,7 +4,7 @@
 **Authority:** descriptive
 **Domains:** project_state
 **Date:** 2026-12-09
-**Measured at commit:** bf7b3c2b
+**Measured at commit:** 2b312325
 **Governed by:** `docs/architecture/decisions/ADR-0006-research-portfolio-and-decision-succession.md`
 
 This document projects the adopted portfolio decisions into one place: which decision documents exist, what each
@@ -24,12 +24,16 @@ Conventions (ADR-0006, sections 4 and 5):
   preceding P01 to P26 rulings" (dda67483, part 2, section 41); their item-level pairings below are semantic.
 - Effective state: active; active, as refined; superseded by a named decision; satisfied (an instruction carried out);
   proposed (not yet ruled). No decision in these rulings has been withdrawn.
+- Refinements an evaluation adopts under the owner's standing instruction (to proceed with the superior option) are
+  recorded with that basis and stay open to the owner's revision: evaluation cr's CR-1 to CR-7 (section 12).
 
 ## 1. Decision documents
 
 The manifest fields ADR-0001 (lines 161 to 165) requires, measured on the received bytes. The bytes are not in the
-repository: ADR-0001's preservation manifest remains unimplemented (ADR-0005). Each ruling is named by the
-eight-character prefix of its attachment identifier, which is not a digest.
+repository: ADR-0001's preservation manifest remains unimplemented (ADR-0005); ADR-0007, section 3, sets the
+preservation, with restricted custody for bytes that carry link-tracking parameters or drafting-environment links
+(the owner's decision of 2026-12-09). Each ruling is named by the eight-character prefix of its attachment
+identifier, which is not a digest.
 
 | Ruling | Received as | Received | Audited in | SHA-256 | Bytes | Newlines | Line ending | Final newline |
 |---|---|---|---|---|---:|---:|---|---|
@@ -37,12 +41,15 @@ eight-character prefix of its attachment identifier, which is not a digest.
 | 975b371e | `decision.txt` | 2026-12-07 | evaluation cn | `3a8b5ccbde543d52bc802d3e5dad4e592d722c81fde8a3e447bcdcaaec900bf6` | 235,843 | 3,782 | CRLF | yes |
 | dda67483 | `decision.txt` | 2026-12-08 | evaluation co | `e3cf235b5ccab13d610428a039fe681edfb1b4af91559926b642394eb1338f8c` | 147,580 | 3,743 | CRLF | no |
 | b08e4996 | `decision.txt` | 2026-12-08 | evaluation cp | `e4b3cbf260e0fb581f00453cc6266d9907fcacb1a12802040ef573fee15287ee` | 123,205 | 2,480 | CRLF | no |
+| 8be995f2 | `decision.txt` | 2026-12-09 | evaluation cr | `8be995f2b012062b8b8c48dd8763b3b68300c5111576e597435fd1c5f0457fef` | 88,887 | 2,046 | CRLF | yes |
 
 Succession among the documents: 975b371e part A is the "successor ruling to Q-R01 to Q-R24" and preserves all 24;
 part B adds S01 to S24 "without creating a competing decision system"; dda67483 part 1 answers evaluation cn's
 questions on 975b371e, and part 2 retains its 26 decisions "subject to the refinements and replacements below";
 b08e4996 part 1 adopts evaluation co's refinements RF1 to RF8 and adds CO-01 to CO-16, and part 2 keeps them operative
-and adds CO-17 to CO-23.
+and adds CO-17 to CO-23; 8be995f2 part 1 rules evaluation cp's CP-1 to CP-5 and adds CQ-01 to CQ-09 ("Preserve CO-01 to
+CO-23 except where these refinements explicitly restrict, replace, or close an obligation"), and part 2 retains them
+and adds CQ-10 to CQ-17.
 
 ## 2. Identifiers with more than one meaning
 
@@ -73,8 +80,10 @@ Resolved by `resolve(source context, identifier)`; an unqualified use is refused
 | `P01` to `P26` | dda67483, part 1, section 33 | portfolio decisions ("temporary references", not permanent identifiers) |
 | `Q1` | e3f4c3ef, section 32 | quantitative package Q1, `WP-QUANTITATIVE-01` |
 | `Q1` | b08e4996, part 1, Part III | evaluation co's question 1, answered by CO-01 |
+| `Q1`, `Q2` | evaluation cr, section 7 | the owner's answers of 2026-12-09: restricted custody (option b); a fifth ruling preserved |
 | `R0` | study GVC-AM-NSR-TRANSFER-2612 | the result lock R0 |
 | `R1` to `R3` | evaluation cm, section 1 | refinements R1 to R3 (later decided as D1 to D3) |
+| `R1` to `R7` | evaluation cr, section 4 | refinements R1 to R7, recorded here as CR-1 to CR-7 |
 | `R0` to `R7` | 975b371e, part C, section 16 | proposed representation packages |
 | `R01` to `R40` | dda67483, part 2, section 41 | successor portfolio decisions ("temporary references") |
 | `S01` to `S24` | 975b371e, part B, section 28 | amendments to D1 to D18 |
@@ -295,12 +304,12 @@ criteria themselves are in `docs/research/PORTFOLIO.md`, section 3.
 | Id | Decision | Class | Relations | Effective state |
 |---|---|---|---|---|
 | CO-01 | Permanent withdrawal; explicit reinstatement through a new revision | new decision | modifies RF7; refines R06; ADR-0006, section 5 | active |
-| CO-02 | Bind the joint-rank certificate to its common scalar conformity axis | restriction | of D1, P10, R16 and RF1 | active |
+| CO-02 | Bind the joint-rank certificate to its common scalar conformity axis | restriction | of D1, P10, R16 and RF1; refined by CP-1 (8be995f2, CQ-03) and CR-1 | active |
 | CO-03 | Qualify arithmetic-mean e-value closed testing | new decision | extends R25 and RF2 | active |
-| CO-04 | Qualify exact AM-GM running-mean envelopes; box-constrained envelopes as stronger research | refinement | of R27 and RF3, within the scope of D4b | active |
+| CO-04 | Qualify exact AM-GM running-mean envelopes; box-constrained envelopes as stronger research | refinement | of R27 and RF3, within the scope of D4b; its open box-constrained question closed by CP-5 (8be995f2, CQ-03) | active |
 | CO-05 | Extend exact alpha arithmetic with family-level allocation governance | refinement | extends D6 | active |
 | CO-06 | Consolidate calibration integrity repairs around one authoritative representation | implementation requirement | the calibration authority repair | active |
-| CO-07 | Investigate and qualify inherited pip configuration and exclusive installation boundaries | implementation requirement | the installer's environment boundary (the workflow-hygiene delivery) | active |
+| CO-07 | Investigate and qualify inherited pip configuration and exclusive installation boundaries | implementation requirement | the installer's environment boundary (the workflow-hygiene delivery); refined by CP-2 (8be995f2, CQ-03) and CR-4 | active |
 | CO-08 | Separate pre-fit scientific authorization from actual fitted-artifact certification | refinement | of the readiness gates; `GATE-I` fit authorization | active |
 | CO-09 | Separate provenance, dependence, and mechanistic graph semantics | refinement | of R12 and RF5 | active |
 | CO-10 | Expand exposure governance from chronology to qualified information flow | refinement | of R34 and RF6 | active |
@@ -315,23 +324,69 @@ criteria themselves are in `docs/research/PORTFOLIO.md`, section 3.
 
 | Id | Decision | Integration priority | Class | Relations | Effective state |
 |---|---|---|---|---|---|
-| CO-17 | Bind every genome-wide confirmation to the complete sealed hypothesis family | Before the asthma confirmation analysis | implementation requirement | `STUDY-ASTHMA-001`; the analysis contract and the confirmation authority | active |
-| CO-18 | Introduce resource-bounded p-value transport and certified Holm inversion over numerical enclosures | Statistical qualification | new decision | refined by CP-3 (proposed) | active |
-| CO-19 | Qualify adaptive, unequal-probability, model-assisted finite-population confidence sequences | Statistical research; subsequent assay pilot | new decision | refined by CP-4 (proposed) | active |
+| CO-17 | Bind every genome-wide confirmation to the complete sealed hypothesis family | Before the asthma confirmation analysis | implementation requirement | `STUDY-ASTHMA-001`; the analysis contract and the confirmation authority; extended by CQ-10 and CR-3 | active |
+| CO-18 | Introduce resource-bounded p-value transport and certified Holm inversion over numerical enclosures | Statistical qualification | new decision | refined by CP-3 (8be995f2, CQ-03) and CQ-16 | active |
+| CO-19 | Qualify adaptive, unequal-probability, model-assisted finite-population confidence sequences | Statistical research; subsequent assay pilot | new decision | refined by CP-4 (8be995f2, CQ-03), CQ-14 and CQ-16 | active |
 | CO-20 | Introduce contamination-robust rank and weighted-mass calibration for uncertain molecular outcomes | Quantitative program | new decision | extends D12 | active |
 | CO-21 | Add prespecified locus-weighted confirmation and directional partial-conjunction testing | Disease-gene research | new decision | successor research to `STUDY-ASTHMA-001` (CO-23) | active |
 | CO-22 | Preserve experimentally measured molecular entities separately from their computationally projected representations | Molecular evidence admission | new decision | molecular evidence admission | active |
-| CO-23 | Establish explicit science-delivery dependencies and bounded completion criteria for the first asthma investigation | Immediate ROADMAP reconciliation | new decision | `docs/research/PORTFOLIO.md`, section 7 | active |
+| CO-23 | Establish explicit science-delivery dependencies and bounded completion criteria for the first asthma investigation | Immediate ROADMAP reconciliation | new decision | `docs/research/PORTFOLIO.md`, section 7; extended by CQ-08 to CQ-13, CR-2, CR-6 and CR-7 | active |
 
-## 10. Proposed, not yet ruled: evaluation cp's refinements
+## 10. Evaluation cp's refinements, as ruled (8be995f2, CQ-03, part 1, section 5)
 
-Evaluation cp (2026-12-08) proposed five refinements measured against ruling b08e4996. They are recorded as proposals;
-none is effective until the owner rules.
+Classification and decision are copied from the ruling; CP-2 is engineering correctness, CP-5 a measured decision
+against further implementation.
 
-| Id | Refinement | Relation | Placement if adopted | Effective state |
+| Id | Classification | Decision | Class | Relations | Effective state |
+|---|---|---|---|---|---|
+| CP-1 | Mathematical qualification | Adopt dependence-robust rank allocation | mathematical qualification requirement | refines CO-02; `CAP-CONFORMAL-JOINT-TOLERANCE` gains a separate-axis profile; certified optimal among all dependence-robust allocations by CR-1; scope narrowed by CQ-16 | active |
+| CP-2 | Engineering correctness | Implement within workflow hygiene | implementation requirement | refines CO-07 (engineering correctness, not research); the bootstrap refined by CR-4 | active (the workflow-hygiene delivery) |
+| CP-3 | Numerical qualification | Adopt source-rounding semantics and certified enclosures | mathematical qualification requirement | refines CO-18; scope narrowed by CQ-16 (representation enclosure is not statistical validity) | active (the statistical qualification unit) |
+| CP-4 | Statistical research | Adopt certified range-optimal sampling as a research instrument | new decision | refines CO-19; refined by CQ-14 (integer tickets) and CQ-16 | active (research instrument) |
+| CP-5 | Research disposition | Decline further production development of the box-constrained arm | clarification | closes the box-constrained question CO-04 left open; the mathematical reference is kept, no production implementation | active (measured rejection) |
+
+## 11. Ruling 8be995f2: CQ-01 to CQ-17
+
+### 11.1 CQ-01 to CQ-09 (part 1, section 19)
+
+| Id | Decision | Class | Relations | Effective state |
 |---|---|---|---|---|
-| CP-1 | Where a quantile family cannot share one nested scalar score, use the exact Frechet-optimal rank vector (valid under any dependence; 12 ranks more in total than the common-axis vector at n = 1,000); never assume independent axes | refines CO-02 | `WP-QUANTITATIVE-00`, `CAP-CONFORMAL-JOINT-TOLERANCE` | proposed |
-| CP-2 | Pip isolation needs `--isolated` and `PIP_CONFIG_FILE` set to the null device together (measured under pip 26.3); the resumption budget then travels as `--resume-retries` | refines CO-07 | the workflow-hygiene delivery | proposed |
-| CP-3 | A published decimal is an enclosure under its source's rounding convention, recorded at admission; minus-log10 values enclosed by outward-rounded interval arithmetic | refines CO-18 | the statistical qualification unit | proposed |
-| CP-4 | Range-optimal acquisition probabilities for the finite-population audit (10 to 14% narrower intervals than uniform in the measured designs) | refines CO-19 | the statistical qualification unit; the assay pilot | proposed |
-| CP-5 | The box-constrained envelope gains at most 0.09% over AM-GM (arithmetic mean-geometric mean) in the measured designs; recorded as measured and declined | closes the question CO-04 left open | none | proposed |
+| CQ-01 | Resolve the existing 1D program to `PRG-FOUNDATIONS` | clarification | resolves the 975b371e part C alias; `docs/research/PORTFOLIO.md`, section 2 | active |
+| CQ-02 | Explicitly reconcile ADR-0001 document succession with ADR-0006 clause succession | refinement | supersedes ADR-0001's document-level currency sentence [explicit]; ADR-0007 | active |
+| CQ-03 | Adopt CP-1 to CP-5 with differentiated engineering and research dispositions | new decision | rules CP-1 to CP-5 (section 10) | active |
+| CQ-04 | Retire the tracked ROADMAP DOCX and in-place generation contract | implementation requirement | resolves ROADMAP-DOCX-STALE-1; `scripts/make_roadmap_docx.py` | satisfied by set cr |
+| CQ-05 | Preserve the four ruling texts through the existing records ontology, subject to disclosure admission and exact-byte verification | implementation requirement | preservation of the owner's rulings; extended by the owner's answers of 2026-12-09 (restricted custody; a fifth ruling); ADR-0007, section 3 | active (the ruling-preservation delivery) |
+| CQ-06 | Separate pre-fit implementation qualification, population isolation, authorization, and post-fit certification | clarification | of `CAP-FIT-AUTHORIZATION` and CO-08; `docs/research/PORTFOLIO.md`, section 5 | active |
+| CQ-07 | Preserve the descriptive status of the decision projection; qualify structural validation separately | clarification | of ADR-0006 (descriptive projection); bounds structural validation | active |
+| CQ-08 | Advance asthma acquisition using the newly verified accession, burden-mask description, and FinnGen endpoint definition | new decision | extends CO-23; `STUDY-ASTHMA-001` source acquisition | active |
+| CQ-09 | Preserve source-selection chronology and the separation of reproduction, extension, and confirmation | implementation requirement | extends CO-23 and CO-17 | active |
+
+### 11.2 CQ-10 to CQ-17 (part 2, section 21)
+
+Part 2's register opens with "CQ-01 to CQ-09: Retained: Existing delivery sequence".
+
+| Id | Decision | Placement | Class | Relations | Effective state |
+|---|---|---|---|---|---|
+| CQ-10 | Bind the sealed contract, actual execution, and scientific endpoint | Asthma execution boundary | implementation requirement | extends CO-17; refined by CR-3 | active (before the first benchmark result) |
+| CQ-11 | Acquire publisher-designated DANDELION reproducibility code and resolve burden-source provenance | Asthma source acquisition | implementation requirement | extends CQ-08; refined by CR-6 | active |
+| CQ-12 | Exact stratified reference-recovery decomposition | Secondary disease-gene sensitivity analysis | new decision | secondary diagnostic; complemented by CR-2 | active (secondary) |
+| CQ-13 | Sharp bounds over permitted reference revisions | Existing endpoint authority | new decision | secondary diagnostic of the existing endpoint authority | active (secondary) |
+| CQ-14 | Certified integer implementation of optimized acquisition probabilities | CP-4 statistical qualification | refinement | of CP-4 | active (research) |
+| CQ-15 | Sequential inference over interval-observed finite-population outcomes | Subsequent assay and adjudication research | new decision | successor assay and adjudication research | active (research) |
+| CQ-16 | Narrow optimality and applicability claims | Statistical qualification records | clarification | narrows the claims of CP-1, CP-3, CP-4 and CP-5 | active |
+| CQ-17 | Dependency-based execution sequencing and scoped evidence reuse | Existing project governance | clarification | of P08 and R36: dependency-based sequencing; the full-suite requirement stays | active |
+
+## 12. Evaluation cr's refinements CR-1 to CR-7 (2026-12-09)
+
+Adopted by evaluation cr under the owner's standing instruction; open to the owner's revision. Each was measured; the
+code and its observed run are in the evaluation's reference package.
+
+| Id | Refinement | Relation | Placement | Effective state |
+|---|---|---|---|---|
+| CR-1 | The minimum total rank under INDEPENDENT axes (a lower bound for every dependence-robust construction) equals the Frechet total, 4,516, with the same vector: the CP-1 allocation is optimal among all dependence-robust per-axis rank vectors | refines CP-1 and CQ-16 | `CAP-CONFORMAL-JOINT-TOLERANCE` | active |
+| CR-2 | Discordant-conditional exact stratified analysis with an ascertainment odds parameter Gamma (Fisher noncentral hypergeometric); needs exchangeability only between the two discordant classes of a stratum; Gamma* is the exact conditional lower confidence bound of the common odds ratio | complements CQ-12 | `STUDY-ASTHMA-001` secondary diagnostics | active (secondary) |
+| CR-3 | The endpoint is identified by the symbol-closure digest of `recovery_contrast`; the run intent's contract, environment and tree are compared with the sealed contract, the observed environment and the running checkout; an impossible count is refused | refines CQ-10 | the asthma execution boundary | active |
+| CR-4 | The qualified pip installs itself from the verified wheel into an environment created without pip, offline, isolated, in an allow-listed environment; the bundled pip (25.0.1 on the owner's Python 3.12.10, which has no `--resume-retries`) never runs | refines CP-2 and CO-07 | the workflow-hygiene delivery | active |
+| CR-5 | Measured preservation facts: privacy scan clean for five rulings; two lack a final newline; tracking parameters and drafting-environment links counted | refines CQ-05 | the ruling-preservation delivery | active |
+| CR-6 | Three implementation identities (publisher code, CRAN 0.1.0, the extension) are compared; the publisher's output is a 21-gene set, so a complete ranking must be established for Delta H(20) | refines CQ-11 | asthma source acquisition | active |
+| CR-7 | Reference evidence derived from the DANDELION publication (its nominations and validations) is adjudicated as dependent; a temporal-holdout reference stratum as a prespecified secondary | refines CO-23 (reference independence) | `STUDY-ASTHMA-001` | active |

@@ -1,0 +1,20 @@
+{
+ "schema": "gvc.registered-defects/1",
+ "author": "Monzia Moodie",
+ "measured_on": "main 2b31232591b5dbc4655f76344a50a9ffe84d5fdd, 2026-12-09",
+ "rulings": [
+  "8be995f2 / SHA-256 8be995f2 (integrated and successor rulings CQ-01 to CQ-17, 2026-12-09; CQ-10)"
+ ],
+ "scope": "Open defects registered by set cr. The repair is a later set's change: before the first asthma benchmark result is released (ruling 8be995f2, CQ-10; evaluation cr, CR-3).",
+ "affects_grammar": "`path::qualified name` of a module-level function or class or a method `Class.method`, checked to exist through Python's syntax tree.",
+ "why_not_the_feature_census": "docs/census/FEATURE_CENSUS_1D1a.json requires every defect's `affects` to name a census feature or information source; this defect affects no feature, so `affects` names the entry point its witness exercises.",
+ "registered_defects": [
+  {
+   "id": "EVALUATION-ENDPOINT-CONTRACT-BINDING-1",
+   "statement": "The reference-evaluator boundary accepts any callable as calculate_endpoint and checks only that it returns a dictionary, so an endpoint computed at another nomination budget, or one reporting an impossible recovery count, is released with status \"evaluated\". It also never compares the run intent's contract_sha256, environment_sha256 or implementation_tree with a sealed contract, the observed environment or the running checkout: an intent sealing placeholder identities is evaluated (ruling 8be995f2, CQ-10, sections 2 and 3).",
+   "affects": [
+    "src/genomic_variant_classifier/inference/evaluation_boundary.py::evaluate"
+   ]
+  }
+ ]
+}
