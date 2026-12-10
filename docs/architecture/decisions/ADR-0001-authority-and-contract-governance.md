@@ -12,6 +12,11 @@ the lattice by which every domain is assigned, so its declared domain
 is `meta`. Metadata only: no ruling, consequence or reasoning below is
 altered, and the record's substance stands exactly as accepted at
 `b115bab` on 2026-08-21.
+**Partially superseded:** 2026-12-09 by ADR-0007 (owner ruling 8be995f2, CQ-02). In the
+section "Rolling-name evidence files", the sentence that the most recent ruling file is the
+current ruling and each earlier one superseded is replaced by clause-level succession
+(ADR-0006, section 5): the rolling-name sequence governs ingestion and historical order only.
+Nothing else in this record is altered.
 
 ---
 

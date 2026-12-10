@@ -1,3 +1,36 @@
+## 2026-12-09 (documentation and one script) -- set cr: ruling 8be995f2 reconciled; ADR-0007; the Word copy retired
+
+Owner ruling 8be995f2 (two parts: CQ-01 to CQ-09 and CQ-10 to CQ-17), audited in evaluation cr with seven measured
+refinements (CR-1 to CR-7, adopted under the owner's standing instruction), and the owner's answers of 2026-12-09
+(restricted custody for ruling bytes carrying link-tracking parameters or drafting-environment links; a fifth ruling
+preserved). No model, feature, source, admission or deployment change; scientific fitting stays closed.
+
+- `docs/architecture/decisions/ADR-0007-ruling-ingestion-sequence-and-clause-authority.md` (new; normative; domains meta and
+  historical_repository_record): ADR-0001's rolling-name rule governs ingestion and historical sequence, never clause
+  authority (CQ-02); six typed preservation relations with a derived `superseded_by`; the rulings' preservation as a
+  `VERIFICATION_RESULT` record, five rulings, restricted custody where the owner decided it, privacy admission before any
+  byte enters Git, a narrow `.gitattributes` exemption and three-way digest equality. ADR-0001 declares its partial
+  supersession; the decision records README lists ADR-0007.
+- `docs/research/PORTFOLIO.md`: the "existing 1D program" resolved to `PRG-FOUNDATIONS` in its context only (CQ-01);
+  `CAP-FIT-AUTHORIZATION` separates implementation qualification, population isolation, authorization and post-fit
+  certification (CQ-06); `CAP-CONFORMAL-JOINT-TOLERANCE` gains the separate-axis profile (CP-1) with CR-1's certificate
+  (the Frechet vector is also the minimum under independent axes: 4,516 ranks); `STUDY-ASTHMA-001` gains the published
+  method's source facts (CQ-08), the source-selection chronology (CQ-09), the implementation identities (CQ-11, CR-6),
+  the execution-to-result binding (CQ-10, CR-3), the extended reference independence (CR-7) and the prespecified
+  secondary diagnostics (CQ-12, CR-2, CQ-13).
+- `docs/research/DECISION_PROJECTION.md` (regenerated from verbatim extracts): ruling 8be995f2's manifest row; CP-1 to
+  CP-5 as ruled (CQ-03); CQ-01 to CQ-17; CR-1 to CR-7; the relations they add to CO-02, CO-04, CO-07, CO-17, CO-18,
+  CO-19 and CO-23; two new readings of colliding identifiers.
+- `docs/ROADMAP.docx` removed; `scripts/make_roadmap_docx.py` re-contracted (CQ-04; ROADMAP-DOCX-STALE-1 resolved): the
+  output is required and must lie outside the repository; pandoc only, refusing when absent or failing, unless the
+  python-docx fallback is asked for and labelled as of unestablished fidelity; escaped pipes honoured and a row with the
+  wrong cell count refused rather than truncated; a provenance record beside every export; never overwrites.
+  `scripts/audit_docs_state.ps1` reports the retirement.
+- Registered with an executable witness: EVALUATION-ENDPOINT-CONTRACT-BINDING-1 (`docs/census/REGISTERED_DEFECTS_cr.json`,
+  `tests/unit/test_registered_defect_witnesses_cr.py`; census README section).
+- `docs/ROADMAP.md` v27: set cq merged with its three post-merge records; set cr built; the programs' present state; the
+  open register. Tests: `tests/unit/test_make_roadmap_docx.py` (14), the witness file (4). 10,235 -> 10,253 collected.
+
 ## 2026-12-09 (documentation) -- set cq: the research portfolio reconciled, documentation only (ADR-0006)
 
 Owner rulings e3f4c3ef (quantitative inference), 975b371e (four parts: D1 to D18, S01 to S24, G0 to G5 and X01 to X16,

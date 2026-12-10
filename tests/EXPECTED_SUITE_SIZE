@@ -8777,4 +8777,12 @@
 #   carry the build constraint). By node identity +45 / -38: the seven above, and 38 identities of
 #   tests/unit/test_workflow_action_pins.py renamed, not lost -- they carry ci.yml and drift_monitor.yml line numbers, which
 #   the edits moved (+6 and +4 lines). (tests_drift/: unchanged, 22.)
-10235
+# 2026-12-09  SET CR: THE DECISION RECONCILIATION AND THE RETIRED ROADMAP WORD COPY (owner ruling 8be995f2, CQ-04) --
+#   +18 (collected against 10,235, by node identity +18 / -0). tests/unit/test_make_roadmap_docx.py +14 (new: the tracked
+#   docs/ROADMAP.docx is gone; --output is required; an output inside the repository is refused; without pandoc, and when
+#   pandoc fails, the export refuses and never switches renderer; the provenance record; an existing output is never
+#   overwritten; the python-docx fallback is explicit and labelled; escaped pipes, 5 parametrized rows; a row with the wrong
+#   cell count refuses instead of being truncated). tests/unit/test_registered_defect_witnesses_cr.py +4 (new: the register
+#   is well formed; one witness per registered defect; no identifier collides with another register; the witness of
+#   EVALUATION-ENDPOINT-CONTRACT-BINDING-1). (tests_drift/: unchanged, 22.)
+10253

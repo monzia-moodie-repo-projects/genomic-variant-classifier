@@ -4,7 +4,7 @@
 **Authority:** descriptive
 **Domains:** project_state
 **Date:** 2026-12-09
-**Measured at commit:** bf7b3c2b
+**Measured at commit:** 2b312325
 **Governed by:** `docs/architecture/decisions/ADR-0006-research-portfolio-and-decision-succession.md`
 
 This document describes the research programs, capabilities, gates and studies the project intends to develop. It
@@ -13,8 +13,8 @@ artifact or promote a scientific claim (ruling b08e4996, part 1, section 27). It
 Where a capability's state is recorded, the "State recorded at" column names that record; where none exists, it says
 so. Present program state is owned by `docs/ROADMAP.md` (ADR-0003).
 
-Sources are cited as `ruling, part, section` (ADR-0006, Context, names the four rulings, their parts and their
-digests). Text quoted from a ruling is transliterated to ASCII (an en dash as "to", the Greek capital delta as
+Sources are cited as `ruling, part, section` (ADR-0006, Context, names the first four rulings, their parts and their
+digests; ADR-0007 names ruling 8be995f2, whose two parts hold CQ-01 to CQ-09 and CQ-10 to CQ-17). Text quoted from a ruling is transliterated to ASCII (an en dash as "to", the Greek capital delta as
 "Delta"). Abbreviations: AUROC, area under the receiver operating characteristic curve; FDR, false discovery rate;
 FDP, false discovery proportion; HCP, hierarchical conformal prediction; PSI, percent spliced in; WIS, weighted
 interval score.
@@ -58,7 +58,7 @@ identifiers are assigned when the program is activated.
 | ruling 975b371e, part C, section 14 | R-series (representation learning) | `PRG-MULTIMODAL` | proposed |
 | ruling 975b371e, part C, section 14 | E-series (experimental evidence and perturbation biology) | `PRG-PERTURBATIONAL` | proposed |
 | ruling 975b371e, part C, section 14 | T-series (translational disease and therapeutic research) | `PRG-TRANSLATIONAL` | proposed |
-| ruling 975b371e, part C, section 14 | "Existing 1D program" | unresolved: its work spans `PRG-FOUNDATIONS` (canonical isolation, the corrected baseline) and `PRG-VARIANT` | owner question |
+| ruling 975b371e, part C, section 14 | "Existing 1D program" | `PRG-FOUNDATIONS` (this context only: stages 1D-1c, 1D-1d and 1D-2 keep their historical identities, and `PRG-VARIANT` consumes the capabilities Foundations provides -- qualified sources, admitted information, certified populations, authorized execution -- without the 1D program being duplicated under it; no `PRG-1D` or `PRG-DATA` is created) | ruled (8be995f2, CQ-01) |
 | ruling 975b371e, part C, sections 15.1, 16, 17 | M0 to M7, R0 to R7, E0 to E7 | proposed packages of `PRG-CAUSAL`, `PRG-MULTIMODAL`, `PRG-PERTURBATIONAL`; not adopted work packages | proposed |
 | ruling 975b371e, part D, section 10 | C0 to C9 | proposed packages of `PRG-CAUSAL`; not adopted work packages. M0 to M7 (part C) propose a different decomposition of the same program; both are kept until activation | proposed |
 | ruling e3f4c3ef, section 32 | Q0 to Q7 | `WP-QUANTITATIVE-00` to `WP-QUANTITATIVE-07` | ruled (dda67483, part 1, section 5) |
@@ -246,7 +246,7 @@ ruling dda67483 (part 1, section 4.1) names.
 | `CAP-CANONICAL-POPULATION-ISOLATION` | No prohibited cross-partition identity components, components on the full identity graph before eligibility projection | stage 1D-1d | `CAP-INFORMATION-ADMISSION` | `docs/ROADMAP.md`, section 5, 1D-1d |
 | `CAP-PREDICTION-BINDING` | Predictions and metadata bound to canonical observations | the 1D population-authority integration (`prediction_contract.py`) | `CAP-CANONICAL-POPULATION-ISOLATION` | `docs/ROADMAP.md`, section 6 (PREDICTION-METADATA-POSITIONAL-BINDING-1) |
 | `CAP-CALIBRATION-ROLE-BINDING` | Training, tuning, calibration and test roles verified | the 1D population-authority integration | `CAP-CANONICAL-POPULATION-ISOLATION` | `docs/ROADMAP.md`, section 6 (CALIBRATION-PARTITION-ROLE-BINDING-1) |
-| `CAP-FIT-AUTHORIZATION` | Pre-fit scientific authorization bound to identity and population; post-fit certification separate | `models/execution.py` readiness gates; stage 1D-1c.5 | `CAP-INFORMATION-ADMISSION`, `CAP-CANONICAL-POPULATION-ISOLATION` | `docs/ROADMAP.md`, sections 5 and 6 (FIT-AUTHORIZATION-IDENTITY-GRAPH-BINDING-1) |
+| `CAP-FIT-AUTHORIZATION` | Pre-fit scientific authorization bound to identity and population, composed from four separate accomplishments (8be995f2, CQ-06): stage 1D-1c.5 qualifies the train-serve implementation on fixtures and its execution contract; stage 1D-1d certifies canonical population identity and partition isolation; authorization composes every applicable pre-fit certificate; post-fit certification qualifies the fitted artifact and its claims after 1D-2 executes. The actual fitted artifact is never required before its creation is authorized. The source-binding and feature-semantics obligations the execution authority holds stay named here | `models/execution.py` readiness gates (with its source-binding and feature-semantics checks); stage 1D-1c.5 (implementation qualification only) | `CAP-INFORMATION-ADMISSION`, `CAP-CANONICAL-POPULATION-ISOLATION` | `docs/ROADMAP.md`, sections 5 and 6 (FIT-AUTHORIZATION-IDENTITY-GRAPH-BINDING-1) |
 | `CAP-SHORTCUT-CONTROLS` | Annotation-availability negative control; length, family and curation matching | the shortcut and ascertainment audit | `CAP-CANONICAL-POPULATION-ISOLATION` | `docs/ROADMAP.md`, section 5, evaluation infrastructure |
 | `CAP-CORRECTED-STRICT-BASELINE` | 1D-2: the corrected strict baseline and the prespecified controlled comparisons | stage 1D-2 | all six capabilities above | `docs/ROADMAP.md`, section 5, 1D-2 |
 | `CAP-MATHEMATICAL-REFERENCE-QUALIFICATION` | Q0 reference oracles and adversarial witnesses pass | `WP-QUANTITATIVE-00`; the statistical qualification unit | -- | no qualification record exists |
@@ -254,7 +254,7 @@ ruling dda67483 (part 1, section 4.1) names.
 | `CAP-BIOLOGICAL-TARGET-SEMANTICS` | Q2 estimand and measurement contracts operational | `WP-QUANTITATIVE-02` | -- | no qualification record exists |
 | `CAP-CLAIMS-CERTIFICATE-INTEGRATION` | The existing claims authority consumes theorem-bound statistical certificates | `WP-QUANTITATIVE-01` (975b371e S01) | `CAP-SHARED-STATISTICAL-AUTHORITY` | no qualification record exists |
 | `CAP-REPRODUCIBLE-REPLAY` | Qualified runs can be independently replayed | the evidence and records authorities (ADR-0004) | -- | no qualification record exists for this use |
-| `CAP-CONFORMAL-JOINT-TOLERANCE` | Simultaneous calibration-conditional ranks over one common scalar score axis | `WP-QUANTITATIVE-00` (oracle), `WP-QUANTITATIVE-05` (production) | `CAP-MATHEMATICAL-REFERENCE-QUALIFICATION` | no qualification record exists |
+| `CAP-CONFORMAL-JOINT-TOLERANCE` | Simultaneous calibration-conditional ranks, two instrument profiles (8be995f2, CQ-03, CP-1): common-axis joint ranks where one qualified scalar conformity ordering is shared; separate-axis simultaneous ranks (the Frechet-optimal allocation; valid under any cross-axis dependence, with each axis's own rank law still required) otherwise. Measured (evaluation cr, CR-1): at n = 1,000 and the adopted six targets the Frechet vector (517, 616, 715, 811, 906, 951) is also the minimum under independence, so no dependence-robust per-axis rank vector needs fewer than its 4,516 ranks | `WP-QUANTITATIVE-00` (oracle), `WP-QUANTITATIVE-05` (production) | `CAP-MATHEMATICAL-REFERENCE-QUALIFICATION` | no qualification record exists |
 
 Readiness of a capability for a purpose is derived, R = Q and A and D and P (ADR-0006, section 7); no row above
 asserts it. The proposed dependency-closure blocker model (ruling b08e4996, part 1, section 35) is recorded as target
@@ -343,7 +343,33 @@ Obligations attached to the first column:
   can establish eligibility separately. The DANDELION authors' follow-up experiments need explicit ascertainment-reuse
   treatment before use as a comparative reference.
 - Source identity: accession GCST90085447's contents, phenotype and burden-mask identity are not yet established; the
-  next acquisition operation must establish them (part 2, section 21).
+  next acquisition operation must establish them (part 2, section 21). Ruling 8be995f2 (CQ-08) records the published
+  method's statement of them: Backman et al. (2021) as the burden source, accession GCST90085447, a mask of rare putative
+  loss-of-function and likely deleterious missense variants at a maximum minor-allele frequency of 1%. That settles
+  the published-method question only; the downloadable artifact, its phenotype coding, statistic, completeness and
+  row identities remain to be established. The FinnGen DF13 `J10_ASTHMA` individual count on its endpoint page is not
+  the association artifact's case count until reconciled with the release manifest. A significance-filtered burden
+  table is never the complete comparator (CQ-08, section 15.4).
+- Source-selection chronology (CQ-09): these source facts are entered as acquisition and admission evidence before any
+  ranking outcome is inspected; the published method, the pinned reproduction, the DF13 benchmark extension and the
+  complete-family confirmation stay four separate identities.
+- Implementation identities (CQ-11; evaluation cr, CR-6): the publisher-designated code, the qualified DANDELION
+  0.1.0 environment from CRAN (the Comprehensive R Archive Network) and the project's benchmark extension are compared,
+  never presumed equivalent. The comparison establishes whether the publisher's code yields a complete ranking or only
+  a significance set (the published product is a 21-gene set), as CO-17 requires for a ranking endpoint.
+- Execution-to-result binding (CQ-10; evaluation cr, CR-3), before the first benchmark result is released: the
+  sealed contract, the completed execution's observed identities and the endpoint calculation are bound together;
+  the endpoint is the qualified `recovery_contrast`, identified by its symbol-closure digest; a callback stays a
+  unit-test device only; an impossible recovery count is refused; the effective burden inputs are compared with the
+  admitted source values.
+- Reference independence, extended (evaluation cr, CR-7): evidence whose provenance is the DANDELION publication or its
+  derivatives (its 21 nominations; its knockout and mouse validations) is adjudicated as dependent before the reference
+  freezes.
+- Secondary reference-sensitivity diagnostics, each prespecified before the reference is evaluated and none a primary
+  endpoint: the exact stratified decomposition under within-stratum placement (CQ-12); the discordant-conditional
+  analysis with the ascertainment odds parameter Gamma, which needs exchangeability only between the two discordant
+  classes of a stratum (evaluation cr, CR-2); sharp bounds over declared admissible reference revisions (CQ-13).
+  Strata are never selected after the reference is seen.
 
 The first deliverable (part 1, section 32.1): burden-only top 20 (primary comparator); DANDELION-integrated top 20
 (primary integrated ranking); shared, gained and displaced nominations; independent reference-positive recovery (the

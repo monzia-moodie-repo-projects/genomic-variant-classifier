@@ -1,6 +1,6 @@
 # GenAssoc / genomic-variant-classifier - Living Roadmap
 
-**Version: 2026-12-09 (v26: set cq -- the research portfolio reconciled: programs, gates and decisions recorded, documentation only)  |  Owner: Monzia Moodie**
+**Version: 2026-12-09 (v27: set cr -- ruling 8be995f2 reconciled into the portfolio and the decision projection; ADR-0007; the tracked Word copy of this roadmap retired)  |  Owner: Monzia Moodie**
 
 Repo: github.com/monzia-moodie-repo-projects/genomic-variant-classifier
 
@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **10,235 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **10,253 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -170,7 +170,8 @@ binding licenses exact replay only (`BINDING_SCOPE`; general inference on a new 
 flags, a freshly generated preflight, and the wall-clock estimate stated and accepted before any command expected to exceed
 fifteen minutes.
 
-**Research portfolio (owner rulings e3f4c3ef, 975b371e, dda67483 and b08e4996; ADR-0006).** The definitions live in
+**Research portfolio (owner rulings e3f4c3ef, 975b371e, dda67483, b08e4996 and 8be995f2; ADR-0006 and ADR-0007).**
+The definitions live in
 `docs/research/PORTFOLIO.md` (programs, capabilities and dependencies, gates `GATE-I` to `GATE-III` with every obligation
 of the retired gates G0 to G5 dispositioned, the quantitative work packages, the first asthma study's criteria) and the
 decisions in `docs/research/DECISION_PROJECTION.md` (every adopted decision with its contextual identity, succession
@@ -179,16 +180,22 @@ Present state:
 
 | Program | State |
 |---|---|
-| `PRG-FOUNDATIONS` | active: the critical path above (1D-1c, then 1D-1d, then 1D-2) |
+| `PRG-FOUNDATIONS` | active: the critical path above (1D-1c, then 1D-1d, then 1D-2); the "existing 1D program" of ruling 975b371e is this program (CQ-01) |
 | `PRG-VARIANT` | active under the refusals above (no scientific training is reachable) |
-| `PRG-QUANTITATIVE` | adopted (Q-R01 to Q-R24); no work package started. `WP-QUANTITATIVE-00` (mathematical reference qualification) proceeds in parallel with the statistical qualification unit and the calibration authority repair; Q1 waits for stable interfaces |
-| `PRG-DISEASE` | `STUDY-ASTHMA-001`, a bounded parallel lane (CO-14, CO-23): no analysis contract sealed and no comparison run (section 1); next, source acquisition (accession GCST90085447's identity, the FinnGen Data Freeze 13 endpoint) and reference adjudication, independent of classifier development |
+| `PRG-QUANTITATIVE` | adopted (Q-R01 to Q-R24); evaluation cp's CP-1 to CP-5 ruled (CQ-03: CP-2 is engineering, CP-5 declined as development); no work package started. `WP-QUANTITATIVE-00` (mathematical reference qualification) proceeds in parallel with the statistical qualification unit and the calibration authority repair; Q1 waits for stable interfaces |
+| `PRG-DISEASE` | `STUDY-ASTHMA-001`, a bounded parallel lane (CO-14, CO-23): no analysis contract sealed and no comparison run (section 1); next, source acquisition (accession GCST90085447's downloadable artifact, phenotype coding and completeness; the FinnGen Data Freeze 13 association artifact; the publisher-designated DANDELION code, CQ-08 and CQ-11) and reference adjudication, independent of classifier development. Before the first benchmark result is released, the execution-to-result binding (CQ-10) |
 | `PRG-CAUSAL`, `PRG-MULTIMODAL`, `PRG-PERTURBATIONAL`, `PRG-SPATIAL`, `PRG-TRANSLATIONAL`, `PRG-PROSPECTIVE` | preparatory research only; nothing in the repository |
 
 No gate is reached. `GATE-I` (1D-2 + Q0 + Q1 + applicable Q2) has fifteen obligations, none yet met; the portfolio's
-capability table names where each capability's state is recorded. Set cq (this reconciliation: ADR-0006, the two portfolio
-documents, this section) is BUILT 2026-12-09 on branch `docs/portfolio-reconciliation-20261209`, awaiting the owner's
-validation and pull request.
+capability table names where each capability's state is recorded. Set cq (the reconciliation: ADR-0006, the two portfolio
+documents, this section) MERGED 2026-12-09 (pull request #100, merge commit 2b312325 after the owner's validation; merge
+verification `GVC_delivery_cq_merge_verified_20261209T124557Z.json`, branch deleted
+`GVC_branches_deleted_20261209T134950Z.json`, workspace removed `GVC_cleanup_20261209T135135Z.json`). Set cr (ruling
+8be995f2 recorded: CQ-01 to CQ-17, CP-1 to CP-5 ruled, evaluation cr's CR-1 to CR-7; ADR-0007; the Word copy retired) is
+BUILT 2026-12-09 on branch `docs/decision-reconciliation-20261209`, awaiting the owner's validation and pull request.
+Next, in the ruling's partial order (CQ-17): workflow hygiene (CP-2 with CR-4, CO-07), the ruling preservation
+(ADR-0007, section 3; five rulings, restricted custody where the owner decided it) and asthma source acquisition, then
+sets ce and cf, the calibration authority repair and 1D-1c.2B/2C.
 
 # 6. Open register
 
@@ -369,11 +376,15 @@ ScienceClaw ledger); every state write is one locked
   `['a','b\nc']` (equal row count) share a digest, as do `[]` and `['']`; empty and duplicate keys are not refused. Possible
   effect: two different row orders bound to one identity. Historical impact: untraced. Both repairs belong to one
   representation-identity contract (length-framed keys, refused empty, control-character and duplicate keys).
-- **Registered 2026-12-09 (set cq; measured at `bf7b3c2b`).** ROADMAP-DOCX-STALE-1: `docs/ROADMAP.docx` renders this
-  roadmap's version 2 of 2026-06-09 and has not been regenerated since; a derived presentation that disagrees with its
-  source (ADR-0001). The owner decides whether it is regenerated by `scripts/make_roadmap_docx.py` with every roadmap
-  change or retired. Only historical installer scripts write it and `scripts/audit_docs_state.ps1` reports its presence;
-  no test, workflow or library module reads it.
+- **Registered 2026-12-09 (set cr; measured at `2b312325`; executable witness, `docs/census/REGISTERED_DEFECTS_cr.json`).**
+  EVALUATION-ENDPOINT-CONTRACT-BINDING-1: observed --
+  `inference/evaluation_boundary.py` `evaluate()` accepts any callable as `calculate_endpoint` and checks only that it
+  returns a dictionary, and it never compares the run intent's `contract_sha256`, `environment_sha256` or
+  `implementation_tree` with a sealed contract, the observed environment or the running checkout (the module's own test
+  fixture seals placeholders and is evaluated). Three witnesses pass on `main` (evaluation cr, CR-3: an endpoint at k = 50,
+  an impossible count, placeholder identities). Possible effect: an endpoint other than the contracted Delta H(20)
+  released as "evaluated". Historical impact: none -- no confirmatory asthma evaluation has run. Repair before the first
+  benchmark result (CQ-10): the endpoint identified by the symbol-closure digest of `recovery_contrast`.
 - **Scheduled.** The legacy-roadmap carry-forward audit: 47 of the 55 item identifiers in the first archive were not
   mentioned in the roadmap when measured on 2026-09-28; absence is not resolution.
 
@@ -725,3 +736,22 @@ ScienceClaw ledger); every state write is one locked
   states each program's present activity; set tc recorded as merged; ROADMAP-DOCX-STALE-1 registered; the set bj and set ax
   entries of this section returned to date order. No code, model, feature, source, admission or deployment change.
   10,235 collected (unchanged).
+- **2026-12-09 -- set cr: ruling 8be995f2 reconciled; ADR-0007; the tracked Word copy of this roadmap retired (owner ruling
+  8be995f2, CQ-01 to CQ-17; evaluation cr; the owner's answers of 2026-12-09).** `docs/research/PORTFOLIO.md`: the "existing
+  1D program" resolved to `PRG-FOUNDATIONS` in its context only (CQ-01); `CAP-FIT-AUTHORIZATION` separates implementation
+  qualification (1D-1c.5), population isolation (1D-1d), authorization and post-fit certification (CQ-06);
+  `CAP-CONFORMAL-JOINT-TOLERANCE` gains a separate-axis profile (CP-1), certified optimal among all dependence-robust
+  per-axis rank vectors (CR-1: 4,516 ranks also under independence); `STUDY-ASTHMA-001` gains the source facts, the
+  source-selection chronology, the implementation identities, the execution-to-result binding, the extended reference
+  independence and the prespecified secondary diagnostics (CQ-08 to CQ-13, CR-2, CR-3, CR-6, CR-7).
+  `docs/research/DECISION_PROJECTION.md`: ruling 8be995f2's manifest row; CP-1 to CP-5 as ruled; CQ-01 to CQ-17; CR-1 to
+  CR-7; the CO relations they refine. ADR-0007 (normative): ADR-0001's rolling-name rule governs ingestion and sequence,
+  never clause authority (CQ-02); typed preservation relations with a derived `superseded_by`; the owner's rulings to be
+  preserved as a verification record, five of them, in restricted custody where their bytes carry link-tracking
+  parameters or drafting-environment links (owner decision of 2026-12-09). `docs/ROADMAP.docx` removed and
+  `scripts/make_roadmap_docx.py` re-contracted (CQ-04; ROADMAP-DOCX-STALE-1 resolved): output required and outside the
+  repository, pandoc only unless a labelled fallback is asked for, no silent renderer switch, a refused (not truncated)
+  table row, a provenance record beside every export. EVALUATION-ENDPOINT-CONTRACT-BINDING-1 registered with an executable
+  witness (section 6; `docs/census/REGISTERED_DEFECTS_cr.json`). No model, feature,
+  source, admission or deployment change. 10,235 -> 10,253 collected (+18: `tests/unit/test_make_roadmap_docx.py` 14, the
+  witness file 4).
