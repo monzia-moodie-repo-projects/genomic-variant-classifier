@@ -134,3 +134,25 @@ def test_a_row_with_the_wrong_cell_count_refuses_rather_than_truncating(tmp_path
     md.write_text("| a | b |\n|---|---|\n| 1 | 2 | 3 |\n", encoding="utf-8")
     with pytest.raises(mrd.ExportRefused, match="3 cells under a 2-column header"):
         mrd._via_python_docx(md, tmp_path / "t.docx")
+
+
+def test_the_provenance_compares_the_raw_bytes_with_the_committed_blob(tmp_path, monkeypatch):
+    """CR-18 (owner ruling of 2026-12-10, part 2; evaluation cs, R7): in a repository with this one's .gitattributes, a source
+    rewritten with CRLF line endings is NOT the committed blob. Plain `git hash-object` normalised it back and recorded equal."""
+    repo = tmp_path / "repo"
+    (repo / "docs").mkdir(parents=True)
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@invalid", "-c", "commit.gpgsign=false"]
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    (repo / ".gitattributes").write_bytes((REPO / ".gitattributes").read_bytes())
+    md = repo / "docs" / "ROADMAP.md"
+    md.write_bytes(b"# Roadmap\n\nline\n")
+    subprocess.run(git + ["add", "-A"], check=True)
+    subprocess.run(git + ["commit", "-q", "-m", "c"], check=True)
+    monkeypatch.setattr(mrd, "REPO", repo)
+    assert mrd._source_identity(md)["equals_commit_blob"] is True
+    md.write_bytes(b"# Roadmap\r\n\r\nline\r\n")
+    plain = subprocess.run(["git", "-C", str(repo), "hash-object", "--", str(md)], capture_output=True, text=True, check=True).stdout
+    committed = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD:docs/ROADMAP.md"], capture_output=True, text=True,
+                               check=True).stdout
+    assert plain == committed                                     # the exposure: normalised, the CRLF copy hashes to the blob
+    assert mrd._source_identity(md)["equals_commit_blob"] is False

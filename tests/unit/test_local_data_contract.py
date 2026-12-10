@@ -15,7 +15,6 @@ from __future__ import annotations
 import ast
 import os
 import subprocess
-import sys
 
 import pytest
 
@@ -171,7 +170,8 @@ def test_not_local_data():
 '''
 
 
-def test_in_a_real_session_the_decorator_skips_where_absent_runs_where_present_and_m_selects(tmp_path, child_pytest_environment):
+def test_in_a_real_session_the_decorator_skips_where_absent_runs_where_present_and_m_selects(tmp_path, child_pytest_environment,
+                                                                                            child_pytest):
     """A child pytest outside the repository (its own pytest.ini registering the mark, no conftest), importing this repository's
     tests.local_data. -B: a child must not write bytecode into the checkout (PYCACHE-FROM-ISOLATED-CHILDREN-1)."""
     project = tmp_path / "project"
@@ -182,9 +182,9 @@ def test_in_a_real_session_the_decorator_skips_where_absent_runs_where_present_a
         [str(REPO_ROOT)] + ([os.environ["PYTHONPATH"]] if os.environ.get("PYTHONPATH") else [])))
 
     def run(*options):
-        done = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-rs", "-p", "no:cacheprovider", "--confcutdir",
-                               str(project), "-W", "error::pytest.PytestUnknownMarkWarning"] + list(options),
-                              cwd=str(project), env=env, capture_output=True, text=True, timeout=300)
+        done = child_pytest(["-q", "-rs", "-p", "no:cacheprovider", "--confcutdir", str(project), "-W",
+                             "error::pytest.PytestUnknownMarkWarning"] + list(options), cwd=project, env=env,
+                            interpreter_flags=("-B",), timeout=300, label="local-data child")
         return done.returncode, done.stdout + done.stderr
 
     code, out = run()

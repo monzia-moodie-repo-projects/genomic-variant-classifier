@@ -1,3 +1,51 @@
+## 2026-12-10 (code, tests, workflows and documentation) -- set ct: workflow hygiene
+
+Owner ruling 28457cdb of 2026-12-10 (integrated technical ruling, section 20; successor ruling CR-26 to CR-34, of which this set
+implements CR-26 to CR-30), with evaluation ct's ten measured refinements, and ruling 007f6893's CR-18, CR-21, CR-22 and CR-25
+(evaluation cs). No model, feature, source, admission or deployment change; scientific fitting stays closed; no Python 3.14
+migration, no code-identity schema migration and no new statistical instrument (section 20's exclusions).
+
+- `src/genomic_variant_classifier/deps/wmi_containment.py` (new; WIN-WMI-QUERY-CRASH-1 contained, option (a) as approved):
+  on CPython 3.12.10 for Windows only, with Lib\platform.py and DLLs\_wmi.pyd pinned by SHA-256 (measured on the owner's
+  installation through the device bridge; platform.py byte-identical to CPython's v3.12.10 tag after CRLF -> LF), in a fresh
+  platform state, `platform._wmi_query` is replaced for the rest of the process by a counted function raising OSError, which
+  CPython's own Windows fallbacks catch. A runner (`run --target T -m MODULE | --script SCRIPT`) checks the scope and the
+  declared target's facts before running anything (`--path WHEEL` puts the verified pip wheel first, for the installer's
+  bootstrap; `--announce` adds one line on standard error for a console, never for a child whose output is judged); `observe native|contained` and `compare-markers` are the V1
+  qualification of ruling section 9 (every requirement marker of both candidate environments, under every extra, must decide
+  identically). `deps/profiles.py` LEGACY_WMI_CONTAINMENT names the target; never a scientific run.
+- `conftest.py` (root): every child pytest is started by `child_pytest` (contained where the session is; only the plugins it
+  names, whatever PYTEST_DISABLE_PLUGIN_AUTOLOAD the invoker set, CR-30; its whole output kept; its JUnit identities
+  admissible), `child_pytest_command` and `child_output_report`; a child inheriting GVC_WMI_CONTAINMENT without being
+  contained stops at import. All 11 child launches in 10 test files migrated; a test refuses any other launch.
+- `src/genomic_variant_classifier/repository_hygiene/child_output.py` (new; CHILD-OUTPUT-TAIL-1 resolved): 28 tail-only
+  assertions in 13 files, and three head-only ones, now write both streams in full and report head, tail, size and digest.
+- `src/genomic_variant_classifier/deps/pip_isolation.py` (new; CR-4, CR-14): `python -I -m pip --isolated`, PIP_CONFIG_FILE the
+  null device, an allow-listed environment (no PIP_* or PYTHON* variable of the caller); the transport variables passed are
+  printed; `contained=` starts the same pip through the containment's runner. `deps/environment_observation.py` runs its pips
+  under it (through the runner when the observation is contained) and records `pip config list` and the containment state.
+- `scripts/install_locked_profile.py` (CR-27, ENVIRONMENT-TARGET-PREFLIGHT-1 resolved; CR-4): a preflight from facts read
+  without `platform.uname()` refuses a wrong interpreter before anything exists; the folder is reserved by one exclusive
+  creation; `venv --without-pip`; pip from its wheel, verified against the toolchain record before use (given, or fetched by
+  the standard library from the index's JSON), installed offline; `pip config list` must print nothing; `--resume-retries`
+  travels as a flag, and so do the caller's PIP_RETRIES and PIP_DEFAULT_TIMEOUT (`--retries`, `--timeout`: pip ignores the
+  variables under `--isolated`); every pip (the bootstrap from the wheel included), the observation and the check run contained
+  on the legacy runtime. Measured in the development sandbox: drift
+  and train-test environments for linux-3.12 built and SATISFIED.
+- `deps/environment_contract.py`: Requires-Python judged on the lock's AND the actual interpreter (CR-26,
+  ENVIRONMENT-ACTUAL-REQUIRES-PYTHON-1 resolved; an empty or malformed field refused); the marker keys written out, so
+  validating a target observes no host fact (CR-28; two host queries per call before).
+- `scripts/make_roadmap_docx.py`: the provenance compares raw bytes (`git hash-object --no-filters`, CR-18).
+- Workflows (CO-07): `data_freshness.yml` and `teardown_abort_diagnostic.yml` install through the locked installer, with the
+  network-resilience settings the other installing workflows carry and the step proving the job runs that environment
+  (the diagnostic's Python version is now a choice of the profile's targets); `ci.yml`'s
+  remediation text installs pip-tools from the hashed toolchain record; a test refuses an unhashed install in any workflow.
+- Registered with executable witnesses (`docs/census/REGISTERED_DEFECTS_ct.json`): EXPOSURE-TRACE-CONSUMPTION-BINDING-1 (CR-21)
+  and CODE-IDENTITY-LITERAL-NORMALIZATION-1, -LATE-BINDING-1 and -CLASS-CONTEXT-1 (CR-22, with the census consumer).
+  CR-25's three-valued applicability recorded as adopted policy (ROADMAP section 6).
+- `docs/ROADMAP.md` v28 (set cr merged with its four records; set ct; the register); README (the installer, the contained
+  Windows pytest command, the badge); the census README. 10,253 -> 10,341 collected (+101 / -13 by node identity).
+
 ## 2026-12-09 (documentation and one script) -- set cr: ruling 8be995f2 reconciled; ADR-0007; the Word copy retired
 
 Owner ruling 8be995f2 (two parts: CQ-01 to CQ-09 and CQ-10 to CQ-17), audited in evaluation cr with seven measured

@@ -22,6 +22,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
 
 REPO = Path(__file__).resolve().parents[2]
 REGISTER = REPO / "docs/census/REGISTERED_DEFECTS_cd.json"
@@ -226,7 +227,7 @@ def test_witness_freshness_crash_exit_collision_1(tmp_path):
         [sys.executable, "-c", _CRASH_CHILD, str(REPO / "src"), str(REPO / "scripts/run_data_freshness.py"),
          str(REPO / "configs/data_freshness_baseline.json"), str(out)],
         cwd=str(tmp_path), env=env, capture_output=True, text=True, timeout=300)
-    assert proc.returncode == 1, proc.stderr[-2000:]          # the projection's "review required" code
+    assert proc.returncode == 1, child_report(proc, "test_witness_freshness_crash_exit_collision_1")          # the projection's "review required" code
     assert "TypeError" in proc.stderr and not out.exists()    # an execution failure, and no report
 
 

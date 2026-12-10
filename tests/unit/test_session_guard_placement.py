@@ -16,8 +16,6 @@ from __future__ import annotations
 
 import ast
 import os
-import subprocess
-import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -88,16 +86,16 @@ def test_passes():
 '''
 
 
-def test_a_session_laid_out_like_tests_drift_is_guarded_by_the_root_conftest(tmp_path, child_pytest_environment, child_conftest):
+def test_a_session_laid_out_like_tests_drift_is_guarded_by_the_root_conftest(tmp_path, child_pytest_environment, child_conftest,
+                                                                            child_pytest):
     project = tmp_path / "project"
     (project / "tests_drift").mkdir(parents=True)
     (project / "conftest.py").write_bytes(child_conftest())
     (project / "tests_drift" / "test_child.py").write_text(DRIFT_LAYOUT_TESTS, encoding="utf-8")
     env = child_pytest_environment(PYTHONPATH=os.pathsep.join([str(REPO / "src")] +
                                                                ([os.environ["PYTHONPATH"]] if os.environ.get("PYTHONPATH") else [])))
-    run = subprocess.run([sys.executable, "-m", "pytest", "tests_drift", "-q", "-p", "no:cacheprovider", "--confcutdir", str(project)],
-                         cwd=str(project),
-                         env=env, capture_output=True, text=True, timeout=600)
+    run = child_pytest(["tests_drift", "-q", "-p", "no:cacheprovider", "--confcutdir", str(project)], cwd=project, env=env,
+                       timeout=600, label="drift-layout child")
     out = run.stdout + run.stderr
     assert run.returncode == 1, out
     assert "5 passed, 3 errors" in out, out

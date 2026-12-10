@@ -50,6 +50,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -97,8 +98,7 @@ def _check_ignore(path: str) -> bool:
         cwd=str(_REPO_ROOT), capture_output=True, text=True, timeout=60)
     # 0 = ignored, 1 = not ignored, 128 = error.
     if out.returncode not in (0, 1):
-        pytest.fail("git check-ignore failed ({}): {}".format(
-            out.returncode, out.stderr.strip()[:200]))
+        pytest.fail("git check-ignore failed ({}):\n{}".format(out.returncode, child_report(out, "git check-ignore")))
     return out.returncode == 0
 
 
@@ -160,7 +160,7 @@ def test_the_source_reports_package_is_tracked():
     out = subprocess.run(
         ["git", "ls-files", "src/genomic_variant_classifier/reports"],
         cwd=str(_REPO_ROOT), capture_output=True, text=True, timeout=60)
-    assert out.returncode == 0, out.stderr.strip()[:200]
+    assert out.returncode == 0, child_report(out, "git ls-files")
     tracked = {line.strip() for line in out.stdout.splitlines() if line.strip()}
     for expected in ("src/genomic_variant_classifier/reports/__init__.py",
                      "src/genomic_variant_classifier/reports/report_generator.py"):

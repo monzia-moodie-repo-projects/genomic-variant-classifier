@@ -98,7 +98,10 @@ def _source_identity(md: Path) -> dict:
     commit = _git("rev-parse", "HEAD")
     rel = md.resolve().relative_to(REPO).as_posix() if _inside(md.resolve(), REPO) else None
     blob = _git("rev-parse", "HEAD:" + rel) if (commit and rel) else None
-    worktree_blob = _git("hash-object", "--", str(md.resolve())) if blob else None
+    # --no-filters (CR-18, set ct, 2026-12-10): the blob of the RAW bytes. Plain `git hash-object` applies the content filters
+    # .gitattributes names (`*.md text eol=lf`), so a working copy rewritten with CRLF hashed to the committed blob and the record
+    # said "equal" of different bytes (reproduced with Git 2.43.0 under this repository's .gitattributes, evaluation cs, R7).
+    worktree_blob = _git("hash-object", "--no-filters", "--", str(md.resolve())) if blob else None
     return {"path": rel or str(md.resolve()), "sha256": _sha256(md), "bytes": md.stat().st_size, "commit": commit,
             "equals_commit_blob": (blob is not None and blob == worktree_blob)}
 

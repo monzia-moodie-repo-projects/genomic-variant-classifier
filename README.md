@@ -5,7 +5,7 @@
 [![Tabular features](https://img.shields.io/badge/tabular%20features-91-blue.svg)]()
 [![Base models](https://img.shields.io/badge/base%20models-13-blue.svg)]()
 [![Agents](https://img.shields.io/badge/autonomous%20agents-22-blueviolet.svg)]()
-[![Tests](https://img.shields.io/badge/tests-10253-success.svg)]()
+[![Tests](https://img.shields.io/badge/tests-10341-success.svg)]()
 [![Status](https://img.shields.io/badge/status-active%20development-orange.svg)]()
 
 **Genomic Variant Classifier (GVC) is a research platform for investigating how human genomic variation contributes to
@@ -288,6 +288,9 @@ gene-disjoint evaluation.
 python scripts/install_locked_profile.py --profile train-test --target linux-3.12 --venv ../env-train-test   # training and tests
 python scripts/install_locked_profile.py --profile drift      --target linux-3.12 --venv ../env-drift        # drift monitor:
 #   nannyml requires lightgbm<4.6 while the ensemble trains on 4.6.0, so the drift monitor has its own environment
+# The installer refuses an interpreter that is not the target's BEFORE creating anything, reserves the new folder exclusively,
+# installs pip from its hash-verified wheel (fetched from the Python Package Index, or --pip-wheel FILE) and runs every pip
+# isolated from pip's variables and configuration files (deps/pip_isolation.py); the transport variables it passes are printed.
 
 # Tests, in the train-test environment (.github/workflows/ci.yml adds --tb=short and coverage, and starts pytest without the
 # workflow-command variables). The repository root's conftest.py guards BOTH suites: it runs joblib's thread backend
@@ -304,6 +307,10 @@ python scripts/install_locked_profile.py --profile drift      --target linux-3.1
 python -m pytest tests/ -q -rs --assert-suite-size
 python -m pytest tests/ -q -rs -m local_data          # only the local-data tests
 python -m pytest tests_drift/ -v -rs                  # in the drift environment, with the drift job's options
+# On Windows with Python 3.12.10 ONLY (WIN-WMI-QUERY-CRASH-1): start pytest through the pinned WMI containment, which replaces
+# platform._wmi_query with CPython's own fallback in that process and every child pytest a test starts (it refuses any other
+# runtime; it never applies to a scientific run). Everywhere else, the plain commands above.
+python -B src/genomic_variant_classifier/deps/wmi_containment.py run --target windows-3.12 -m pytest tests/ -q -rs --assert-suite-size
 
 # Run the API
 MODEL_PATH=models/phase2_pipeline.joblib \

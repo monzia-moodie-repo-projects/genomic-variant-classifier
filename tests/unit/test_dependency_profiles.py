@@ -285,7 +285,11 @@ def test_the_toolchain_pins_the_resuming_pip_and_one_resumption_budget_everywher
     assert PIP == ("pip", "26.3") and RESUME_RETRIES == 5
     source = (ROOT / "requirements-generator-toolchain.in").read_text(encoding="utf-8").splitlines()
     assert "pip==26.3" in source and "pip-tools==7.7.0" in source
-    for workflow in ("ci.yml", "drift_monitor.yml"):
+    # Every workflow that calls the installer (data_freshness.yml and teardown_abort_diagnostic.yml since set ct, 2026-12-10).
+    callers = sorted(w.name for w in (ROOT / ".github" / "workflows").glob("*.yml")
+                     if "scripts/install_locked_profile.py" in w.read_text(encoding="utf-8"))
+    assert callers == ["ci.yml", "data_freshness.yml", "drift_monitor.yml", "teardown_abort_diagnostic.yml"], callers
+    for workflow in callers:
         text = (ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
         assert re.findall(r'^\s+PIP_RESUME_RETRIES: "(\d+)"$', text, flags=re.M) == [str(RESUME_RETRIES)], workflow
 

@@ -1,0 +1,41 @@
+{
+ "schema": "gvc.registered-defects/1",
+ "author": "Monzia Moodie",
+ "measured_on": "main 6ab993bba1ba8a1a642373a4ef835c5e0cff2c18, 2026-12-10",
+ "rulings": [
+  "007f6893 / SHA-256 007f6893 (rulings CR-8 to CR-25, 2026-12-10: CR-21 and CR-22; evaluation cs, refinements R2 and R3)"
+ ],
+ "scope": "Open defects registered by set ct. EXPOSURE-TRACE-CONSUMPTION-BINDING-1 is repaired in the asthma endpoint-binding delivery (CQ-10, CR-12, CR-21), before the first asthma benchmark result is released. The three code-identity defects concern the existing symbol-closure representation (code_identity.py, Git blob 18197be95805531c2e17fe1d71a101b6c2590ef4); a repair is a VERSIONED closure schema whose consumers are strengthened, never a migration of the sealed historical digests (ruling 007f6893, section 12). A change in an imported module is a documented SCOPE LIMITATION of a symbol closure, not a registered defect (ruling 007f6893, section 11).",
+ "affects_grammar": "`path::qualified name` of a module-level function or class or a method `Class.method`, checked to exist through Python's syntax tree.",
+ "why_not_the_feature_census": "docs/census/FEATURE_CENSUS_1D1a.json requires every defect's `affects` to name a census feature or information source; these defects affect no feature, so `affects` names the entry point each witness exercises.",
+ "registered_defects": [
+  {
+   "id": "EXPOSURE-TRACE-CONSUMPTION-BINDING-1",
+   "statement": "assess_execution parses the exposure trace with read_exposure_trace and then computes exposure_trace_sha256 by reopening the directory, so files replaced between the two reads give an assessment whose status and outcomes come from one trace and whose published trace identity is another's (ruling 007f6893, CR-21; reproduced through the entry point by evaluation cs, R2).",
+   "affects": [
+    "src/genomic_variant_classifier/inference/evaluation_boundary.py::assess_execution"
+   ]
+  },
+  {
+   "id": "CODE-IDENTITY-LITERAL-NORMALIZATION-1",
+   "statement": "closure_digest_of_text normalises source text line by line, so two functions whose string constants differ only by a blank line inside a triple-quoted literal receive the same closure digest while returning different values (ruling 007f6893, section 9.2 and CR-22).",
+   "affects": [
+    "src/genomic_variant_classifier/code_identity.py::closure_digest_of_text"
+   ]
+  },
+  {
+   "id": "CODE-IDENTITY-LATE-BINDING-1",
+   "statement": "The module table keeps the FIRST binding of a module-level name, so a later reassignment that is the effective value (SCALE = 1, then SCALE = 2) is omitted: changing only the later value leaves the closure digest of a function that returns SCALE unchanged while its result changes (ruling 007f6893, section 9.2 and CR-22).",
+   "affects": [
+    "src/genomic_variant_classifier/code_identity.py::closure_digest_of_text"
+   ]
+  },
+  {
+   "id": "CODE-IDENTITY-CLASS-CONTEXT-1",
+   "statement": "A method's closure digest omits its class context: a class attribute it reads through self, and a sibling method it calls through self. Consumers bind method-only digests as behaviour identities: docs/census/FEATURE_CENSUS_1D1a.json binds DataPrepPipeline._load_and_label, whose digest is unchanged when the null-key leak guard it calls, _assert_clean_cohort (INCIDENT_2026-05-31), is reduced to `return None` (ruling 007f6893, CR-22; the consumer condition measured by evaluation cs, R3).",
+   "affects": [
+    "src/genomic_variant_classifier/code_identity.py::closure_digest_of_text"
+   ]
+  }
+ ]
+}

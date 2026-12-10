@@ -42,6 +42,7 @@ import subprocess
 import sys
 
 import pytest
+from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
 
 #: The SIX agents that resolve an output location from self._root.
 #:
@@ -169,14 +170,14 @@ def test_the_default_TRACKS_the_environment_not_the_cwd(tmp_path):
     env = {**os.environ, "GVC_PROJECT_ROOT": str(fake)}
     out = subprocess.run([sys.executable, "-B", "-c", code],
                          capture_output=True, text=True, env=env, timeout=300)
-    assert out.returncode == 0, out.stderr[-800:]
+    assert out.returncode == 0, child_report(out, "test_the_default_TRACKS_the_environment_not_the_cwd")
     assert str(fake.resolve()) in out.stdout, out.stdout.strip()
 
     # The cwd does NOT move it: same code, no variable, launched elsewhere.
     env2 = {k: v for k, v in os.environ.items() if k != "GVC_PROJECT_ROOT"}
     out2 = subprocess.run([sys.executable, "-B", "-c", code], cwd=str(tmp_path),
                           capture_output=True, text=True, env=env2, timeout=300)
-    assert out2.returncode == 0, out2.stderr[-800:]
+    assert out2.returncode == 0, child_report(out2, "test_the_default_TRACKS_the_environment_not_the_cwd")
     assert str(tmp_path) not in out2.stdout, out2.stdout.strip()
 
 
@@ -195,4 +196,4 @@ def test_a_NONEXISTENT_env_override_now_RAISES():
                          capture_output=True, text=True, env=env, timeout=300)
     assert out.returncode != 0, "a nonexistent override was accepted"
     assert ("RuntimePathError" in out.stderr
-            or "not a directory" in out.stderr), out.stderr[-500:]
+            or "not a directory" in out.stderr), child_report(out, "test_a_NONEXISTENT_env_override_now_RAISES")

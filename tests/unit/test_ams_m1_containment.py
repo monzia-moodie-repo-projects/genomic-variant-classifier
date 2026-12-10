@@ -40,6 +40,7 @@ import genomic_variant_classifier
 from genomic_variant_classifier.agent_layer import message_bus as MB
 from genomic_variant_classifier.agent_layer.shared_state import SharedState
 from genomic_variant_classifier.state.json_state_store import StateCorruptionError
+from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
 
 _SRC = str(Path(genomic_variant_classifier.__file__).resolve().parents[1])
 
@@ -235,10 +236,10 @@ def test_f06_the_approval_switch_fails_closed():
     """W06: GVC_REQUIRE_HUMAN_APPROVAL set to '1', 'yes', 'on' or 'TRUE ' DISABLED human approval."""
     for value in ("1", "yes", "on", "TRUE ", "true"):
         r = _approval(value)
-        assert r.returncode == 0 and r.stdout.strip() == "True", (value, r.stdout, r.stderr[-300:])
+        assert r.returncode == 0 and r.stdout.strip() == "True", child_report(r, "approval switch {!r}".format(value))
     for value in ("0", "no", "off", " False"):
         r = _approval(value)
-        assert r.returncode == 0 and r.stdout.strip() == "False", (value, r.stdout, r.stderr[-300:])
+        assert r.returncode == 0 and r.stdout.strip() == "False", child_report(r, "approval switch {!r}".format(value))
     r = _approval("ture")
     assert r.returncode != 0 and "GVC_REQUIRE_HUMAN_APPROVAL" in r.stderr
 

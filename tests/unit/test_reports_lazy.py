@@ -26,6 +26,7 @@ import subprocess
 import sys
 
 import pytest
+from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
 
 
 #: TWO probes, split by COST -- measured, not guessed.
@@ -87,12 +88,12 @@ def _probe(which: str) -> dict:
                              capture_output=True, text=True, timeout=300)
         if out.returncode != 0:
             pytest.fail("the {} probe failed:\n{}".format(
-                which, out.stderr[-1200:]))
+                which, child_report(out, "reports probe " + which)))
         try:
             _CACHE[which] = json.loads(out.stdout.strip().splitlines()[-1])
         except Exception as exc:                               # noqa: BLE001
-            pytest.fail("could not parse the {} probe ({}): {!r}".format(
-                which, exc, out.stdout[-400:]))
+            pytest.fail("could not parse the {} probe ({}):\n{}".format(
+                which, exc, child_report(out, "reports probe " + which)))
     return _CACHE[which]
 
 

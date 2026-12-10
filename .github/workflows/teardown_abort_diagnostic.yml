@@ -33,12 +33,23 @@ on:
         required: false
         default: "400"
       python_version:
-        description: "Python version to probe (the failure was seen on 3.12)"
+        description: "Python version to probe (the failure was seen on 3.12); a declared target of the training-and-test profile"
         required: false
+        type: choice
+        options: ["3.12", "3.11"]
         default: "3.12"
 
 permissions:
   contents: read
+
+# Network resilience for the profile's installation, as ci.yml and drift_monitor.yml carry it (since set ct, 2026-12-10, when this
+# workflow began installing the training-and-test lock): scripts/install_locked_profile.py passes PIP_RETRIES and
+# PIP_DEFAULT_TIMEOUT to pip as --retries and --timeout (pip ignores the variables under --isolated), and refuses any
+# PIP_RESUME_RETRIES other than the budget declared in deps/profiles.py (RESUME_RETRIES).
+env:
+  PIP_RETRIES: "5"
+  PIP_DEFAULT_TIMEOUT: "60"
+  PIP_RESUME_RETRIES: "5"
 
 jobs:
   probe:
@@ -74,18 +85,29 @@ jobs:
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
         with:
           python-version: ${{ github.event.inputs.python_version }}
-          cache: pip
 
       # Fidelity matters: the abort may depend on what else is loaded in the
-      # interpreter, so the environment is built with the SAME steps as the
-      # pytest job in ci.yml rather than a reduced set.
-      - name: Install dependencies exactly as the pytest job does
+      # interpreter, so the environment is built with the SAME procedure as the
+      # pytest job in ci.yml rather than a reduced set: scripts/install_locked_profile.py
+      # and the training-and-test lock. Until set ct (2026-12-10) this step still ran
+      # the pytest job's OLD steps -- an unpinned upgrade of pip and four installs
+      # without hashes -- after the pytest job had moved to the locked installer,
+      # so its claim of fidelity had stopped being true. No pip cache: the installer
+      # downloads with --no-cache-dir.
+      - name: Install the training-and-test profile exactly as the pytest job does
+        shell: bash
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-api.lock
-          pip install -r requirements.txt
-          pip install -r requirements-dev.txt
-          pip install -e .
+          set -euo pipefail
+          python scripts/install_locked_profile.py --profile train-test --target "linux-${{ github.event.inputs.python_version }}" \
+            --venv "$RUNNER_TEMP/venv-train-test"
+          echo "$RUNNER_TEMP/venv-train-test/bin" >> "$GITHUB_PATH"
+
+      - name: Every later step runs the proven environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(command -v python)" = "$RUNNER_TEMP/venv-train-test/bin/python"
+          command -v python
 
       - name: Install the GNU Debugger and enable core dumps
         run: |

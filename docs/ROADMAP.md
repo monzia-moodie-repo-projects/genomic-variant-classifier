@@ -1,6 +1,6 @@
 # GenAssoc / genomic-variant-classifier - Living Roadmap
 
-**Version: 2026-12-09 (v27: set cr -- ruling 8be995f2 reconciled into the portfolio and the decision projection; ADR-0007; the tracked Word copy of this roadmap retired)  |  Owner: Monzia Moodie**
+**Version: 2026-12-10 (v28: set ct -- workflow hygiene: the WMI containment of the legacy Windows runtime, every child pytest launched, plugin-scoped and kept whole, pip from its verified wheel under one isolation policy, Requires-Python judged on the actual interpreter, the installer's preflight and reservation; four defects registered)  |  Owner: Monzia Moodie**
 
 Repo: github.com/monzia-moodie-repo-projects/genomic-variant-classifier
 
@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **10,253 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **10,341 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -192,7 +192,12 @@ documents, this section) MERGED 2026-12-09 (pull request #100, merge commit 2b31
 verification `GVC_delivery_cq_merge_verified_20261209T124557Z.json`, branch deleted
 `GVC_branches_deleted_20261209T134950Z.json`, workspace removed `GVC_cleanup_20261209T135135Z.json`). Set cr (ruling
 8be995f2 recorded: CQ-01 to CQ-17, CP-1 to CP-5 ruled, evaluation cr's CR-1 to CR-7; ADR-0007; the Word copy retired) is
-BUILT 2026-12-09 on branch `docs/decision-reconciliation-20261209`, awaiting the owner's validation and pull request.
+MERGED 2026-12-10 (pull request #101, merge commit 6ab993bb at 05:15 UTC; preservation of the stopped V1's evidence
+`GVC_delivery_cr_failed_v1_preserved_20261210T133037Z.json` and `..._20261210T195905Z.json`, byte-identical; merge verification
+`GVC_delivery_cr_merge_verified_20261210T142743Z.json`; branch deleted `GVC_branches_deleted_20261210T195345Z.json`; both
+workspaces removed `GVC_cleanup_20261210T202516Z.json`). Set ct (workflow hygiene; owner ruling 28457cdb of 2026-12-10,
+section 20 and CR-26 to CR-30, with evaluation ct's refinements) is BUILT 2026-12-10 on branch
+`repairs/workflow-hygiene-20261210`, awaiting the owner's validation and pull request.
 Next, in the ruling's partial order (CQ-17): workflow hygiene (CP-2 with CR-4, CO-07), the ruling preservation
 (ADR-0007, section 3; five rulings, restricted custody where the owner decided it) and asthma source acquisition, then
 sets ce and cf, the calibration authority repair and 1D-1c.2B/2C.
@@ -201,7 +206,8 @@ sets ce and cf, the calibration authority repair and 1D-1c.2B/2C.
 
 Present-state items, by identifier; each is recorded in full where it was filed.
 
-- **Windows validation and owner-block findings (2026-11-27/28).** WIN-WMI-QUERY-CRASH-1: collection on Python 3.12.10 died in ntdll after a cancelled WMI query from the same PID (20 s earlier). The probe completed 10 platform queries and 3 collections; unchanged validation subsequently passed. A WMI race is plausible (CPython #125315); the exact cause is unresolved. Preserve failed receipts and rerun the unchanged candidate after diagnostics.
+- **Windows validation and owner-block findings (2026-11-27/28; 2026-12-09).** WIN-WMI-QUERY-CRASH-1: collection on Python 3.12.10 died in ntdll after a cancelled WMI query from the same PID (20 s earlier); the unchanged validation then passed. SECOND OCCURRENCE 2026-12-09: set cr's V1 stopped when a child pytest of `tests/unit/test_github_workflow_command_isolation.py` died with 0xC000070A; the unchanged rerun passed. The located cause (a strongly supported hypothesis, not an established root cause): CPython 3.12.10's `PC/_wmimodule.cpp` worker uses the caller's stack structure after the caller's timeout; python/cpython GH-130727 (merged 2025-05-20) copies it, in 3.13 and 3.14.0 onwards, never in 3.12 (the earlier citation of #125315 corrected). CONTAINED by set ct, by explicit policy and pinned scope (`deps/wmi_containment.py`; `deps/profiles.py` LEGACY_WMI_CONTAINMENT): the tests, every child pytest, the environment observation, the environment check and every pip the installer and the observation start, on CPython 3.12.10 for Windows, replace `platform._wmi_query` with CPython's own OSError fallback; never a scientific run. Python 3.14.11 is the succession target (diagnostic program B0 to B8; stage B1's census in evaluation ct). Preserve failed receipts and rerun the unchanged candidate after diagnostics.
+- **Set ct, resolved 2026-12-10 (each with a test that failed before its repair).** ENVIRONMENT-ACTUAL-REQUIRES-PYTHON-1 (CR-26): Requires-Python was judged on the lock's interpreter only (a lock target 3.12.3, a host 3.12.10 and `>=3.12.3,<3.12.9` were SATISFIED; `pip check` 26.3 says "No broken requirements found." of `<3.0`); `environment_contract.requires_python_issues` judges both, an empty or malformed field refused. ENVIRONMENT-TARGET-PREFLIGHT-1 (CR-27): the installer now refuses a wrong interpreter before anything exists, from facts read without `platform.uname()`, and reserves its folder by one exclusive creation. CR-28: validating a target's completeness no longer observes the host (2 host queries per call before). CHILD-OUTPUT-TAIL-1: 28 tail-only assertions in 13 files (and three head-only ones) now keep the child's whole output in files and report head and tail (`repository_hygiene/child_output.py`). CR-30: a child pytest loads only the plugins it names, whatever PYTEST_DISABLE_PLUGIN_AUTOLOAD the invoker set; all 11 child launches go through the root conftest's `child_pytest`, which can admit the child's exact test identities. CR-4 and CR-14: pip comes from its verified wheel (the bundled pip never runs) and every pip runs `--isolated` with PIP_CONFIG_FILE the null device in an allow-listed environment (`deps/pip_isolation.py`); `pip config list` must print nothing. CR-18: the roadmap export's provenance compares raw bytes (`git hash-object --no-filters`). CO-07: `data_freshness.yml` and `teardown_abort_diagnostic.yml` install through the locked installer (no unhashed install in any workflow, tested).
 - **V2-RECEIPT-LINE-1.** Promotion refused the V1 run record and accepted VALIDATION_RECEIPT.json. Name the required artifact in the prompt and diagnostic; verify schema, digest and candidate identity. The wrong-artifact refusal is required.
 - **CLEANUP-TIMING-1.** Record measurement and deletion separately by target, retaining stop state and the resolved link count. Derive the single confirmation prompt from the exact measured plan. The am attempt stopped safely on 16 items plus four links; two workspace inventories took 17.7 s and 21.6 s. Revision B then passed (record 05a15ce3): inventory 23.0 s, deletion 161.1 s (122,827 files) and 225.2 s (127,643 files), 7:16.5 in all; the earlier complete cleanup's 50:56 was mostly the confirmation prompt waiting, so the 1 h 40 min estimate derived from it was 14 times too high. Estimate from measured phases only.
 - **INLINE-SPLIT-PASTE-1.** Joining two inline fragments fused tokens and failed PowerShell parsing before execution. Distribute one digest-pinned, parse-checked script per block; keep any inline copy whole.
@@ -385,6 +391,22 @@ ScienceClaw ledger); every state write is one locked
   an impossible count, placeholder identities). Possible effect: an endpoint other than the contracted Delta H(20)
   released as "evaluated". Historical impact: none -- no confirmatory asthma evaluation has run. Repair before the first
   benchmark result (CQ-10): the endpoint identified by the symbol-closure digest of `recovery_contrast`.
+- **Registered 2026-12-10 (set ct; measured at `6ab993bb`; executable witnesses, `docs/census/REGISTERED_DEFECTS_ct.json`).**
+  EXPOSURE-TRACE-CONSUMPTION-BINDING-1 (CR-21): `assess_execution` parses the exposure trace and then hashes it by reopening
+  the directory; files replaced between the two reads give trace A's verdict under trace B's identity (reproduced through the
+  entry point). Repair in the endpoint-binding delivery (CQ-10, CR-12): one consumption boundary that hashes the bytes it parsed.
+  CODE-IDENTITY-LITERAL-NORMALIZATION-1, CODE-IDENTITY-LATE-BINDING-1 and CODE-IDENTITY-CLASS-CONTEXT-1 (CR-22): the existing
+  symbol closure (`code_identity.py`, blob 18197be9) gives one digest to two programs with different results -- a blank line
+  inside a string literal, a later reassignment of a module-level name, a class attribute read through `self`; and the census's
+  method-only digest of `DataPrepPipeline._load_and_label` survives reducing the null-key guard it calls to `return None`.
+  Repair: a VERSIONED closure schema and strengthened consumers, never a migration of sealed historical digests; a change in an
+  imported module is a documented scope limitation of a symbol closure.
+- **Adopted 2026-12-10 (CR-25, owner ruling 007f6893, Part VIII): the applicability of a known defect is three-valued** --
+  applicable, demonstrably non-applicable, unresolved -- per execution purpose (source metadata acquisition, score-blind source
+  qualification, synthetic numerical qualification, a DANDELION scientific investigation, scientific classifier fitting,
+  production deployment). A known defect is excluded from an execution's blockers only when its non-applicability is
+  established; an applicable or unresolved one remains a blocker for the affected scientific claim. This refines, and does not
+  weaken, the standing preconditions of section 5.
 - **Scheduled.** The legacy-roadmap carry-forward audit: 47 of the 55 item identifiers in the first archive were not
   mentioned in the roadmap when measured on 2026-09-28; absence is not resolution.
 
@@ -755,3 +777,16 @@ ScienceClaw ledger); every state write is one locked
   witness (section 6; `docs/census/REGISTERED_DEFECTS_cr.json`). No model, feature,
   source, admission or deployment change. 10,235 -> 10,253 collected (+18: `tests/unit/test_make_roadmap_docx.py` 14, the
   witness file 4).
+- **2026-12-10 -- set ct: workflow hygiene (owner ruling 28457cdb, section 20 and CR-26 to CR-30; rulings 007f6893 CR-18,
+  CR-21, CR-22 and CR-25; evaluations cs and ct).** WIN-WMI-QUERY-CRASH-1 contained on CPython 3.12.10 for Windows by explicit
+  policy and pinned scope (`deps/wmi_containment.py`; platform.py and _wmi.pyd pinned by SHA-256, measured independently of the
+  interpreter): the tests, every child pytest, the environment observation and the environment check, and every pip the
+  installer and the observation start (pip's user agent and `pip check` read the host's facts). Every child pytest is
+  started by the root conftest's `child_pytest` (contained where the session is, only the plugins it names, its whole output
+  kept, its identities admissible); CHILD-OUTPUT-TAIL-1 resolved. `scripts/install_locked_profile.py`: a preflight without
+  `platform.uname()` refuses a wrong interpreter before anything exists, an exclusive reservation, pip from its verified wheel
+  under one isolation policy (`deps/pip_isolation.py`), `pip config list` empty. Requires-Python judged on the actual
+  interpreter (CR-26); target validation without host queries (CR-28); raw-byte roadmap provenance (CR-18); two workflows moved
+  to the locked installer (CO-07). Four defects registered with witnesses (`docs/census/REGISTERED_DEFECTS_ct.json`); CR-25's
+  three-valued applicability adopted. No model, feature, source, admission or deployment change; scientific fitting stays
+  closed. 10,253 -> 10,341 collected (+101 / -13 by node identity).

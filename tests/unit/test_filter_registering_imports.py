@@ -167,7 +167,7 @@ def test_never_runs():
 CHILD_INI = "[pytest]\nfilterwarnings =\n    error::ResourceWarning\n"
 
 
-def _child(tmp_path: Path, environment, conftest, listed: tuple, tests: str, expected_planted: int = 0) -> tuple:
+def _child(tmp_path: Path, environment, conftest, child_pytest, listed: tuple, tests: str, expected_planted: int = 0) -> tuple:
     project = tmp_path / "project"
     (project / "tests").mkdir(parents=True)
     (project / "pytest.ini").write_text(CHILD_INI, encoding="utf-8")
@@ -182,8 +182,8 @@ def _child(tmp_path: Path, environment, conftest, listed: tuple, tests: str, exp
     env = environment(PYTHONPATH=os.pathsep.join([str(REPO / "src"), str(library)] +
                                                  ([os.environ["PYTHONPATH"]] if os.environ.get("PYTHONPATH") else [])),
                       GVC_EXPECTED_PLANTED=str(expected_planted))
-    run = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider", "--confcutdir", str(project)],
-                         cwd=str(project), env=env, capture_output=True, text=True, timeout=600)
+    run = child_pytest(["tests", "-q", "-p", "no:cacheprovider", "--confcutdir", str(project)], cwd=project, env=env, timeout=600,
+                       label="filter-registering child")
     return run.returncode, run.stdout + run.stderr
 
 
@@ -200,8 +200,8 @@ def test_a_child_projects_conftest_differs_from_the_root_one_in_the_list_alone(c
         assert len(copy) == len(original) - (node.end_lineno - node.lineno)
 
 
-def test_a_module_first_imported_inside_a_test_and_not_listed_fails_that_test(tmp_path, child_pytest_environment, child_conftest):
-    code, out = _child(tmp_path, child_pytest_environment, child_conftest, (), FIRST_IMPORTED_INSIDE_A_TEST, expected_planted=1)
+def test_a_module_first_imported_inside_a_test_and_not_listed_fails_that_test(tmp_path, child_pytest_environment, child_conftest, child_pytest):
+    code, out = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, (), FIRST_IMPORTED_INSIDE_A_TEST, expected_planted=1)
     assert code == 1, out
     assert "2 passed, 1 error" in out, out
     assert out.count(" ERROR at teardown of ") == 1, out
@@ -219,10 +219,10 @@ def test_a_module_first_imported_inside_a_test_and_not_listed_fails_that_test(tm
 
 
 def test_a_listed_module_registers_nothing_any_test_sees_and_a_listed_absent_one_is_named(tmp_path, child_pytest_environment,
-                                                                                          child_conftest):
+                                                                                          child_conftest, child_pytest):
     """A listed module's warning at import reaches pytest's own report, as one emitted during collection would."""
     listed = ("gvc_planted_absent_module", "gvc_planted_registers", "gvc_planted_warns")
-    code, out = _child(tmp_path, child_pytest_environment, child_conftest, listed, FIRST_IMPORTED_INSIDE_A_TEST, expected_planted=0)
+    code, out = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, listed, FIRST_IMPORTED_INSIDE_A_TEST, expected_planted=0)
     assert code == 0, out
     assert "2 passed, 1 warning in " in out and "error" not in out, out
     assert "warnings summary" in out and "UserWarning: planted warning at import" in out, out
@@ -231,8 +231,8 @@ def test_a_listed_module_registers_nothing_any_test_sees_and_a_listed_absent_one
             "; absent in this environment: gvc_planted_absent_module" in out), out
 
 
-def test_a_module_imported_at_collection_and_not_listed_stops_the_session(tmp_path, child_pytest_environment, child_conftest):
-    code, out = _child(tmp_path, child_pytest_environment, child_conftest, (), IMPORTED_AT_COLLECTION)
+def test_a_module_imported_at_collection_and_not_listed_stops_the_session(tmp_path, child_pytest_environment, child_conftest, child_pytest):
+    code, out = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, (), IMPORTED_AT_COLLECTION)
     assert code == 4, out                                                           # pytest.ExitCode.USAGE_ERROR
     assert "THE WARNING STATE CHANGED WHILE TESTS WERE COLLECTED (WARNING-FILTER-REORDER-AT-FIRST-IMPORT-1)" in out, out
     assert "    new:  ignore  message='planted at import'  category=UserWarning  module=None  line=0" in out, out
@@ -242,8 +242,8 @@ def test_a_module_imported_at_collection_and_not_listed_stops_the_session(tmp_pa
     assert "passed" not in out and "0 tests checked" in out, out
 
 
-def test_a_test_module_that_registers_a_filter_at_module_level_stops_the_session(tmp_path, child_pytest_environment, child_conftest):
-    code, out = _child(tmp_path, child_pytest_environment, child_conftest, (), REGISTERS_AT_MODULE_LEVEL)
+def test_a_test_module_that_registers_a_filter_at_module_level_stops_the_session(tmp_path, child_pytest_environment, child_conftest, child_pytest):
+    code, out = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, (), REGISTERS_AT_MODULE_LEVEL)
     assert code == 4, out
     assert "THE WARNING STATE CHANGED WHILE TESTS WERE COLLECTED" in out, out
     assert "    new:  ignore  message='planted by a test module'  category=UserWarning  module=None  line=0" in out, out
@@ -251,9 +251,9 @@ def test_a_test_module_that_registers_a_filter_at_module_level_stops_the_session
 
 
 def test_a_test_module_that_replaces_showwarning_at_module_level_stops_the_session(tmp_path, child_pytest_environment,
-                                                                                   child_conftest):
+                                                                                   child_conftest, child_pytest):
     """The collection check compares the whole warning state the per-test guard compares, not only the filters."""
-    code, out = _child(tmp_path, child_pytest_environment, child_conftest, (), REPLACES_SHOWWARNING_AT_MODULE_LEVEL)
+    code, out = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, (), REPLACES_SHOWWARNING_AT_MODULE_LEVEL)
     assert code == 4, out
     assert "THE WARNING STATE CHANGED WHILE TESTS WERE COLLECTED" in out and "warnings.showwarning was replaced" in out, out
     assert "passed" not in out, out
@@ -261,11 +261,11 @@ def test_a_test_module_that_replaces_showwarning_at_module_level_stops_the_sessi
 
 def test_a_listed_module_that_is_installed_and_fails_to_import_stops_the_session_and_says_everything(tmp_path,
                                                                                                    child_pytest_environment,
-                                                                                                   child_conftest):
+                                                                                                   child_conftest, child_pytest):
     """pytest runs neither the terminal summary nor sessionfinish after session start raises, so the usage error itself carries
     the warning the import emitted and the file it wrote into the checkout (the independent review of 2026-11-05 measured both
     lost)."""
-    code, out = _child(tmp_path, child_pytest_environment, child_conftest, ("gvc_planted_broken",),
+    code, out = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, ("gvc_planted_broken",),
                        "def test_never_runs():\n    pass\n")
     assert code == 4, out
     assert "imports 'gvc_planted_broken' at session start" in out, out
@@ -276,9 +276,9 @@ def test_a_listed_module_that_is_installed_and_fails_to_import_stops_the_session
 
 
 def test_a_listed_module_whose_import_warning_is_an_error_entry_stops_the_session_and_says_so(tmp_path, child_pytest_environment,
-                                                                                            child_conftest):
+                                                                                            child_conftest, child_pytest):
     """The child's configuration has error::ResourceWarning: the import's ResourceWarning is raised, and the message says why."""
-    code, out = _child(tmp_path, child_pytest_environment, child_conftest, ("gvc_planted_warns_an_error",),
+    code, out = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, ("gvc_planted_warns_an_error",),
                        "def test_never_runs():\n    pass\n")
     assert code == 4, out
     assert "It is installed and failed to import: ResourceWarning: planted resource warning" in out, out

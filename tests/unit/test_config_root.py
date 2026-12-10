@@ -41,6 +41,7 @@ from pathlib import Path
 import pytest
 
 from genomic_variant_classifier.agent_layer import config as C
+from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
 
 _REPO = Path(__file__).resolve().parents[2]
 _CONFIG = _REPO / "src" / "genomic_variant_classifier" / "agent_layer" / "config.py"
@@ -155,7 +156,7 @@ def test_project_root_does_not_depend_on_the_working_directory(tmp_path):
     )
     out = subprocess.run([sys.executable, "-c", code], cwd=str(tmp_path),
                          capture_output=True, text=True, timeout=120)
-    assert out.returncode == 0, out.stderr[-400:]
+    assert out.returncode == 0, child_report(out, "test_project_root_does_not_depend_on_the_working_directory")
     assert out.stdout.strip() == str(C.PROJECT_ROOT), (
         out.stdout.strip(), str(C.PROJECT_ROOT))
 
@@ -225,7 +226,7 @@ def test_the_two_root_domains_can_DIVERGE(tmp_path):
                GVC_ARTIFACT_ROOT=str(artifacts))
     out = subprocess.run([sys.executable, "-B", "-c", code], env=env,
                          capture_output=True, text=True, timeout=300)
-    assert out.returncode == 0, out.stderr[-800:]
+    assert out.returncode == 0, child_report(out, "test_the_two_root_domains_can_DIVERGE")
     root, shap, lit, ckpt = [Path(l) for l in out.stdout.strip().splitlines()]
 
     assert root == repo.resolve(), (root, repo)
@@ -261,7 +262,7 @@ def test_runtime_paths_are_a_SNAPSHOT_not_a_live_lookup(tmp_path):
     ) % str(tmp_path)
     out = subprocess.run([sys.executable, "-B", "-c", code],
                          capture_output=True, text=True, timeout=300)
-    assert out.returncode == 0, out.stderr[-800:]
+    assert out.returncode == 0, child_report(out, "test_runtime_paths_are_a_SNAPSHOT_not_a_live_lookup")
     before, after = out.stdout.strip().splitlines()
     assert before == after, (before, after)
 
@@ -285,7 +286,7 @@ def test_GVC_PROJECT_ROOT_still_overrides(tmp_path):
     env = dict(os.environ, GVC_PROJECT_ROOT=str(fake))
     out = subprocess.run([sys.executable, "-c", code], env=env,
                          capture_output=True, text=True, timeout=120)
-    assert out.returncode == 0, out.stderr[-400:]
+    assert out.returncode == 0, child_report(out, "test_GVC_PROJECT_ROOT_still_overrides")
     assert out.stdout.strip() == str(fake.resolve()), out.stdout.strip()
 
 
@@ -301,7 +302,7 @@ def test_a_WRONG_GVC_PROJECT_ROOT_raises_rather_than_being_used(tmp_path):
                          capture_output=True, text=True, timeout=120)
     assert out.returncode != 0, "a non-repository was accepted as the root"
     assert "RuntimePathError" in out.stderr or "not this repository" in out.stderr, (
-        out.stderr[-400:])
+        child_report(out, "test_a_WRONG_GVC_PROJECT_ROOT_raises_rather_than_being_used"))
 
 
 # ---- the dead constants are recorded, not silently kept ----------------

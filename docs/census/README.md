@@ -281,3 +281,20 @@ with a sealed contract, the observed environment or the running checkout (EVALUA
 repair, before the first asthma benchmark result is released, binds the endpoint by the symbol-closure digest of
 `inference/endpoints.py::recovery_contrast` (evaluation cr, CR-3), removes the witness and the registration and adds the
 inverted test. An integrity test refuses an identifier another register already uses.
+
+## Set ct: four registered defects with witnesses (owner ruling 007f6893, CR-21 and CR-22, 2026-12-10)
+
+`REGISTERED_DEFECTS_ct.json` (schema `gvc.registered-defects/1`, measured at main `6ab993bb`) registers 4 open defects, each with
+an executable witness in `tests/unit/test_registered_defect_witnesses_ct.py` that passes while the defect exists:
+
+- EXPOSURE-TRACE-CONSUMPTION-BINDING-1: `inference/evaluation_boundary.py::assess_execution` parses the exposure trace and then
+  hashes the directory again, so a trace replaced between the two reads is published under the other trace's identity
+  (reproduced through the entry point with the module's own fixtures). Repaired with the endpoint binding (CQ-10, CR-12), by
+  one consumption boundary that hashes the bytes it parsed.
+- CODE-IDENTITY-LITERAL-NORMALIZATION-1, CODE-IDENTITY-LATE-BINDING-1, CODE-IDENTITY-CLASS-CONTEXT-1: the existing symbol closure
+  (`code_identity.py`, Git blob 18197be9, checked by a test) gives one digest to two programs with different results; the
+  class-context witness includes the consumer the ruling's condition requires -- `FEATURE_CENSUS_1D1a.json` binds the
+  method-only digest of `DataPrepPipeline._load_and_label`, which survives reducing the null-key guard it calls to
+  `return None`. The repair is a versioned closure schema with strengthened consumers, never a migration of sealed digests.
+
+The integrity tests refuse an identifier another register already uses (set cr's test now reads this register too).

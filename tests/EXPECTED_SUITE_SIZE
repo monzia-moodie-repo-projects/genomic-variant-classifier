@@ -8785,4 +8785,23 @@
 #   cell count refuses instead of being truncated). tests/unit/test_registered_defect_witnesses_cr.py +4 (new: the register
 #   is well formed; one witness per registered defect; no identifier collides with another register; the witness of
 #   EVALUATION-ENDPOINT-CONTRACT-BINDING-1). (tests_drift/: unchanged, 22.)
-10253
+# 2026-12-10  SET CT: WORKFLOW HYGIENE (owner ruling 28457cdb of 2026-12-10, section 20 and CR-26 to CR-30; rulings 007f6893
+#   CR-18, CR-21, CR-22; evaluation ct) -- +88 (collected against 10,253; by node identity +101 / -13).
+#   tests/unit/test_wmi_containment.py +30 (new: the containment activates only inside its pinned scope, in a fresh platform
+#   state, once; the fallback is CPython's own and reads the environment; the runner refuses outside the scope before running
+#   anything and runs a module or a script as Python would, and pip from a wheel given by --path, refusing any other --path or
+#   option out of place; it announces itself only when asked; the marker comparison). tests/unit/test_install_locked_profile.py
+#   +19 (new: the interpreter preflight, the exclusive reservation, the pip wheel verified before use, given or fetched; the
+#   caller's connection retries and timeout passed as flags, a malformed one refused; no unhashed install in any workflow).
+#   tests/unit/test_environment_contract.py +11 / -1 (Requires-Python on the lock's AND the actual interpreter, empty or
+#   malformed refused; the marker keys written out and validated without a host query; one test renamed: the closure no longer
+#   judges Requires-Python). tests/unit/test_child_process_launch.py +9 (new: no child pytest started any other way; the plugin
+#   policy; whole output; admission by identity; the containment reaches the child, an uncontained child refuses).
+#   tests/unit/test_registered_defect_witnesses_ct.py +8 (new: EXPOSURE-TRACE-CONSUMPTION-BINDING-1 and three CODE-IDENTITY
+#   witnesses, with the register's integrity). tests/unit/test_pip_isolation.py +8 (new: a contained pip runs through the
+#   runner). tests/unit/test_environment_observation.py +3 (a contained observation's pips run through the runner).
+#   tests/unit/test_make_roadmap_docx.py +1 (raw-byte provenance). tests/unit/test_workflow_action_pins.py +12 / -12 renamed,
+#   not lost: their identities carry data_freshness.yml and teardown_abort_diagnostic.yml line numbers (checkout, setup-python
+#   and upload-artifact in each), which the new environment block and install steps moved.
+#   (tests_drift/: unchanged, 22.)
+10341

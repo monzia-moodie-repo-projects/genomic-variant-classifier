@@ -32,6 +32,7 @@ from genomic_variant_classifier.repository_records.preregistered_study import (
     evaluate_ratios, family_root)
 from genomic_variant_classifier.repository_records.publication_guard import WITHHELD_HEADER_MARKERS, marker_forms
 from genomic_variant_classifier.repository_records.timestamp_token import TimestampTokenError
+from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
 
 ROOT = Path(__file__).resolve().parents[2]
 FAMILY = ROOT.joinpath(*family_root().parts)
@@ -181,7 +182,7 @@ def _extract(zip_path: Path, dest: Path) -> Path:
 def test_revision_4s_frozen_tests_pass_with_only_the_pinned_annotation_test_skipped(tmp_path):
     pkg = _extract(ART / "revision4/GVC_shadow_comparison_v4.zip", tmp_path)
     out = _python(pkg, "-m", "unittest", "discover", "-v")
-    assert out.returncode == 0, out.stderr[-2000:]
+    assert out.returncode == 0, child_report(out, "test_revision_4s_frozen_tests_pass_with_only_the_pinned_annotation_test_skipped")
     assert out.stderr.strip().splitlines()[-1] == "OK (skipped=1)"
     assert "test_pinned_v50_has_no_mitochondrial_mane_select_cds" in out.stderr and "skipped" in out.stderr
 
@@ -205,7 +206,7 @@ def test_revision_3s_verifier_accepts_exactly_the_two_counterexamples_revision_4
     assert failure["in_scope_literal_MT_labelled_no_mane_cds_in_both_selected_arms"].startswith("ACCEPTED")
     assert failure["equal_but_wrong_bound_literal_MT_in_both_selected_arms"].startswith("REFUSED")
     out4 = _python(v4, "-m", "unittest", "discover", "-v", "-p", "test_revision4.py")
-    assert out4.returncode == 0, out4.stderr[-2000:]
+    assert out4.returncode == 0, child_report(out4, "test_revision_3s_verifier_accepts_exactly_the_two_counterexamples_revision_4s_refuses")
 
 
 def test_the_historical_half_is_distinguished_from_a_coverage_change(tmp_path):
@@ -214,13 +215,13 @@ def test_the_historical_half_is_distinguished_from_a_coverage_change(tmp_path):
     pkg = _extract(ART / "revision4/GVC_shadow_comparison_v4.zip", tmp_path)
     out = _python(pkg, "-m", "unittest", "discover", "-v", "-p", "test_verifier.py", "-k", "test_equal_value_coverage_change",
                   "-k", "test_half_unit_and_signed_zero")
-    assert out.returncode == 0 and out.stderr.count(" ... ok") == 2, out.stderr[-2000:]
+    assert out.returncode == 0 and out.stderr.count(" ... ok") == 2, child_report(out, "test_the_historical_half_is_distinguished_from_a_coverage_change")
 
 
 def test_the_a4_classification_tests_pass(tmp_path):
     shutil.copytree(ART / "a4", tmp_path / "a4")
     out = _python(tmp_path / "a4", "-m", "unittest", "discover", "-v")
-    assert out.returncode == 0 and out.stderr.strip().splitlines()[-1] == "OK", out.stderr[-2000:]
+    assert out.returncode == 0 and out.stderr.strip().splitlines()[-1] == "OK", child_report(out, "test_the_a4_classification_tests_pass")
 
 
 def test_the_loose_copies_are_the_archive_members():

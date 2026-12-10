@@ -39,6 +39,7 @@ from tests.unit import _qualified_support as S
 from tests.unit._admission_support import register
 from tests.unit._fit_contexts import epoch2_test_fit
 from tests.unit.test_ensemble_projection_1d1c1c import _ens
+from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
 
 FRESH = textwrap.dedent("""
     import sys
@@ -106,7 +107,7 @@ def _fresh(f, ident: str, payload: str, out_name: str):
     out = f["tmp"] / out_name
     r = subprocess.run([sys.executable, "-c", FRESH, str(f["store"]), ident, payload, str(f["model"]), str(f["registry"]),
                         str(out)], capture_output=True, text=True, env=env, cwd=str(f["tmp"]), timeout=600)
-    assert r.returncode == 0, r.stderr[-3000:]
+    assert r.returncode == 0, child_report(r, "_fresh")
     return r.stdout, out
 
 
@@ -170,7 +171,7 @@ def test_a_fresh_process_on_numpys_baseline_paths_prepares_the_same_identity(fit
            "PYTHONDONTWRITEBYTECODE": "1", "NPY_DISABLE_CPU_FEATURES": " ".join(sorted(enabled | inherited))}
     r = subprocess.run([sys.executable, "-c", DISPATCH, str(fitted["tmp"] / "dispatch_sources")], capture_output=True,
                        text=True, env=env, cwd=str(fitted["tmp"]), timeout=600)
-    assert r.returncode == 0, r.stderr[-3000:]
+    assert r.returncode == 0, child_report(r, "test_a_fresh_process_on_numpys_baseline_paths_prepares_the_same_identity")
     assert "DISPATCHED none" in r.stdout, r.stdout                       # the child ran on numpy's baseline paths only
     assert f"IDENTITY {fitted['cm'].identity}" in r.stdout, r.stdout
 

@@ -41,8 +41,6 @@ from __future__ import annotations
 import ast
 import os
 import re
-import subprocess
-import sys
 import threading
 import tomllib
 import warnings
@@ -140,13 +138,14 @@ def test_scikit_learn_delayed_run_by_scikit_learns_parallel():
 '''
 
 
-def test_through_the_configuration_both_mismatches_fail_and_the_matching_pair_passes(tmp_path, child_pytest_environment):
+def test_through_the_configuration_both_mismatches_fail_and_the_matching_pair_passes(tmp_path, child_pytest_environment,
+                                                                                     child_pytest):
     """Run in a child pytest that reads THIS repository's configuration (-c) but not its conftest, so the verdict is the
     configuration's alone. Both mismatches and the matching pair, so no result is vacuous."""
     (tmp_path / "test_planted.py").write_text(PAIRING_TESTS, encoding="utf-8")
-    done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-c", str(PYPROJECT),
-                           "--rootdir", str(tmp_path), "--confcutdir", str(tmp_path), str(tmp_path / "test_planted.py")],
-                          cwd=str(tmp_path), env=child_pytest_environment(), capture_output=True, text=True, timeout=300)
+    done = child_pytest(["-q", "-p", "no:cacheprovider", "-c", str(PYPROJECT), "--rootdir", str(tmp_path), "--confcutdir",
+                         str(tmp_path), str(tmp_path / "test_planted.py")], cwd=tmp_path, env=child_pytest_environment(),
+                        timeout=300, label="pairing child")
     out = done.stdout + done.stderr
     assert done.returncode == 1, out
     assert "2 failed, 1 passed" in out, out
@@ -234,7 +233,7 @@ CHILD_INI = "[pytest]\nfilterwarnings =\n    error::ResourceWarning\n"
 CHILD_LISTED = ("scipy.sparse", "scipy.special")
 
 
-def _child(tmp_path: Path, environment, conftest, tests: str, plugin: str = "") -> subprocess.CompletedProcess:
+def _child(tmp_path: Path, environment, conftest, child_pytest, tests: str, plugin: str = ""):
     """A small project whose root conftest.py is the real one with its list of filter-registering modules replaced by CHILD_LISTED
     (the root conftest's child_conftest fixture, the one difference); `plugin`, if given, is loaded with -p before the conftest, from a folder
     OUTSIDE the project."""
@@ -249,9 +248,8 @@ def _child(tmp_path: Path, environment, conftest, tests: str, plugin: str = "") 
     env = environment(PYTHONPATH=os.pathsep.join([str(REPO / "src"), str(plugins)] +
                                                         ([os.environ["PYTHONPATH"]] if os.environ.get("PYTHONPATH") else [])),
                              CHILD_PROBE_OUT=str(tmp_path / "probe.txt"))
-    return subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider", "-p", "child_probe",
-                           "--confcutdir", str(project)],
-                          cwd=str(project), env=env, capture_output=True, text=True, timeout=600)
+    return child_pytest(["tests", "-q", "-p", "no:cacheprovider", "-p", "child_probe", "--confcutdir", str(project)], cwd=project,
+                        env=env, timeout=600, label="warning-guard child")
 
 
 def _dropped_by_the_conftest() -> tuple:
@@ -293,23 +291,23 @@ def pytest_unconfigure(config):
 '''
 
 
-def test_a_session_whose_setting_has_no_effect_refuses_to_run(tmp_path, child_pytest_environment, child_conftest):
-    run = _child(tmp_path, child_pytest_environment, child_conftest, "def test_never_runs():\n    pass\n", DISABLED_SETTING_PLUGIN)
+def test_a_session_whose_setting_has_no_effect_refuses_to_run(tmp_path, child_pytest_environment, child_conftest, child_pytest):
+    run = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, "def test_never_runs():\n    pass\n", DISABLED_SETTING_PLUGIN)
     out = run.stdout + run.stderr
     assert run.returncode == 4, out                                                  # pytest.ExitCode.USAGE_ERROR
     assert "joblib does not resolve thread requests to it" in out and "the suite does not run without this" in out, out
     assert "passed" not in out, out
 
 
-def test_the_session_registers_joblibs_own_thread_backend_again_when_it_ends(tmp_path, child_pytest_environment, child_conftest):
-    run = _child(tmp_path, child_pytest_environment, child_conftest, "def test_runs():\n    pass\n", RESTORE_PROBE_PLUGIN)
+def test_the_session_registers_joblibs_own_thread_backend_again_when_it_ends(tmp_path, child_pytest_environment, child_conftest, child_pytest):
+    run = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, "def test_runs():\n    pass\n", RESTORE_PROBE_PLUGIN)
     assert run.returncode == 0, run.stdout + run.stderr
     assert (tmp_path / "probe.txt").read_text(encoding="utf-8") == "ThreadingBackend ThreadingBackend"   # joblib's own
 
 
 def test_the_guard_fails_exactly_the_offenders_and_the_session_and_restores_the_state(tmp_path, child_pytest_environment,
-                                                                                      child_conftest):
-    run = _child(tmp_path, child_pytest_environment, child_conftest, GUARD_TESTS)
+                                                                                      child_conftest, child_pytest):
+    run = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, GUARD_TESTS)
     out = run.stdout + run.stderr
     assert run.returncode == 1, out
     # Each offender's call passes and its TEARDOWN errors; every other test passes. The xfail-marked offender is reported as
@@ -356,8 +354,8 @@ def test_never_reached():
 
 
 def test_an_interrupt_during_teardown_is_never_replaced_and_the_change_is_still_named(tmp_path, child_pytest_environment,
-                                                                                      child_conftest):
-    run = _child(tmp_path, child_pytest_environment, child_conftest, INTERRUPT_TESTS)
+                                                                                      child_conftest, child_pytest):
+    run = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, INTERRUPT_TESTS)
     out = run.stdout + run.stderr
     assert run.returncode == 2, out                                                  # pytest.ExitCode.INTERRUPTED
     assert "!! KeyboardInterrupt !!" in out and "1 passed" in out and "test_never_reached" not in out, out
@@ -381,10 +379,10 @@ def test_moves_an_entry_ahead_of_the_others():
 '''
 
 
-def test_an_added_entry_and_a_moved_one_both_fail_each_named(tmp_path, child_pytest_environment, child_conftest):
+def test_an_added_entry_and_a_moved_one_both_fail_each_named(tmp_path, child_pytest_environment, child_conftest, child_pytest):
     """Until 2026-11-05 an added entry was listed and only a moved one failed; both put an entry ahead of the configuration's for
     the rest of the test (WARNING-FILTER-REORDER-AT-FIRST-IMPORT-1)."""
-    run = _child(tmp_path, child_pytest_environment, child_conftest, ADDING_TESTS)
+    run = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, ADDING_TESTS)
     out = run.stdout + run.stderr
     assert run.returncode == 1, out
     assert "2 passed, 2 errors" in out, out

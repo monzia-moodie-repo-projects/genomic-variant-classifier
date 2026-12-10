@@ -18,6 +18,7 @@ import pytest
 
 from genomic_variant_classifier.inference.backend_trace import RECORDER_VERSION, admissible_events, read_trace
 from genomic_variant_classifier.inference.exact_confirmation import InferenceError
+from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
 
 ROOT = Path(__file__).resolve().parents[2]
 COMMIT = "f471153bfa3c0069cd68a67565000889c7cdf5d1"
@@ -149,14 +150,14 @@ def test_the_recorder_observes_every_branch_of_the_real_safe_qvalues(tmp_path, m
             pytest.skip("R (for R CMD INSTALL of the qvalue test double) not on PATH")
         inst = subprocess.run([r_exe, "CMD", "INSTALL", "-l", str(lib), str(ROOT / "tests/fixtures/dandelion/qvalue_testdouble")],
                               capture_output=True, text=True, timeout=300, cwd=tmp_path)
-        assert inst.returncode == 0, inst.stderr[-500:]
+        assert inst.returncode == 0, child_report(inst, "test_the_recorder_observes_every_branch_of_the_real_safe_qvalues")
         env["R_LIBS"] = os.pathsep.join(x for x in (str(lib), env.get("R_LIBS", "")) if x)
         env["GVC_QVALUE_DOUBLE_MODE"] = mode
     out = tmp_path / "trace"
     run = subprocess.run([_rscript(), str(ROOT / "tests/fixtures/dandelion/run_recorder_fixture.R"),
                           str(ROOT / "scripts/dandelion/dandelion_backend_recorder.R"), str(out)],
                          capture_output=True, text=True, timeout=300, env=env, cwd=tmp_path)
-    assert run.returncode == 0 and "fixture OK" in run.stdout, run.stderr[-800:]
+    assert run.returncode == 0 and "fixture OK" in run.stdout, child_report(run, "test_the_recorder_observes_every_branch_of_the_real_safe_qvalues")
     events = admissible_events(read_trace(out, expected_exposures=("rs_small", "rs_few", "rs_many")))
     assert [(e.exposure_id, e.backend, e.fallback_reason) for e in events] == [
         ("rs_small", "BH", "fewer_than_10_values"), ("rs_few", "BH", "fewer_than_4_distinct_values"),
@@ -168,7 +169,7 @@ def _probe(tmp_path, scenario, trace_dir):
     run = subprocess.run([_rscript(), str(ROOT / "tests/fixtures/dandelion/run_recorder_probe.R"),
                           str(ROOT / "scripts/dandelion/dandelion_backend_recorder.R"), scenario, str(trace_dir), str(result)],
                          capture_output=True, text=True, timeout=300, cwd=tmp_path)
-    assert run.returncode == 0, run.stderr[-800:]
+    assert run.returncode == 0, child_report(run, "_probe")
     return result.read_bytes()
 
 

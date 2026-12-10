@@ -39,6 +39,7 @@ import pytest
 from genomic_variant_classifier.operations.maintenance_channel import (
     PHASES, evidence_directory, policy_digest, publish_evidence,
     read_evidence)
+from genomic_variant_classifier.repository_hygiene import child_output
 
 DEADLINE = 30.0
 
@@ -97,10 +98,8 @@ def _read_line(process, deadline):
         if process.poll() is not None:
             remaining = process.stdout.read()
             raise AssertionError(
-                "the child exited before reporting a checkpoint: code {} "
-                "stdout {!r} stderr {!r}".format(
-                    process.returncode, remaining,
-                    process.stderr.read()[:400]))
+                "the child exited before reporting a checkpoint:\n" + child_output.save(
+                    None, "crash-boundary child", process.args, process.returncode, remaining, process.stderr.read()).report())
         line = process.stdout.readline()
         if line:
             return line.strip()

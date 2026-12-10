@@ -13,7 +13,8 @@ here; what belongs to tests/ alone -- scripts/ on sys.path, the suite-size ratch
 tests/conftest.py.
 
 The guards, in this file's order: sys.path leaks and writes into data/raw/cache (per test); the workflow's publication files
-(per session and per test); the environment and the conftest.py of a child pytest; temporary-file containment; no thread-parallel
+(per session and per test); the environment, the conftest.py, the launch and the output of a child pytest, and the refusal of an
+uncontained child of a WMI-contained session (since 2026-12-10); temporary-file containment; no thread-parallel
 joblib work and the warning-filter guard; the libraries that register warning filters when first imported, imported at session
 start, and the check around collection (since 2026-11-05); no test reaches the network (since 2026-11-05, armed when this file is
 imported); the working-tree guard (per session).
@@ -311,6 +312,108 @@ def child_pytest_environment():
         env.update(extra)
         return env
     return build
+
+
+# ---------------------------------------------------------------------------
+# HOW a child pytest is started, which plugins it loads, and where its whole output goes (added 2026-12-10, set ct) -- the one
+# launcher of every child pytest in this repository's tests.
+# ---------------------------------------------------------------------------
+# THREE DEFECTS, one place (owner rulings of 2026-12-10: Part III section 7, CR-29 and CR-30; finding CHILD-OUTPUT-TAIL-1).
+#   * WMI CONTAINMENT (WIN-WMI-QUERY-CRASH-1). On the legacy Windows runtime (CPython 3.12.10) the suite runs under
+#     src/genomic_variant_classifier/deps/wmi_containment.py, which replaces platform._wmi_query in ITS process only. A child that
+#     a test starts with `python -m pytest` is a fresh interpreter, uncontained: the crash of 2026-12-09 was such a child
+#     (tests/unit/test_github_workflow_command_isolation.py). child_pytest_command starts a child the way this session was
+#     started -- through the containment when this process is contained -- and the check just below refuses, at import of this
+#     file, a child that inherits GVC_WMI_CONTAINMENT without being contained itself.
+#   * PLUGINS. A child used to inherit PYTEST_DISABLE_PLUGIN_AUTOLOAD from whoever started the suite, so the plugins it loaded
+#     depended on the invoker (CHILD_PYTEST_ENVIRONMENT_DROPPED above did not list it). Now a child loads NO plugin that it does
+#     not name: child_pytest sets PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 and passes `-p NAME` for each plugin the test declares (an
+#     entry-point name, accepted by -p with autoloading disabled, pytest 9.0.3). A named plugin that is not installed stops the
+#     child with pytest's own error instead of silently reducing what it tests.
+#   * COMPLETE OUTPUT. 28 assertions in 13 test files reported only the last 300 to 3,000 characters of a child's output; Python's
+#     fault handler prints the crashing frame FIRST, so the crash of 2026-12-09 was reported without its frame. child_pytest (and
+#     child_output_report for any other child process) writes both streams IN FULL to files under the test's tmp_path and
+#     reports their paths, sizes, digests, head and tail (src/genomic_variant_classifier/repository_hygiene/child_output.py, the
+#     one implementation, also used directly by test helpers that have no fixture).
+# tests/unit/test_child_process_launch.py proves each part, and that no test starts a child pytest any other way.
+_WMI_CONTAINMENT_VARIABLE = "GVC_WMI_CONTAINMENT"
+
+
+def _wmi_containment_state():
+    """The state deps/wmi_containment.py keeps on platform._wmi_query, or None (read here without importing that module)."""
+    import platform
+
+    return getattr(getattr(platform, "_wmi_query", None), "_gvc_wmi_containment", None)
+
+
+if os.environ.get(_WMI_CONTAINMENT_VARIABLE) and _wmi_containment_state() is None:
+    raise pytest.UsageError(
+        "conftest.py (the repository root's): this pytest inherited {}={!r} -- its parent runs under the WMI containment of the "
+        "legacy Windows runtime (WIN-WMI-QUERY-CRASH-1) -- but this process is NOT contained: it was started as `python -m pytest`, "
+        "not through src/genomic_variant_classifier/deps/wmi_containment.py. Start child pytests with the child_pytest or "
+        "child_pytest_command fixture.".format(_WMI_CONTAINMENT_VARIABLE, os.environ[_WMI_CONTAINMENT_VARIABLE]))
+
+
+def _child_pytest_argv(interpreter_flags=()) -> list:
+    state = _wmi_containment_state()
+    if state is None:
+        return [sys.executable, *interpreter_flags, "-m", "pytest"]
+    from genomic_variant_classifier.deps import wmi_containment
+
+    return [sys.executable, *interpreter_flags, str(Path(wmi_containment.__file__).resolve()), "run", "--target", state["target"],
+            "-m", "pytest"]
+
+
+@pytest.fixture
+def child_pytest_command():
+    """A function returning the argv prefix that starts a child pytest as this session was started (see above)."""
+    def build(*interpreter_flags: str) -> list:
+        return _child_pytest_argv(interpreter_flags)
+    return build
+
+
+@pytest.fixture
+def child_output_report(tmp_path):
+    """A function turning a finished child process (subprocess.CompletedProcess with text streams) into its report, after writing
+    both streams in full under tmp_path (CHILD-OUTPUT-TAIL-1). Use it in assertion messages instead of a slice of the output."""
+    from genomic_variant_classifier.repository_hygiene import child_output
+
+    def report(completed, label: str = "child") -> str:
+        return child_output.report(completed, label, folder=tmp_path)
+    return report
+
+
+@pytest.fixture
+def child_pytest(tmp_path, child_pytest_environment):
+    """A function running ONE child pytest deliberately and returning a ChildRun (see the section above).
+
+        child_pytest(args, cwd=..., plugins=(), autoload=False, interpreter_flags=(), env=None, timeout=600, junit=False)
+
+    `args` follow `python -m pytest`. `env` defaults to child_pytest_environment(); a test that builds its own passes it, and the
+    plugin policy is applied on top: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 and `-p NAME` for each of `plugins`, unless autoload=True
+    (which removes the variable: every installed plugin loads, as in the parent's default). junit=True adds --junitxml under
+    tmp_path, so ChildRun.outcomes() can admit the exact test identities the child ran."""
+    import subprocess
+
+    from genomic_variant_classifier.repository_hygiene import child_output
+
+    def run(args, *, cwd, plugins=(), autoload=False, interpreter_flags=(), env=None, timeout=600, junit=False, label="child pytest"):
+        environment = dict(env) if env is not None else child_pytest_environment()
+        if autoload:
+            if plugins:
+                raise AssertionError("child_pytest: name plugins OR allow autoloading, not both")
+            environment.pop("PYTEST_DISABLE_PLUGIN_AUTOLOAD", None)
+        else:
+            environment["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+        argv = _child_pytest_argv(interpreter_flags) + [x for name in plugins for x in ("-p", name)] + [str(a) for a in args]
+        junit_path = None
+        if junit:
+            (tmp_path / "child-output").mkdir(exist_ok=True)
+            junit_path = tmp_path / "child-output" / "{}.junit.xml".format(len(list((tmp_path / "child-output").glob("*.junit.xml"))) + 1)
+            argv += ["--junitxml", str(junit_path)]
+        done = subprocess.run(argv, cwd=str(cwd), env=environment, capture_output=True, text=True, timeout=timeout)
+        return child_output.save(tmp_path, label, argv, done.returncode, done.stdout, done.stderr, junit_path)
+    return run
 
 
 # The conftest.py of a CHILD project (added 2026-11-05) -- the one source. Four test files run child sessions whose root conftest.py

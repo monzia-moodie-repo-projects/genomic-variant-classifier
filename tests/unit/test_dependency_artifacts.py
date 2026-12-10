@@ -87,6 +87,11 @@ def _installer_calls():
                 if "${{ matrix.python-version }}" in target:
                     versions = job["strategy"]["matrix"]["python-version"]
                     targets = [target.replace("${{ matrix.python-version }}", str(v)) for v in versions]
+                elif "${{ github.event.inputs.python_version }}" in target:     # a dispatch input: its declared choices
+                    trigger = doc.get("on", doc.get(True))                          # PyYAML reads the key `on` as True
+                    choice = trigger["workflow_dispatch"]["inputs"]["python_version"]
+                    assert choice.get("type") == "choice", (wf.name, choice)
+                    targets = [target.replace("${{ github.event.inputs.python_version }}", str(v)) for v in choice["options"]]
                 else:
                     targets = [target]
                 calls.append((wf.name, job_id, profile, targets, venv, [s.get("run") or "" for s in steps[i + 1:]]))
@@ -95,7 +100,9 @@ def _installer_calls():
 
 def test_every_installer_call_names_a_declared_profile_and_targets_that_profile_has_a_lock_for():
     calls = _installer_calls()
-    assert {(w, j) for w, j, *_ in calls} == {("ci.yml", "test"), ("ci.yml", "drift"), ("drift_monitor.yml", "feature-drift")}
+    # data_freshness.yml and teardown_abort_diagnostic.yml since set ct (2026-12-10): they installed unhashed until then (CO-07).
+    assert {(w, j) for w, j, *_ in calls} == {("ci.yml", "test"), ("ci.yml", "drift"), ("drift_monitor.yml", "feature-drift"),
+                                              ("data_freshness.yml", "freshness"), ("teardown_abort_diagnostic.yml", "probe")}
     for wf, job, profile, targets, venv, _ in calls:
         assert profile in PROFILES, (wf, job, profile)
         assert targets and all(t in PROFILES[profile].targets for t in targets), (wf, job, targets)
