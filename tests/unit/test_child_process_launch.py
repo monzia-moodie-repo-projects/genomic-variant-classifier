@@ -163,7 +163,8 @@ def test_the_child_command_follows_this_sessions_containment(child_pytest_comman
     """Uncontained (Linux, the gate): `python -m pytest`. Contained (the legacy Windows runtime, as V1 runs the suite): the runner,
     with this session's target."""
     module = "-m pytest".split()                 # not a literal argv: the census above would rightly count one
-    state = platform._wmi_query.__dict__.get("_gvc_wmi_containment")
+    # platform._wmi_query exists from CPython 3.12 only (PLATFORM-WMI-QUERY-VERSION-1): read it as conftest.py does.
+    state = getattr(getattr(platform, "_wmi_query", None), "_gvc_wmi_containment", None)
     if state is None:
         assert child_pytest_command() == [sys.executable] + module
         assert child_pytest_command("-B") == [sys.executable, "-B"] + module
@@ -178,7 +179,7 @@ def test_a_contained_session_starts_its_child_through_the_containment(child_pyte
         raise OSError("planted")
 
     planted._gvc_wmi_containment = {"target": "windows-3.12"}
-    monkeypatch.setattr(platform, "_wmi_query", planted)
+    monkeypatch.setattr(platform, "_wmi_query", planted, raising=False)     # absent before 3.12: planted, then removed
     runner = str(REPO / "src" / "genomic_variant_classifier" / "deps" / "wmi_containment.py")
     assert child_pytest_command("-B") == [sys.executable, "-B", runner, "run", "--target", "windows-3.12"] + "-m pytest".split()
 

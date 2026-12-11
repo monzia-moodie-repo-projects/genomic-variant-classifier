@@ -8804,4 +8804,9 @@
 #   not lost: their identities carry data_freshness.yml and teardown_abort_diagnostic.yml line numbers (checkout, setup-python
 #   and upload-artifact in each), which the new environment block and install steps moved.
 #   (tests_drift/: unchanged, 22.)
-10341
+# 2026-12-11  SET CT, SECOND COMMIT: PLATFORM-WMI-QUERY-VERSION-1 (pull request #102's pytest (3.11) job: 4 failed, 10,277
+#   passed) -- +1 (collected against 10,341, by node identity +1 / -0). tests/unit/test_wmi_containment.py +1 (new: no code reads
+#   platform._wmi_query directly or plants it without raising=False; the attribute exists from CPython 3.12 only). The four
+#   failing tests (test_child_process_launch.py 2, test_environment_observation.py 2) repaired in place, not renamed.
+#   (tests_drift/: unchanged, 22.)
+10342

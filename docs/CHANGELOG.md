@@ -45,6 +45,12 @@ migration, no code-identity schema migration and no new statistical instrument (
   CR-25's three-valued applicability recorded as adopted policy (ROADMAP section 6).
 - `docs/ROADMAP.md` v28 (set cr merged with its four records; set ct; the register); README (the installer, the contained
   Windows pytest command, the badge); the census README. 10,253 -> 10,341 collected (+101 / -13 by node identity).
+- Second commit, 2026-12-11 (PLATFORM-WMI-QUERY-VERSION-1): pull request #102's pytest (3.11) job failed four of this set's
+  tests (4 failed, 10,277 passed; pytest (3.12) passed): `platform._wmi_query` exists from CPython 3.12 only, and two tests
+  read it directly while two planted it with monkeypatch's default `raising=True`. They now read it as the root conftest.py
+  and `deps/wmi_containment.py` do (`getattr(platform, "_wmi_query", None)`) and plant it with `raising=False`;
+  `tests/unit/test_wmi_containment.py` gains an AST guard that refuses either form in conftest.py, tests/, tests_drift/, src/
+  and scripts/ (it fails on the first commit's files). No production code changed. 10,341 -> 10,342 collected.
 
 ## 2026-12-09 (documentation and one script) -- set cr: ruling 8be995f2 reconciled; ADR-0007; the Word copy retired
 

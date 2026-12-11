@@ -6,6 +6,7 @@ of set ct measures the real one (observe native / contained, compare-markers). A
 """
 from __future__ import annotations
 
+import ast
 import json
 import logging
 import os
@@ -309,3 +310,28 @@ def test_the_runner_refuses_a_path_or_option_out_of_place_before_activating(tmp_
     done = subprocess.run([sys.executable, "-B", str(driver), "run", "--target", "windows-3.12", *argv], capture_output=True,
                           text=True, timeout=300)
     assert done.returncode == 2 and words in done.stderr and "containment active" not in done.stderr, done.stderr
+
+
+# --- PLATFORM-WMI-QUERY-VERSION-1 (2026-12-11): platform._wmi_query exists from CPython 3.12 only --------------------------------
+def test_no_code_reads_or_plants_platform_wmi_query_as_if_every_python_had_it():
+    """Pull request #102's pytest (3.11) job failed four tests that read `platform._wmi_query` directly or planted it with
+    monkeypatch.setattr's default raising=True: CPython 3.11 has no such attribute (it came with 3.12), and the continuous
+    integration matrix runs 3.11 and 3.12. Every reader must go through getattr(platform, "_wmi_query", None), as conftest.py and
+    deps/wmi_containment.py do, and every planting must pass raising=False. AST, not text, over every Python file the suite or
+    the package can run."""
+    found = []
+    roots = [REPO / "conftest.py"] + [p for folder in ("tests", "tests_drift", "src", "scripts")
+                                      for p in sorted((REPO / folder).rglob("*.py"))]
+    for path in roots:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if (isinstance(node, ast.Attribute) and node.attr == "_wmi_query" and isinstance(node.value, ast.Name)
+                    and node.value.id == "platform" and isinstance(node.ctx, ast.Load)):
+                found.append("{}:{} reads platform._wmi_query".format(path.relative_to(REPO), node.lineno))
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "setattr"
+                    and len(node.args) >= 2 and isinstance(node.args[0], ast.Name) and node.args[0].id == "platform"
+                    and isinstance(node.args[1], ast.Constant) and node.args[1].value == "_wmi_query"):
+                raising = [k for k in node.keywords if k.arg == "raising"]
+                if not (len(raising) == 1 and isinstance(raising[0].value, ast.Constant) and raising[0].value.value is False):
+                    found.append("{}:{} plants platform._wmi_query without raising=False".format(path.relative_to(REPO), node.lineno))
+    assert found == [], found

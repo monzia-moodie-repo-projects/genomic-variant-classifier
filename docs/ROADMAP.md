@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **10,341 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **10,342 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -789,4 +789,7 @@ ScienceClaw ledger); every state write is one locked
   interpreter (CR-26); target validation without host queries (CR-28); raw-byte roadmap provenance (CR-18); two workflows moved
   to the locked installer (CO-07). Four defects registered with witnesses (`docs/census/REGISTERED_DEFECTS_ct.json`); CR-25's
   three-valued applicability adopted. No model, feature, source, admission or deployment change; scientific fitting stays
-  closed. 10,253 -> 10,341 collected (+101 / -13 by node identity).
+  closed. A second commit (2026-12-11) repairs PLATFORM-WMI-QUERY-VERSION-1: four of the set's tests read or planted
+  `platform._wmi_query`, which CPython 3.11 does not have (pull request #102's pytest (3.11) job: 4 failed, 10,277 passed);
+  they now read it as the root conftest does and plant it with `raising=False`, and an AST guard refuses either form
+  anywhere. 10,253 -> 10,342 collected (+102 / -13 by node identity).

@@ -89,7 +89,8 @@ def test_the_observation_runs_pip_under_the_isolation_policy_and_records_its_con
 def test_the_containment_state_is_recorded_when_active_and_null_otherwise(monkeypatch):
     import platform
 
-    session = getattr(platform._wmi_query, "_gvc_wmi_containment", None)    # set only when this session runs contained (V1)
+    # Set only when this session runs contained (V1). platform._wmi_query exists from CPython 3.12 only (PLATFORM-WMI-QUERY-VERSION-1).
+    session = getattr(getattr(platform, "_wmi_query", None), "_gvc_wmi_containment", None)
     assert (eo._containment() is None) == (session is None)
 
     def planted(*_args):
@@ -98,7 +99,7 @@ def test_the_containment_state_is_recorded_when_active_and_null_otherwise(monkey
     planted._gvc_wmi_containment = {"profile": "legacy-windows-cpython-3.12.10", "target": "windows-3.12", "fallback_calls": 2,
                                     "queries": [["CPU", "Architecture"]], "activated_utc": "2026-12-10T00:00:00+00:00",
                                     "facts": {"os_name": "nt"}}
-    monkeypatch.setattr(platform, "_wmi_query", planted)
+    monkeypatch.setattr(platform, "_wmi_query", planted, raising=False)     # absent before 3.12: planted, then removed
     recorded = eo._containment()
     assert recorded["fallback_calls"] == 2 and recorded["target"] == "windows-3.12" and recorded["queries"] == [["CPU", "Architecture"]]
 
@@ -118,7 +119,7 @@ def test_a_contained_observation_starts_each_pip_through_the_runner(monkeypatch)
         raise OSError("planted")
 
     planted._gvc_wmi_containment = {"target": "windows-3.12"}
-    monkeypatch.setattr(platform, "_wmi_query", planted)
+    monkeypatch.setattr(platform, "_wmi_query", planted, raising=False)     # absent before 3.12: planted, then removed
     monkeypatch.setattr(eo.subprocess, "run", recorder)
     eo.run_pip("check")
     runner = Path(eo.wmi_containment.__file__).resolve()
