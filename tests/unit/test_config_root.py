@@ -35,13 +35,13 @@ from __future__ import annotations
 
 import ast
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
 from genomic_variant_classifier.agent_layer import config as C
 from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 _REPO = Path(__file__).resolve().parents[2]
 _CONFIG = _REPO / "src" / "genomic_variant_classifier" / "agent_layer" / "config.py"
@@ -154,7 +154,7 @@ def test_project_root_does_not_depend_on_the_working_directory(tmp_path):
         "from genomic_variant_classifier.agent_layer.config import PROJECT_ROOT;"
         "print(PROJECT_ROOT)"
     )
-    out = subprocess.run([sys.executable, "-c", code], cwd=str(tmp_path),
+    out = subprocess.run(verification_child_argv("-c", code)[0], cwd=str(tmp_path),
                          capture_output=True, text=True, timeout=120)
     assert out.returncode == 0, child_report(out, "test_project_root_does_not_depend_on_the_working_directory")
     assert out.stdout.strip() == str(C.PROJECT_ROOT), (
@@ -224,7 +224,7 @@ def test_the_two_root_domains_can_DIVERGE(tmp_path):
     import os
     env = dict(os.environ, GVC_PROJECT_ROOT=str(repo),
                GVC_ARTIFACT_ROOT=str(artifacts))
-    out = subprocess.run([sys.executable, "-B", "-c", code], env=env,
+    out = subprocess.run(verification_child_argv("-c", code, interpreter_flags=("-B",))[0], env=env,
                          capture_output=True, text=True, timeout=300)
     assert out.returncode == 0, child_report(out, "test_the_two_root_domains_can_DIVERGE")
     root, shap, lit, ckpt = [Path(l) for l in out.stdout.strip().splitlines()]
@@ -260,7 +260,7 @@ def test_runtime_paths_are_a_SNAPSHOT_not_a_live_lookup(tmp_path):
         "print(before)\n"
         "print(str(C.SHAP_REPORT_DIR))\n"
     ) % str(tmp_path)
-    out = subprocess.run([sys.executable, "-B", "-c", code],
+    out = subprocess.run(verification_child_argv("-c", code, interpreter_flags=("-B",))[0],
                          capture_output=True, text=True, timeout=300)
     assert out.returncode == 0, child_report(out, "test_runtime_paths_are_a_SNAPSHOT_not_a_live_lookup")
     before, after = out.stdout.strip().splitlines()
@@ -284,7 +284,7 @@ def test_GVC_PROJECT_ROOT_still_overrides(tmp_path):
     )
     import os
     env = dict(os.environ, GVC_PROJECT_ROOT=str(fake))
-    out = subprocess.run([sys.executable, "-c", code], env=env,
+    out = subprocess.run(verification_child_argv("-c", code)[0], env=env,
                          capture_output=True, text=True, timeout=120)
     assert out.returncode == 0, child_report(out, "test_GVC_PROJECT_ROOT_still_overrides")
     assert out.stdout.strip() == str(fake.resolve()), out.stdout.strip()
@@ -298,7 +298,7 @@ def test_a_WRONG_GVC_PROJECT_ROOT_raises_rather_than_being_used(tmp_path):
     code = "import genomic_variant_classifier.agent_layer.config"
     import os
     env = dict(os.environ, GVC_PROJECT_ROOT=str(other))
-    out = subprocess.run([sys.executable, "-c", code], env=env,
+    out = subprocess.run(verification_child_argv("-c", code)[0], env=env,
                          capture_output=True, text=True, timeout=120)
     assert out.returncode != 0, "a non-repository was accepted as the root"
     assert "RuntimePathError" in out.stderr or "not this repository" in out.stderr, (

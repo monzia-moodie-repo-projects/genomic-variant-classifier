@@ -50,6 +50,7 @@ from genomic_variant_classifier.evaluation import (
     representation_geometry,
 )
 from genomic_variant_classifier.evaluation.capabilities import MetricResult, MetricStatus
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 _SRC = Path(capabilities.__file__).parent
 
@@ -192,7 +193,7 @@ def test_capabilities_still_imports_without_scikit_learn():
     """)
     env = {"PYTHONPATH": ":".join(p for p in sys.path if p)}
     import os
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+    r = subprocess.run(verification_child_argv("-c", code)[0], capture_output=True, text=True,
                        env={**os.environ, **env})
     assert "CAPABILITIES_IMPORT_OK" in r.stdout, (
         f"capabilities must import without scikit-learn.\n"

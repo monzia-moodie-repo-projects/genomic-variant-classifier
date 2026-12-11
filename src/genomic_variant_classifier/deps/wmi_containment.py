@@ -30,6 +30,8 @@ user agent and `pip check` read the host's platform facts.
 USE, by file path -- standard library only, so it runs before this project is installed and imports nothing of it:
     python [-I] -B .../deps/wmi_containment.py run --target windows-3.12 [--announce] -m MODULE [ARG ...]
     python [-I] -B .../deps/wmi_containment.py run --target windows-3.12 [--announce] --script SCRIPT.py [ARG ...]
+    python [-I] .../deps/wmi_containment.py run --target windows-3.12 [--announce] -c CODE [ARG ...]
+        command-string context for reviewed verification children (no __main__.__file__, argv[0] == -c).
     python -I .../deps/wmi_containment.py run --target windows-3.12 [--announce] --path WHEEL.whl -m pip [ARG ...]
         verify the scope, activate, check the effective platform facts against the declared target, then run MODULE as
         `python -m MODULE` would (sys.path[0] is the working directory unless -I/-P made the path safe), or SCRIPT as
@@ -274,9 +276,119 @@ def _activate_for_cli(target: str) -> dict:
     return record
 
 
+def _legacy_runtime() -> bool:
+    return (os.name == "nt" and sys.implementation.name == "cpython"
+            and tuple(sys.version_info[:5]) == (3, 12, 10, "final", 0))
+
+
+def verification_child_argv(kind: str, payload: str, *arguments: str,
+                            interpreter_flags=(), announce: bool = False,
+                            require_legacy: bool = True) -> tuple[list[str], bytes | None]:
+    """Route a same-interpreter verification child; never infer activation from inherited environment text.
+
+    This bounded interface is for reviewed call sites, not arbitrary CLI parsing.
+    It preserves the caller's reviewed flags and leaves env/cwd/timeout to the caller.
+    Deliberate native diagnostics must use their explicitly reviewed native route.
+    require_legacy=False preserves a non-validation caller's existing native route;
+    it never exempts a process that inherits the containment marker.
+    """
+    if kind not in ("-c", "-m", "--script") or not isinstance(payload, str):
+        raise ValueError("unsupported verification child entry")
+    if kind != "-c" and not payload:
+        raise ValueError("empty verification child entry")
+    if type(announce) is not bool or type(require_legacy) is not bool or not all(isinstance(a, str) for a in arguments):
+        raise ValueError("invalid verification child arguments")
+    # Expand this grammar only for actual reviewed consumers. -W consumes one token.
+    flags = list(interpreter_flags)
+    i = 0
+    while i < len(flags):
+        if flags[i] in ("-B", "-I", "-P", "-u", "-E", "-s"):
+            i += 1
+        elif flags[i] == "-W" and i + 1 < len(flags) and isinstance(flags[i+1], str):
+            i += 2
+        else:
+            raise ValueError("unreviewed verification child interpreter flag")
+    active = state()
+    marker = os.environ.get(ENVIRONMENT_VARIABLE)
+    legacy = _legacy_runtime()
+    if active is None:
+        if marker is not None or (legacy and require_legacy):
+            raise ContainmentRefused("verification child requested without required live containment")
+        entry = [payload] if kind == "--script" else [kind, payload]
+        return [sys.executable, *flags, *entry, *arguments], None
+    # This is an execution request, not an attestation. The child's own runner
+    # independently checks the runtime pins, fresh state, and effective target.
+    target = active["target"]
+    if not legacy or target != "windows-3.12" or marker != f"{PROFILE};target={target}":
+        raise ContainmentRefused("verification child parent state is inconsistent")
+    argv = [sys.executable, *flags, str(Path(__file__).resolve()), "run", "--target", target]
+    expected = None
+    if announce:
+        argv.append("--announce")
+        expected = _announcement(active, target).encode("ascii")
+    return [*argv, kind, payload, *arguments], expected
+
+
+#: What the runner itself reads from its environment on Windows: with WMI unavailable, platform.py reports the machine from these
+#: (CPython 3.12.10 Lib/platform.py, _get_machine_win32), and without either the effective-target check REFUSES ('' is not AMD64).
+RUNNER_ENVIRONMENT = ("PROCESSOR_ARCHITEW6432", "PROCESSOR_ARCHITECTURE")
+
+
+def verification_child_environment(env):
+    """The environment for a verification child started with verification_child_argv(): `env` itself on the native route (or when
+    the child inherits this process's environment, env None); on the contained route, a copy with RUNNER_ENVIRONMENT's variables
+    taken from this process where `env` lacks them -- so a test that hands its child a reduced environment (only PATH and
+    PYTHONPATH, say) is not refused by the runner for a reason that has nothing to do with what the child measures."""
+    if env is None or state() is None:
+        return env
+    child = dict(env)
+    for name in RUNNER_ENVIRONMENT:
+        if name in os.environ and name not in child:
+            child[name] = os.environ[name]
+    return child
+
+
+def _announcement(record: dict, target: str) -> str:
+    return "WMI containment active: {} target {} platform.py {} _wmi {}".format(
+        PROFILE, target, record["facts"]["platform_py_sha256"], record["facts"]["wmi_sha256"])
+
+
+def verification_announcement_ok(stderr: bytes, expected: bytes | None) -> bool:
+    """An exact line once, or no announcement on a native route. Not a terminal verdict."""
+    lines = [line for line in stderr.splitlines() if line.startswith(b"WMI containment active:")]
+    return lines == ([] if expected is None else [expected])
+
+
+def _dispatch_command_string(code: str, arguments: list[str]) -> None:
+    """Recreate the relevant CPython -c context, in this fresh CLI process.
+
+    In particular there is no __main__.__file__: python-dotenv uses this fact.
+    Do not pretend sys.orig_argv, startup imports or traceback frames are native.
+    """
+    import builtins
+    import importlib.machinery
+    import types
+
+    # Only remove the launcher entry that script invocation inserted, not a
+    # second equal path explicitly supplied by PYTHONPATH. -I/-P insert none.
+    if not sys.flags.safe_path:
+        here = Path(__file__).resolve().parent
+        if not sys.path or Path(sys.path[0]).resolve() != here:
+            raise ContainmentRefused("unexpected launcher import path for -c")
+        sys.path[0] = ""
+    sys.argv[:] = ["-c", *arguments]
+    module = types.ModuleType("__main__")
+    module.__loader__ = importlib.machinery.BuiltinImporter
+    module.__dict__["__builtins__"] = builtins
+    sys.modules["__main__"] = module
+    # Never inherit this launcher's __future__ annotations compiler flag.
+    exec(compile(code + "\n", "<string>", "exec", dont_inherit=True), module.__dict__)
+
+
 def _run(argv: list) -> int:
     usage = ("REFUSED: run --target TARGET [--announce] [--path WHEEL.whl] -m MODULE [ARG ...] | "
-             "run --target TARGET [--announce] --script SCRIPT [ARG ...]")
+             "run --target TARGET [--announce] --script SCRIPT [ARG ...] | "
+             "run --target TARGET [--announce] -c CODE [ARG ...]")
     if len(argv) < 4 or argv[0] != "--target":
         print(usage, file=sys.stderr)
         return 2
@@ -291,7 +403,7 @@ def _run(argv: list) -> int:
         if not (entry.is_absolute() and entry.is_file() and entry.suffix == ".whl"):
             print("REFUSED: --path must name an existing wheel file by its absolute path: {}".format(entry), file=sys.stderr)
             return 2
-    if len(rest) < 2 or rest[0] not in ("-m", "--script"):
+    if len(rest) < 2 or rest[0] not in ("-m", "--script", "-c"):
         print(usage, file=sys.stderr)
         return 2
     kind, name, arguments = rest[0], rest[1], rest[2:]
@@ -304,19 +416,21 @@ def _run(argv: list) -> int:
         print("REFUSED: {}".format(exc), file=sys.stderr)
         return 2
     if announce:
-        print("WMI containment active: {} target {} platform.py {} _wmi {}".format(
-            PROFILE, target, record["facts"]["platform_py_sha256"], record["facts"]["wmi_sha256"]), file=sys.stderr, flush=True)
+        print(_announcement(record, target), file=sys.stderr, flush=True)
     # As `python -m MODULE` or `python SCRIPT` would: the working directory (or the script's folder) first on the path, unless the
     # interpreter's path is safe (-I or -P); this file's own folder never.
-    here = str(Path(__file__).resolve().parent)
-    sys.path[:] = [p for p in sys.path if p and str(Path(p).resolve()) != here]
-    if not sys.flags.safe_path:
-        sys.path.insert(0, os.getcwd() if kind == "-m" else str(Path(name).resolve().parent))
-    if entry is not None:
-        sys.path.insert(0, str(entry))
-    sys.argv[:] = [name] + arguments
+    if kind != "-c":
+        here = str(Path(__file__).resolve().parent)
+        sys.path[:] = [p for p in sys.path if p and str(Path(p).resolve()) != here]
+        if not sys.flags.safe_path:
+            sys.path.insert(0, os.getcwd() if kind == "-m" else str(Path(name).resolve().parent))
+        if entry is not None:
+            sys.path.insert(0, str(entry))
+        sys.argv[:] = [name] + arguments
     try:
-        if kind == "-m":
+        if kind == "-c":
+            _dispatch_command_string(name, arguments)
+        elif kind == "-m":
             runpy.run_module(name, run_name="__main__", alter_sys=True)
         else:
             runpy.run_path(name, run_name="__main__")

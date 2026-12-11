@@ -41,6 +41,7 @@ from genomic_variant_classifier.agent_layer import message_bus as MB
 from genomic_variant_classifier.agent_layer.shared_state import SharedState
 from genomic_variant_classifier.state.json_state_store import StateCorruptionError
 from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 _SRC = str(Path(genomic_variant_classifier.__file__).resolve().parents[1])
 
@@ -184,7 +185,7 @@ def test_f05_two_concurrent_senders_lose_no_message(tmp_path):
     sf = tmp_path / "state.json"
     _state(tmp_path).save({"agent_messages": {}})
     per = 100
-    procs = [subprocess.Popen([sys.executable, "-B", "-c", _SENDER, str(sf), f"P{k}", str(per)], env=_child_env())
+    procs = [subprocess.Popen(verification_child_argv("-c", _SENDER, str(sf), f"P{k}", str(per), interpreter_flags=("-B",))[0], env=_child_env())
              for k in range(2)]
     codes = [p.wait(timeout=600) for p in procs]
     assert codes == [0, 0]
@@ -207,7 +208,7 @@ from genomic_variant_classifier.agent_layer.shared_state import SharedState
 SharedState(state_file=sys.argv[1]).mutate(lambda s: (print("HELD", flush=True), time.sleep(30)))
 """
     sf = tmp_path / "state.json"
-    p = subprocess.Popen([sys.executable, "-B", "-c", hold, str(sf)], env=_child_env(), stdout=subprocess.PIPE,
+    p = subprocess.Popen(verification_child_argv("-c", hold, str(sf), interpreter_flags=("-B",))[0], env=_child_env(), stdout=subprocess.PIPE,
                          text=True)
     try:
         assert p.stdout.readline().strip() == "HELD"
@@ -229,7 +230,7 @@ def _approval(value):
             "print(config.REQUIRE_HUMAN_APPROVAL)")
     env = _child_env()
     env["GVC_REQUIRE_HUMAN_APPROVAL"] = value
-    return subprocess.run([sys.executable, "-B", "-c", code], env=env, capture_output=True, text=True, timeout=300)
+    return subprocess.run(verification_child_argv("-c", code, interpreter_flags=("-B",))[0], env=env, capture_output=True, text=True, timeout=300)
 
 
 def test_f06_the_approval_switch_fails_closed():

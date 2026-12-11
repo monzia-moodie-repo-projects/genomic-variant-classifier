@@ -21,6 +21,7 @@ import textwrap
 
 import numpy as np
 import pytest
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 
 EVAL_MOD = "genomic_variant_classifier.evaluation.evaluator"
@@ -50,7 +51,7 @@ def test_module_imports_without_sklearn():
         print("PHASE5_IMPORT_OK")
     """)
     env = {**os.environ, "PYTHONPATH": _repo_src_on_path()}
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env)
+    r = subprocess.run(verification_child_argv("-c", code)[0], capture_output=True, text=True, env=env)
     assert "PHASE5_IMPORT_OK" in r.stdout, (
         "evaluator must import without sklearn.\n"
         f"STDOUT:\n{r.stdout}\nSTDERR:\n{r.stderr}"

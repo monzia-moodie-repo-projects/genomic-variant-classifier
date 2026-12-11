@@ -13,13 +13,13 @@ import logging
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
 from genomic_variant_classifier.deps.governance import ARTIFACTS
 from genomic_variant_classifier.deps.profiles import DRIFT, PIP, PROFILES, RESUME_RETRIES, TRAIN_TEST, install_command
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 logger = logging.getLogger(__name__)
 
@@ -243,7 +243,8 @@ def test_the_profile_declaration_imports_with_the_standard_library_alone():
             "import genomic_variant_classifier.deps.profiles as p; "
             "extra = sorted(m for m in set(sys.modules) - before if not m.startswith(('genomic_variant_classifier', '_')) "
             "and m.split('.')[0] not in sys.stdlib_module_names); print(extra)")
-    out = subprocess.run([sys.executable, "-I", "-B", "-c", code, str(ROOT / "src")], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(verification_child_argv("-c", code, str(ROOT / "src"), interpreter_flags=("-I", "-B",))[0], capture_output=True, text=True,
+                         check=True).stdout
     assert out.strip() == "[]", out
 
 

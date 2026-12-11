@@ -32,11 +32,11 @@ from __future__ import annotations
 import ast
 import pathlib
 import subprocess
-import sys
 
 import numpy as np
 import pandas as pd
 import pytest
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 _SCRIPT = (pathlib.Path(__file__).resolve().parents[2]
            / "scripts" / "make_rnaseq_ablation_parquet.py")
@@ -105,8 +105,8 @@ def test_every_mode_still_runs_and_exits_zero(tmp_path, mode):
     _make_source_parquet(src)
     out = tmp_path / f"{mode}.parquet"
     completed = subprocess.run(
-        [sys.executable, str(_SCRIPT), "--src", str(src), "--out", str(out),
-         "--mode", mode, "--seed", "0"],
+        verification_child_argv("--script", str(_SCRIPT), "--src", str(src), "--out", str(out),
+                                "--mode", mode, "--seed", "0")[0],
         capture_output=True, text=True)
     assert completed.returncode == 0, completed.stderr
     frame = pd.read_parquet(out)

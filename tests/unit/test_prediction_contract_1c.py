@@ -35,6 +35,7 @@ from genomic_variant_classifier.evaluation.prediction_artifacts import (
 )
 from genomic_variant_classifier.prediction_contract import ContractError
 from tests.unit._run_artifact_support import completed_run
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -554,7 +555,7 @@ def test_superseded_and_retired_scripts_refuse_before_touching_anything(script, 
     targets = [REPO / "scripts/run_phase2_eval.py", REPO / "src/genomic_variant_classifier/data/real_data_prep.py"]
     before = [hashlib.sha256(t.read_bytes()).hexdigest() for t in targets]
     env = {**os.environ, "PYTHONPATH": str(REPO / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
-    r = subprocess.run([sys.executable, str(REPO / script)], cwd=tmp_path, env=env, capture_output=True, text=True,
+    r = subprocess.run(verification_child_argv("--script", str(REPO / script))[0], cwd=tmp_path, env=env, capture_output=True, text=True,
                        timeout=300)
     assert r.returncode == 2, r.stdout + r.stderr
     assert word in r.stdout + r.stderr and "_train_row_idx" in r.stdout + r.stderr
@@ -595,8 +596,8 @@ def test_the_run17_observability_script_is_still_generated_from_run15(tmp_path):
     import subprocess
 
     out = tmp_path / "gen17.py"
-    r = subprocess.run([sys.executable, str(REPO / "scripts/gen_run17_observability.py"),
-                        str(REPO / "scripts/run15_observability.py"), str(out)], capture_output=True, text=True,
+    r = subprocess.run(verification_child_argv("--script", str(REPO / "scripts/gen_run17_observability.py"),
+                                               str(REPO / "scripts/run15_observability.py"), str(out))[0], capture_output=True, text=True,
                        timeout=120)
     assert r.returncode == 0, r.stderr
     assert out.read_bytes() == (REPO / "scripts/run17_observability.py").read_bytes()

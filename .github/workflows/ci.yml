@@ -631,7 +631,7 @@ jobs:
           echo "drift env: no broken requirements."
 
       - name: Verify the drift stack reports itself honestly
-        run: python scripts/verify_drift_libs.py
+        run: python scripts/verify_drift_libs.py --profile drift --target "linux-${{ matrix.python-version }}"
 
       - name: Run the drift tests
         # LAYER C (2026-09-29): the publication variables are removed before the interpreter starts.

@@ -30,7 +30,6 @@ from __future__ import annotations
 import contextlib
 import io
 import subprocess
-import sys
 import warnings
 from pathlib import Path
 
@@ -42,6 +41,7 @@ from genomic_variant_classifier.evaluation import metrics as M
 from genomic_variant_classifier.evaluation.absence import AbsenceCause
 from genomic_variant_classifier.evaluation.capabilities import BootstrapUnit, MetricStatus
 from genomic_variant_classifier.evaluation.evaluator import ClinicalEvaluator, derive_seed
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv, verification_child_environment
 
 sklearn_metrics = pytest.importorskip("sklearn.metrics")
 ROOT = Path(__file__).resolve().parents[2]
@@ -386,15 +386,15 @@ def test_the_kernel_imports_and_bootstraps_without_scikit_learn():
         "assert r.n_valid + r.n_degenerate == 200\n"
         "assert not [k for k in sys.modules if k == 'sklearn' or k.startswith('sklearn.')]\n"
         "print('KERNEL_OK')\n")
-    out = subprocess.run([sys.executable, "-B", "-c", code], capture_output=True, text=True,
-                         cwd=str(ROOT), env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"},
+    out = subprocess.run(verification_child_argv("-c", code, interpreter_flags=("-B",))[0], capture_output=True, text=True,
+                         cwd=str(ROOT), env=verification_child_environment({"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"}),
                          timeout=300)
     assert out.returncode == 0 and "KERNEL_OK" in out.stdout, out.stderr
     # the falsifiable companion: the blocker really blocks
-    blocked = subprocess.run([sys.executable, "-B", "-c", code.replace(
+    blocked = subprocess.run(verification_child_argv("-c", code.replace(
         "from genomic_variant_classifier.evaluation import metrics as M\n",
-        "import sklearn.metrics\n")], capture_output=True, text=True, cwd=str(ROOT),
-        env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"}, timeout=300)
+        "import sklearn.metrics\n"), interpreter_flags=("-B",))[0], capture_output=True, text=True, cwd=str(ROOT),
+        env=verification_child_environment({"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"}), timeout=300)
     assert blocked.returncode != 0 and "blocked: sklearn" in blocked.stderr, blocked.stderr
 
 

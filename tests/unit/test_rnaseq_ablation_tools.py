@@ -15,6 +15,7 @@ _SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 _MAKER = _SCRIPTS / "make_rnaseq_ablation_parquet.py"
 sys.path.insert(0, str(_SCRIPTS))
 import aggregate_rnaseq_ablation as agg  # noqa: E402
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 _RN = ["rnaseq_mean_log_tpm", "rnaseq_detection_rate", "rnaseq_log2_cv",
        "rnaseq_log2fc", "rnaseq_de_neglog10p"]
@@ -29,8 +30,8 @@ def _src(tmp_path, n=120):
 
 
 def _make(src, out, mode, seed=0):
-    r = subprocess.run([sys.executable, str(_MAKER), "--src", str(src), "--out", str(out),
-                        "--mode", mode, "--seed", str(seed)], capture_output=True, text=True)
+    r = subprocess.run(verification_child_argv("--script", str(_MAKER), "--src", str(src), "--out", str(out),
+                                               "--mode", mode, "--seed", str(seed))[0], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     return pd.read_parquet(out)
 

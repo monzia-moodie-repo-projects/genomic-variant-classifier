@@ -12,9 +12,9 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -33,7 +33,8 @@ def test_tempfile_lands_inside_pytests_base_temporary_directory(tmp_path_factory
 
 def test_a_child_interpreter_inherits_the_contained_root(tmp_path_factory):
     root = tmp_path_factory.getbasetemp() / "tempfile"
-    child = subprocess.run([sys.executable, "-c", "import tempfile; print(tempfile.gettempdir())"], capture_output=True, text=True,
+    child = subprocess.run(verification_child_argv("-c", "import tempfile; print(tempfile.gettempdir())")[0], capture_output=True,
+                           text=True,
                            timeout=120)
     assert child.returncode == 0, child.stderr
     assert Path(child.stdout.strip()) == root

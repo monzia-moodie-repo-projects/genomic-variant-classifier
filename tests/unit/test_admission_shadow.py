@@ -6,7 +6,6 @@ import ast
 import copy
 import json
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -14,6 +13,7 @@ import pytest
 from genomic_variant_classifier.information_sources import admission as A
 from genomic_variant_classifier.information_sources import census as C
 from genomic_variant_classifier.information_sources import consumers as K
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv, verification_child_environment
 
 REPO = Path(__file__).resolve().parents[2]
 SHA = "a" * 64
@@ -297,6 +297,7 @@ def test_the_contract_modules_import_without_the_model_training_stack():
         "assert o.value == 0.5 and A.effective_admission({'a': A.D.ADMIT_STRICT}, {}, A.REGIMES['strict']) == {'a': ()}\n"
         "print('ok')\n")
     env = {"PYTHONPATH": str(REPO / "src"), "PYTHONDONTWRITEBYTECODE": "1", "PATH": ""}
-    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, cwd=str(REPO))
+    done = subprocess.run(verification_child_argv("-c", code)[0], capture_output=True, text=True,
+                          env=verification_child_environment(env), cwd=str(REPO))
     assert done.returncode == 0, done.stderr
     assert done.stdout.strip() == "ok"

@@ -85,8 +85,9 @@ def _requirements(path: Path, *, locked: bool) -> list:
     return out
 
 
-def _pins(path: Path, target: str) -> dict:
-    """The lock's pins ACTIVE on `target`; two active clauses for one name are refused."""
+def active_lock_pins(path: Path, target: str) -> dict:
+    """The lock's pins ACTIVE on `target`; two active clauses for one name are refused. The one lock parser: also read by
+    scripts/verify_drift_libs.py, whose expectations are these pins for its declared profile and target (CR-57)."""
     env = dict(TARGETS[target], extra="")
     pins: dict = {}
     for r in _requirements(path, locked=True):
@@ -95,6 +96,9 @@ def _pins(path: Path, target: str) -> dict:
                 raise ContractRefusal("{}: two clauses for {} are active on {}".format(path.name, r.name, target))
             pins[r.name] = list(r.specifier)[0].version
     return pins
+
+
+_pins = active_lock_pins          # the name every caller in this file uses
 
 
 def _canonical(pins: dict) -> dict:

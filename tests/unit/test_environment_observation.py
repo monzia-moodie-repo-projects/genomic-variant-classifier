@@ -19,6 +19,7 @@ from packaging.utils import canonicalize_name
 
 from genomic_variant_classifier.deps import environment_observation as eo
 from genomic_variant_classifier.deps.environment_contract import read_verified_json
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,8 @@ PROGRAM = Path(eo.__file__)
 def _run(*args, flags=("-I", "-B"), cwd=None):
     # Run as a FILE, not with -m: the program imports only the standard library, and -I ignores PYTHONPATH, so a file path works
     # whether the project is installed editable (the workflow) or only on PYTHONPATH.
-    return subprocess.run([sys.executable, *flags, str(PROGRAM), *args], capture_output=True, text=True, timeout=900, cwd=cwd)
+    return subprocess.run(verification_child_argv("--script", str(PROGRAM), *args, interpreter_flags=flags)[0], capture_output=True,
+                          text=True, timeout=900, cwd=cwd)
 
 
 def test_the_marker_environment_is_packagings_default_environment():

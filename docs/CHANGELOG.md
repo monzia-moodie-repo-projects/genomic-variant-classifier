@@ -51,6 +51,31 @@ migration, no code-identity schema migration and no new statistical instrument (
   and `deps/wmi_containment.py` do (`getattr(platform, "_wmi_query", None)`) and plant it with `raising=False`;
   `tests/unit/test_wmi_containment.py` gains an AST guard that refuses either form in conftest.py, tests/, tests_drift/, src/
   and scripts/ (it fails on the first commit's files). No production code changed. 10,341 -> 10,342 collected.
+- Third commit, 2026-12-11 (owner ruling cdbde108, CR-48 to CR-59; validation revision 3 stopped at the drift tests: the
+  negative-control child, started UNCONTAINED by a contained session, died with 0xC000070A -- the Windows Application Error
+  record, collected read-only under CR-52, names the base interpreter, ntdll.dll offset 0xc6cf0):
+  - `deps/wmi_containment.py`: the runner's `-c CODE` mode (a fresh `__main__` without `__file__`, `sys.argv[0] == "-c"`,
+    compiled with `dont_inherit=True`; the launcher's own path entry replaced as `python -c` would have it), and
+    `verification_child_argv` (contained when THIS process's containment is live, native otherwise; an inherited marker without
+    live containment is refused) with `verification_announcement_ok` and `verification_child_environment` (a reduced child
+    environment keeps PROCESSOR_ARCHITECTURE, which the runner's effective-target check reads on Windows).
+  - `repository_hygiene/child_output.py`: `run()` starts a child with Popen and records, before it can fail, the parent and child
+    process ids, the creation time as the operating system keeps it, the interpreter named (and whether it is a venv launcher:
+    measured on the owner's machine, the crashing process of a venv launch is the base interpreter), the exit status
+    (unsigned on Windows) and the exact bytes of both streams (CHILD-PROCESS-IDENTITY-1, CR-51); GVC_CHILD_OUTPUT_DIR keeps a
+    library child's record in the validation folder.
+  - The three NannyML import probes (`tests_drift/test_performance_estimator.py`) and the source-absence census's two children
+    (`information_sources/absence_census.py`; `-W always`, the hermetic folder and the comparisons unchanged) run through the
+    route; 57 launch sites in 39 test files likewise; `tests/unit/test_verification_child_launches.py` reviews every remaining
+    reference to `sys.executable` (through any alias) with its disposition. Measured: an audit-hook census of the whole suite,
+    227 children of the interpreter from 78 call sites; the whole suite passed CONTAINED in a Linux simulation of the runner.
+  - `scripts/verify_drift_libs.py --profile NAME --target TARGET` (DRIFT-EXPECTED-PROFILE-1 resolved, CR-57): the expectation is
+    the declared profile's lock active on the declared target (`check_dependency_profiles.active_lock_pins`), never inferred from
+    whether nannyml imports; a wrong-profile, missing or wrong-version distribution refuses; distributions outside the profile are
+    judged from metadata and never imported. `ci.yml` and `drift_monitor.yml` pass the profile and target.
+  - Registered with executable witnesses (`docs/census/REGISTERED_DEFECTS_ct4.json`): CBPE-RAW-ANALYSIS-LABEL-ERASURE-1,
+    CBPE-PREDICTION-IDENTITY-1, CBPE-RESULT-COMPLETENESS-1, CBPE-CHUNK-AGGREGATION-SCOPE-1 (CR-60 to CR-62; repaired after set ct).
+  - 10,342 -> 10,391 collected (+49 / -0 by node identity).
 
 ## 2026-12-09 (documentation and one script) -- set cr: ruling 8be995f2 reconciled; ADR-0007; the Word copy retired
 

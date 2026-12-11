@@ -93,7 +93,7 @@ frozen: `tests/unit/test_roadmap_claims.py` and `tests/unit/test_roadmap_counter
 | Sequence features | 1 | `SEQUENCE_FEATURES` |
 | Base-model roster | **13** | `len(VariantEnsemble().base_estimators)` on a live instance |
 | Registered agents | **22** | `Orchestrator._register_agents()` -> `_agent_registry` |
-| Test suite | **10,342 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
+| Test suite | **10,391 collected** | `tests/EXPECTED_SUITE_SIZE`, and the README badge agrees |
 | Feature-semantics epochs | 2 | `models/feature_semantics.py`: `gvc.features/1` (historical) and `gvc.features/2` (three-valued AF) |
 | Strict admission | 55 features admitted, 47 entries not | `docs/census/ADMISSION_SHADOW_1D1b2.json` (36 features + 11 non-tabular information sources: 6 graph relations, 3 edge attributes, 2 supervision labels) |
 
@@ -401,6 +401,18 @@ ScienceClaw ledger); every state write is one locked
   method-only digest of `DataPrepPipeline._load_and_label` survives reducing the null-key guard it calls to `return None`.
   Repair: a VERSIONED closure schema and strengthened consumers, never a migration of sealed historical digests; a change in an
   imported module is a documented scope limitation of a symbol closure.
+- **Registered 2026-12-11 (set ct, third commit; measured at `c1ea8877`; executable witnesses,
+  `docs/census/REGISTERED_DEFECTS_ct4.json`; owner ruling cdbde108, CR-60 to CR-62).** Four defects of the Confidence-Based
+  Performance Estimation (CBPE) boundary -- what CBPE is given and what is concluded from its output, not nannyml's method.
+  CBPE-RAW-ANALYSIS-LABEL-ERASURE-1: `run_performance_estimation` projects the analysis table to its scores, so a table carrying
+  y_true is estimated as unlabelled and the estimator's own refusal is unreachable. CBPE-PREDICTION-IDENTITY-1: no
+  prediction-unit identity -- decisions reconstructed as score >= 0.5, features joined by row position, labels cast with
+  astype(int). CBPE-RESULT-COMPLETENESS-1: a missing metric, a missing alert column or no analysis chunk reads as "no alert".
+  CBPE-CHUNK-AGGREGATION-SCOPE-1: the summary is the unweighted mean of chunk estimates, and without a period column reference
+  chunks count as analysis. No CBPE estimate has been released. Repair: a separate monitoring-qualification unit after set ct
+  and before any affected estimate or release claim -- identity keyed by an admitted unit roster (CR-60), typed incompleteness
+  (CR-61), declared chunk-level, pooled and conditional estimands (CR-62), and a calibration-transfer sensitivity instrument
+  with falsifiable qualification (CR-63); applicability under CR-25, never a global exemption.
 - **Adopted 2026-12-10 (CR-25, owner ruling 007f6893, Part VIII): the applicability of a known defect is three-valued** --
   applicable, demonstrably non-applicable, unresolved -- per execution purpose (source metadata acquisition, score-blind source
   qualification, synthetic numerical qualification, a DANDELION scientific investigation, scientific classifier fitting,
@@ -792,4 +804,14 @@ ScienceClaw ledger); every state write is one locked
   closed. A second commit (2026-12-11) repairs PLATFORM-WMI-QUERY-VERSION-1: four of the set's tests read or planted
   `platform._wmi_query`, which CPython 3.11 does not have (pull request #102's pytest (3.11) job: 4 failed, 10,277 passed);
   they now read it as the root conftest does and plant it with `raising=False`, and an AST guard refuses either form
-  anywhere. 10,253 -> 10,342 collected (+102 / -13 by node identity).
+  anywhere. A third commit (2026-12-11, owner ruling cdbde108, CR-48 to CR-59) follows validation revision 3's stop (a drift
+  test's UNCONTAINED child died with 0xC000070A; the Windows Application Error record, collected read-only: the base
+  interpreter, ntdll.dll offset 0xc6cf0): the containment runner gains a command-string mode (`-c`, no `__main__.__file__`)
+  and `verification_child_argv`, which routes a verification child from the parent's LIVE containment state, never from the
+  inherited marker; the three NannyML import probes, the source-absence census's two children and 57 launch sites in 39 test
+  files go through it, and a guard reviews every remaining use of the interpreter's path (a census of every child the suite
+  starts: 227 children of the interpreter from 78 sites). `child_output.run` records each child's process id, creation time
+  and exact bytes before it can fail (CR-51). `scripts/verify_drift_libs.py` judges a DECLARED profile and target against the
+  lock (DRIFT-EXPECTED-PROFILE-1 resolved, CR-57). Four CBPE boundary defects registered with witnesses
+  (`docs/census/REGISTERED_DEFECTS_ct4.json`; repaired after set ct, CR-60 to CR-63). 10,253 -> 10,391 collected (+151 / -13
+  by node identity).

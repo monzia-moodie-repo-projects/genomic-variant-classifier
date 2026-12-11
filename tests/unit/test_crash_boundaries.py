@@ -30,7 +30,6 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import sys
 import textwrap
 import time
 
@@ -40,6 +39,7 @@ from genomic_variant_classifier.operations.maintenance_channel import (
     PHASES, evidence_directory, policy_digest, publish_evidence,
     read_evidence)
 from genomic_variant_classifier.repository_hygiene import child_output
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 DEADLINE = 30.0
 
@@ -123,8 +123,8 @@ def test_a_crash_at_a_named_publication_boundary(tmp_path, library_path,
     payload.write_text(json.dumps(_document()), encoding="utf-8")
 
     process = subprocess.Popen(
-        [sys.executable, "-B", str(child_source), library_path,
-         str(operation), str(payload), phase],
+        verification_child_argv("--script", str(child_source), library_path,
+                                str(operation), str(payload), phase, interpreter_flags=("-B",))[0],
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
         stderr=subprocess.PIPE, text=True)
     try:
@@ -168,7 +168,7 @@ def test_a_child_that_never_reaches_the_boundary_fails_the_experiment(
     broken = tmp_path / "broken.py"
     broken.write_text("import a_module_that_does_not_exist\n", encoding="utf-8")
     process = subprocess.Popen(
-        [sys.executable, "-B", str(broken)],
+        verification_child_argv("--script", str(broken), interpreter_flags=("-B",))[0],
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
         stderr=subprocess.PIPE, text=True)
     try:

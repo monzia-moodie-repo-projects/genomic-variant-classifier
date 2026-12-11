@@ -8809,4 +8809,12 @@
 #   platform._wmi_query directly or plants it without raising=False; the attribute exists from CPython 3.12 only). The four
 #   failing tests (test_child_process_launch.py 2, test_environment_observation.py 2) repaired in place, not renamed.
 #   (tests_drift/: unchanged, 22.)
-10342
+# 2026-12-11  SET CT, THIRD COMMIT: descendant containment and verification repairs (owner ruling cdbde108, CR-48 to CR-59;
+#   validation revision 3 stopped at a drift test's uncontained child) -- +49 (collected against 10,342, by node identity +49 /
+#   -0). New: tests/unit/test_wmi_command_string.py +18 (the runner's -c mode against the native interpreter, the child route,
+#   the announcement, the reduced environment), tests/unit/test_verify_drift_libs.py +16 (the declared drift profile;
+#   the owner's counterexamples), tests/unit/test_registered_defect_witnesses_ct4.py +7 (four CBPE witnesses and the register's
+#   integrity), tests/unit/test_child_output_identity.py +5 (a child's launch identity and exact bytes),
+#   tests/unit/test_verification_child_launches.py +3 (every use of the interpreter's path reviewed). 57 launch sites in 39
+#   test files routed in place, no test renamed. (tests_drift/: unchanged, 22.)
+10391

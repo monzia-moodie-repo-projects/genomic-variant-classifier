@@ -51,51 +51,64 @@ THE TWO ENVIRONMENTS
 
 They are separate because nannyml requires lightgbm<4.6 while the ensemble TRAINS on 4.6.0 --
 a base model. Downgrading the model to suit the monitoring tool is refused. See roadmap 6.19.
+
+THE EXPECTATION IS DECLARED, NOT INFERRED (2026-12-11, set ct revision 4, DRIFT-EXPECTED-PROFILE-1, owner ruling CR-57)
+------------------------------------------------------------------------------------------------------------------------
+Until today the script decided WHICH environment it was checking from whether nannyml imported -- the expectation was derived
+from the very observation it judged. Measured counterexamples (the owner's audit, reproduced): a training environment presented
+to the drift check PASSED as "training"; a drift environment without SciPy PASSED (SciPy was listed as training-only, though both
+drift locks hold it); nannyml at an unapproved version PASSED. Now the caller names the profile and the target:
+
+    python scripts/verify_drift_libs.py --profile drift --target windows-3.12
+
+and the expected distributions and versions are the pins of THAT profile's lock ACTIVE on THAT target, read by the one lock
+parser (scripts/check_dependency_profiles.py, active_lock_pins). A watched distribution in the lock must be installed at exactly
+its pinned version and import (nannyml through import_nannyml()); one not in the lock must be ABSENT, and is judged from its
+installed metadata alone -- it is never imported; a distribution recorded as REMOVED must be absent from the lock and the
+environment. This check supplements the complete environment contract (check_dependency_profiles.py --environment), which still
+admits the whole installed environment; it does not replace it.
+
+Author: Monzia Moodie
 """
 from __future__ import annotations
 
+import argparse
 import importlib
 import importlib.metadata as md
+import importlib.util
 import sys
+from dataclasses import dataclass
+from pathlib import Path
 
-# module name -> (which environment it belongs to, what dies without it)
-EXPECTED: dict[str, tuple[str, str]] = {
-    # --- the TRAINING environment (requirements.txt) ---
-    "river": (
-        "training",
-        "online drift detection (agent_layer/agents/annotation_policy_agent.py)",
-    ),
-    "pandera": (
-        "training",
-        "schema-drift detection (agent_layer/agents/schema_drift_agent.py)",
-    ),
-    "scipy": (
-        "training",
-        "the ACTUAL feature-drift engine: PSI / Kolmogorov-Smirnov / Maximum Mean "
-        "Discrepancy (monitoring/drift_detector.py)",
-    ),
-    # --- the ISOLATED DRIFT environment (requirements-drift.txt) ---
-    "nannyml": (
-        "drift",
-        "Confidence-Based Performance Estimation -- estimating ROC AUC on the UNLABELLED new "
-        "ClinVar release (monitoring/performance_estimator.py)",
-    ),
-    "evidently": (
-        "drift",
-        "the tabular distribution-drift HTML report (scripts/run_drift_monitor.py "
-        "--evidently)",
-    ),
+from packaging.utils import canonicalize_name
+from packaging.version import InvalidVersion, Version
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# distribution -> what dies without it. Which profile holds it is the LOCK's to say, never this table's.
+WATCHED: dict[str, str] = {
+    "river": "online drift detection (agent_layer/agents/annotation_policy_agent.py)",
+    "pandera": "schema-drift detection (agent_layer/agents/schema_drift_agent.py)",
+    "scipy": "the ACTUAL feature-drift engine: PSI / Kolmogorov-Smirnov / Maximum Mean Discrepancy (monitoring/drift_detector.py)",
+    "nannyml": "Confidence-Based Performance Estimation -- estimating ROC AUC on the UNLABELLED new ClinVar release "
+               "(monitoring/performance_estimator.py)",
+    "evidently": "the tabular distribution-drift HTML report (scripts/run_drift_monitor.py --evidently)",
 }
 
-# Explicitly recorded as REMOVED. If one of these turns up installed, say so -- a resurrected
-# dependency is drift too.
+# The capabilities each profile exists to provide: its lock must hold these (versions still come from the lock alone).
+REQUIRED_CAPABILITIES: dict[str, frozenset] = {
+    "train-test": frozenset({"river", "pandera", "scipy"}),
+    "drift": frozenset({"nannyml", "evidently", "scipy"}),
+}
+
+# Explicitly recorded as REMOVED. If one of these turns up installed, say so -- a resurrected dependency is drift too.
 REMOVED: dict[str, str] = {
-    "alibi_detect": (
+    "alibi-detect": (
         "DROPPED (requirements.in): 0.13.0 still pins numpy<2.0 and is effectively "
         "unmaintained for numpy 2.x. Replaced by scipy.stats + river. The OLD version of this "
         "script imported it at module level and therefore could not run AT ALL."
     ),
-    "great_expectations": (
+    "great-expectations": (
         "declared in requirements.in but imported by NOTHING except the old version of this "
         "script. Never installed outside the developer's laptop."
     ),
@@ -105,6 +118,18 @@ REMOVED: dict[str, str] = {
         "use it."
     ),
 }
+
+#: The dispositions that satisfy the gate; every other disposition fails it.
+PASSING = frozenset({"imported_exact_pin", "absent_as_expected"})
+
+
+@dataclass(frozen=True)
+class Observation:
+    name: str
+    expected_version: str | None
+    actual_version: str | None
+    disposition: str
+    detail: str = ""
 
 
 def _probe(mod: str) -> tuple[str, str]:
@@ -124,53 +149,117 @@ def _probe(mod: str) -> tuple[str, str]:
     return "OK", version
 
 
-def main() -> int:
-    which = "DRIFT" if _probe("nannyml")[0] == "OK" else "TRAINING"
-    print(f"Drift-stack verification -- this looks like the {which} environment.")
+def installed_version(name: str) -> str | None:
+    """The installed distribution's version from its metadata; None ONLY when it is not installed (anything else propagates)."""
+    try:
+        return md.version(name)
+    except md.PackageNotFoundError:
+        return None
+
+
+def verify(profile: str, active_pins: dict, *, metadata_version=installed_version, import_probe=_probe) -> tuple[Observation, ...]:
+    """Judge this environment against `active_pins` -- the lock of the DECLARED profile, active on the declared target. Refuses
+    (ValueError) a plan it cannot judge: an unknown profile, a malformed or duplicate pin, a lock without the profile's capabilities,
+    or a lock holding a removed distribution."""
+    if profile not in REQUIRED_CAPABILITIES:
+        raise ValueError("unknown profile {!r}; the profiles judged here are {}".format(profile, sorted(REQUIRED_CAPABILITIES)))
+    pins: dict = {}
+    for name, version in active_pins.items():
+        if not isinstance(name, str) or not name or not isinstance(version, str) or not version:
+            raise ValueError("malformed active pin {!r}: {!r}".format(name, version))
+        key = canonicalize_name(name)
+        if key in pins:
+            raise ValueError("two active pins for {}".format(key))
+        pins[key] = version
+    missing = sorted(REQUIRED_CAPABILITIES[profile] - set(pins))
+    if missing:
+        raise ValueError("the {} lock lacks the distributions its capabilities need: {}".format(profile, missing))
+    resurrected = sorted(set(REMOVED) & set(pins))
+    if resurrected:
+        raise ValueError("the {} lock holds distributions recorded as REMOVED: {}".format(profile, resurrected))
+    rows = []
+    for name in (*WATCHED, *REMOVED):
+        expected = pins.get(name)
+        try:
+            actual = metadata_version(name)
+        except Exception as exc:  # noqa: BLE001 -- unreadable metadata is its own finding, never "absent"
+            rows.append(Observation(name, expected, None, "metadata_error", "{}: {}".format(type(exc).__name__, exc)))
+            continue
+        if actual is not None and (not isinstance(actual, str) or not actual):
+            rows.append(Observation(name, expected, None, "metadata_error", "invalid version {!r}".format(actual)))
+            continue
+        if expected is None:            # not this profile's: judged from metadata alone, never imported
+            rows.append(Observation(name, None, actual, "absent_as_expected" if actual is None else "unexpected_distribution"))
+            continue
+        if actual is None:
+            rows.append(Observation(name, expected, None, "missing_required_distribution"))
+            continue
+        try:
+            same = Version(actual) == Version(expected)
+        except InvalidVersion as exc:
+            rows.append(Observation(name, expected, actual, "metadata_error", str(exc)))
+            continue
+        if not same:
+            rows.append(Observation(name, expected, actual, "version_mismatch"))
+            continue
+        try:
+            status, detail = import_probe(name.replace("-", "_"))
+        except Exception as exc:  # noqa: BLE001
+            status, detail = "BROKEN", "{}: {}".format(type(exc).__name__, exc)
+        ok = status == "OK" and detail == actual          # the version seen at import equals the one read before it
+        rows.append(Observation(name, expected, actual, "imported_exact_pin" if ok else "import_failed_or_identity_changed",
+                                str(detail)))
+    return tuple(rows)
+
+
+def _lock_pins(root: Path, profile_name: str, target: str) -> tuple[str, dict]:
+    """The declared profile's lock for the target and its active pins, through the repository's one lock parser."""
+    spec = importlib.util.spec_from_file_location("_gvc_check_dependency_profiles", root / "scripts" / "check_dependency_profiles.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    p = module.profile(profile_name)
+    if target not in p.targets:
+        raise ValueError("profile {} has no lock for target {} (its targets: {})".format(p.name, target, ", ".join(p.targets)))
+    lock = p.lock_for(target)
+    return lock, module.active_lock_pins(root / lock, target)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Verify the drift-monitoring stack against a DECLARED profile and target.")
+    parser.add_argument("--profile", required=True, choices=sorted(REQUIRED_CAPABILITIES))
+    parser.add_argument("--target", required=True)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    args = parser.parse_args(argv)
+    try:
+        lock, pins = _lock_pins(args.root, args.profile, args.target)
+        rows = verify(args.profile, pins)
+    except (ValueError, KeyError) as exc:
+        print(f"REFUSED: {exc}")
+        return 2
+    print(f"Drift-stack verification -- the {args.profile} profile, target {args.target} (lock {lock}).")
     print(f"  python: {sys.version.split()[0]}   {sys.executable}")
     print()
-
     problems = 0
-
-    print("--- expected libraries ---")
-    for mod, (env, purpose) in sorted(EXPECTED.items()):
-        status, detail = _probe(mod)
-        belongs_here = (env == "drift") == (which == "DRIFT")
-
-        if status == "OK":
-            print(f"  OK             {mod:<20} {detail}")
-        elif status == "NOT INSTALLED" and not belongs_here:
-            print(f"  absent (OK)    {mod:<20} belongs to the {env} environment, not this one")
-        elif status == "NOT INSTALLED":
-            print(f"  *** MISSING    {mod:<20} SILENTLY DISABLES: {purpose}")
-            problems += 1
-        else:  # BROKEN
-            print(f"  *** BROKEN     {mod:<20} {detail}")
-            print(f"                 {' ' * 20} SILENTLY DISABLES: {purpose}")
-            problems += 1
-
-    print()
-    print("--- libraries recorded as REMOVED (a resurrected dependency is drift too) ---")
-    for mod, why in sorted(REMOVED.items()):
-        status, detail = _probe(mod)
-        if status == "NOT INSTALLED":
-            print(f"  absent (OK)    {mod:<20} {why[:60]}...")
+    for row in rows:
+        if row.disposition == "imported_exact_pin":
+            print(f"  OK             {row.name:<20} {row.actual_version}")
+        elif row.disposition == "absent_as_expected":
+            why = REMOVED.get(row.name)
+            print(f"  absent (OK)    {row.name:<20} " + (f"recorded as REMOVED: {why[:60]}..." if why else
+                                                       f"not in the {args.profile} lock for {args.target}"))
         else:
-            print(f"  *** PRESENT    {mod:<20} but it is recorded as REMOVED: {why}")
             problems += 1
-
+            purpose = WATCHED.get(row.name) or REMOVED.get(row.name, "")
+            print(f"  *** {row.disposition.upper():<22} {row.name:<20} expected {row.expected_version}, installed "
+                  f"{row.actual_version}{' -- ' + row.detail if row.detail else ''}")
+            print(f"                 {' ' * 20} {'SILENTLY DISABLES' if row.name in WATCHED else 'RECORDED AS REMOVED'}: {purpose}")
     print()
     if problems:
         print(f"{problems} problem(s). Exiting 1.")
         print()
-        print("If nannyml/evidently are missing and you need them, you are in the TRAINING")
-        print("environment. They live in the ISOLATED DRIFT environment, because nannyml")
-        print("requires lightgbm<4.6 while the ensemble TRAINS on lightgbm 4.6.0:")
-        print()
         from genomic_variant_classifier.deps.profiles import install_command
-        print("  " + install_command("drift"))
+        print("  " + install_command(args.profile))
         return 1
-
     print("All expected drift libraries present and importable in this environment.")
     return 0
 

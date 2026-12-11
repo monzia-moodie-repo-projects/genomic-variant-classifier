@@ -19,7 +19,6 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -33,6 +32,7 @@ from genomic_variant_classifier.repository_records.preregistered_study import (
 from genomic_variant_classifier.repository_records.publication_guard import WITHHELD_HEADER_MARKERS, marker_forms
 from genomic_variant_classifier.repository_records.timestamp_token import TimestampTokenError
 from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 ROOT = Path(__file__).resolve().parents[2]
 FAMILY = ROOT.joinpath(*family_root().parts)
@@ -169,7 +169,9 @@ def test_a_changed_root_copy_or_a_changed_f1_commitment_is_refused(tmp_path):
 def _python(cwd: Path, *args) -> subprocess.CompletedProcess:
     env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
     env["GVC_V50_GTF"] = str(cwd / "no-pinned-annotation-here.gtf.gz")
-    return subprocess.run([sys.executable, "-I", "-W", "error", *args], cwd=cwd, capture_output=True, text=True, env=env)
+    kind, payload, *rest = args                       # "-m", "unittest", ...: every caller runs a module
+    return subprocess.run(verification_child_argv(kind, payload, *rest, interpreter_flags=("-I", "-W", "error"))[0], cwd=cwd,
+                          capture_output=True, text=True, env=env)
 
 
 def _extract(zip_path: Path, dest: Path) -> Path:

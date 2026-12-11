@@ -26,7 +26,8 @@ logger = logging.getLogger(__name__)
 REPO = Path(__file__).resolve().parents[2]
 REGISTER = REPO / "docs/census/REGISTERED_DEFECTS_ct.json"
 OTHER_REGISTERS = ("docs/census/FEATURE_CENSUS_1D1a.json", "docs/census/EVALUATION_INTERFACE_DEFECTS_ax.json",
-                   "docs/census/REGISTERED_DEFECTS_cd.json", "docs/census/REGISTERED_DEFECTS_cr.json")
+                   "docs/census/REGISTERED_DEFECTS_cd.json", "docs/census/REGISTERED_DEFECTS_cr.json",
+                   "docs/census/REGISTERED_DEFECTS_ct4.json")
 CODE_IDENTITY_BLOB = "18197be95805531c2e17fe1d71a101b6c2590ef4"
 
 

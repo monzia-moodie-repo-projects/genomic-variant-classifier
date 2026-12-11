@@ -163,9 +163,9 @@ def test_the_marker_comparison_finds_exactly_the_changed_decisions():
 
 def test_the_runner_refuses_outside_the_scope_before_running_anything_and_activates_inside_it(tmp_path):
     probe = tmp_path / "ran.txt"
-    done = subprocess.run([sys.executable, "-B", str(Path(wc.__file__)), "run", "--target", "windows-3.12", "-c",
+    done = subprocess.run([sys.executable, "-B", str(Path(wc.__file__)), "run", "--target", "windows-3.12", "--invalid-entry",
                            "open({!r}, 'w').close()".format(str(probe))], capture_output=True, text=True)
-    assert done.returncode == 2 and "REFUSED" in done.stderr and not probe.exists()          # not -m or --script: refused
+    assert done.returncode == 2 and "REFUSED" in done.stderr and not probe.exists()          # unsupported entry: refused
     done = subprocess.run([sys.executable, "-B", str(Path(wc.__file__)), "run", "--target", "windows-3.12", "--announce", "-m",
                            "json.tool", "--help"], capture_output=True, text=True)
     if IN_APPROVED_RUNTIME:                    # the owner's runtime: activated, the target's facts checked, the module run

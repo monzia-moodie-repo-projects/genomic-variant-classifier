@@ -40,6 +40,7 @@ from genomic_variant_classifier.api.attribution import (
 )
 from tests.unit._prediction_support import FixedProba, blend_pipeline
 from tests.unit._fit_contexts import EPOCH1_TEST_FIT
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 
 # ---------------------------------------------------------------------------
@@ -251,7 +252,6 @@ class TestScoreToClassificationRemoved:
         """A thresholds file in the current directory used to change what a script classified with, silently."""
         import os
         import subprocess
-        import sys as _sys
 
         (tmp_path / "models").mkdir()
         (tmp_path / "models" / "classification_thresholds.json").write_text("{}", encoding="utf-8")
@@ -265,7 +265,7 @@ class TestScoreToClassificationRemoved:
                  "print([f for f in opened if 'threshold' in f or f.endswith('.json')])\n")
         env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[2] / "src"),
                "THRESHOLDS_PATH": str(tmp_path / "models" / "classification_thresholds.json")}
-        r = subprocess.run([_sys.executable, "-c", probe], cwd=tmp_path, env=env, capture_output=True, text=True,
+        r = subprocess.run(verification_child_argv("-c", probe)[0], cwd=tmp_path, env=env, capture_output=True, text=True,
                            timeout=300)
         assert r.returncode == 0, r.stderr
         assert r.stdout.strip() == "[]", r.stdout

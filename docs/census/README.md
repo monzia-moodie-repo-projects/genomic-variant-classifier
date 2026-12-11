@@ -298,3 +298,25 @@ an executable witness in `tests/unit/test_registered_defect_witnesses_ct.py` tha
   `return None`. The repair is a versioned closure schema with strengthened consumers, never a migration of sealed digests.
 
 The integrity tests refuse an identifier another register already uses (set cr's test now reads this register too).
+
+## Set ct, third commit: four CBPE boundary defects with witnesses (owner ruling cdbde108, CR-60 to CR-62, 2026-12-11)
+
+`REGISTERED_DEFECTS_ct4.json` (schema `gvc.registered-defects/1`, measured at the candidate `c1ea8877`) registers 4 open defects
+of the Confidence-Based Performance Estimation (CBPE) boundary, each with an executable witness in
+`tests/unit/test_registered_defect_witnesses_ct4.py` that passes while the defect exists. nannyml is replaced there by a stand-in
+CBPE whose result frame the witness writes, so what is witnessed is this repository's handling of CBPE's input and output:
+
+- CBPE-RAW-ANALYSIS-LABEL-ERASURE-1: `scripts/run_drift_monitor.py::run_performance_estimation` projects the analysis table to its
+  scores before `build_analysis_frame`, so a table carrying y_true is estimated as unlabelled (exit 0) and the estimator's own
+  refusal of a labelled analysis frame is unreachable.
+- CBPE-PREDICTION-IDENTITY-1: `build_reference_frame` and `build_analysis_frame` carry no prediction-unit identity: the decision
+  is reconstructed as score >= 0.5, features join by row position (a longer feature table yields accepted rows without a
+  score), and labels are cast with astype(int) (1.9 becomes 1).
+- CBPE-RESULT-COMPLETENESS-1: `estimate_performance` reports a missing metric, a missing alert column or a result without an
+  analysis chunk as "no alert".
+- CBPE-CHUNK-AGGREGATION-SCOPE-1: `estimate_performance`'s summary is the unweighted mean of chunk estimates (chunks of 1 and 9
+  units at 0.9 and 0.5 give 0.7, where the size-weighted value is 0.54), and without a period column reference chunks count as
+  analysis.
+
+Repaired in a separate monitoring-qualification unit after set ct, before any affected estimate or release claim (CR-60 to
+CR-63). The integrity tests refuse an identifier another register already uses (sets cr's and ct's tests read this register too).

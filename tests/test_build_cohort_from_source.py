@@ -35,6 +35,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "src"))
 
 import build_cohort_from_source as B  # noqa: E402
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 
 # ---- a tiny known genome ---------------------------------------------------------------
@@ -232,7 +233,7 @@ def test_snv_control_catches_wrong_build(tmp_path):
 def _run(args, cwd):
     # cwd is always the test's tmp_path: the script locates its source through __file__, and every
     # path passed is absolute, so the repository root is never the child's working directory.
-    return subprocess.run([sys.executable, str(SCRIPT)] + args,
+    return subprocess.run(verification_child_argv("--script", str(SCRIPT), *args)[0],
                           cwd=str(cwd), capture_output=True, text=True)
 
 

@@ -56,6 +56,7 @@ from genomic_variant_classifier.operations.operation_kind import (
 from genomic_variant_classifier.repository_records import archive_guard
 from genomic_variant_classifier.repository_records.archive_manifest import (
     ArchiveManifest, ArchiveManifestError)
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 CENSUS_SHA = "c" * 64
 
@@ -603,9 +604,9 @@ def _retain(tmp_path, sink, nodeids, phase, commit):
     listing = "\n".join(nodeids) + "\n\n{} tests collected in 0.01s\n".format(
         len(nodeids))
     document, _ = capture_collection(
-        argv=[sys.executable, "-c",
+        argv=verification_child_argv("-c",
               "import sys;sys.stdout.buffer.write({!r})".format(
-                  listing.encode("utf-8"))],
+                  listing.encode("utf-8")))[0],
         cwd=tmp_path, env=None, timeout=60, phase=phase,
         subject=Subject(kind=SubjectKind.COMMITTED_TREE, commit=commit),
         interpreter=sys.executable, sink=sink)

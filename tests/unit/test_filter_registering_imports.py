@@ -31,6 +31,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 REPO = Path(__file__).resolve().parents[2]
 ROOT_CONFTEST = REPO / "conftest.py"
@@ -321,7 +322,8 @@ def _pyproject_entries() -> list:
 def _emitted_by_a_fresh_import_of_torch_geometric(entries: list) -> list:
     import json
 
-    done = subprocess.run([sys.executable, "-I", "-c", PREMISE, json.dumps(entries)], capture_output=True, text=True, timeout=300)
+    done = subprocess.run(verification_child_argv("-c", PREMISE, json.dumps(entries), interpreter_flags=("-I",))[0], capture_output=True, text=True,
+                          timeout=300)
     assert done.returncode == 0, done.stdout + done.stderr
     return json.loads(done.stdout)
 

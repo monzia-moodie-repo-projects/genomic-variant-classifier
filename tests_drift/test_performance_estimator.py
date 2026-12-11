@@ -349,17 +349,23 @@ def _import_in_a_child(tmp_path, how: str, switch: str | None) -> dict:
     """
     import json
     import os
-    import subprocess
-    import sys
 
     (tmp_path / ".env").write_text("GVC_DOTENV_PROBE=loaded\n", encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHON_DOTENV_DISABLED", "GVC_DOTENV_PROBE")}
     if switch is not None:
         env["PYTHON_DOTENV_DISABLED"] = switch
-    done = subprocess.run([sys.executable, "-c", _IMPORT_PROBE, how], cwd=str(tmp_path), env=env,
-                          capture_output=True, text=True, timeout=300)
-    assert done.returncode == 0, done.stdout + done.stderr
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    from genomic_variant_classifier.deps import wmi_containment as wc
+    from genomic_variant_classifier.repository_hygiene import child_output
+
+    # The child runs through the containment when this session is contained (the legacy Windows runtime, as V1 runs the drift
+    # suite) and natively otherwise -- decided from this process's live state, never from the inherited marker (CR-48, CR-49). Its
+    # identity and its exact bytes are kept before anything is interpreted (CR-51); the announcement is stderr, not the JSON.
+    argv, expected = wc.verification_child_argv("-c", _IMPORT_PROBE, how, announce=True)
+    run = child_output.run(tmp_path, "nannyml-import-" + how, argv, cwd=tmp_path, env=env, timeout=300,
+                            announcement=expected)
+    assert run.returncode == 0, run.report()
+    assert wc.verification_announcement_ok(run.raw_stderr, expected), run.report()
+    return json.loads(run.raw_stdout.strip().splitlines()[-1])
 
 
 def test_importing_nannyml_through_the_estimator_loads_no_env_file(tmp_path):

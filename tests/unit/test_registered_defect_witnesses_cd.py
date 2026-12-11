@@ -13,7 +13,6 @@ import json
 import logging
 import os
 import subprocess
-import sys
 import tempfile
 import time
 from dataclasses import replace
@@ -23,6 +22,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 REPO = Path(__file__).resolve().parents[2]
 REGISTER = REPO / "docs/census/REGISTERED_DEFECTS_cd.json"
@@ -224,8 +224,8 @@ def test_witness_freshness_crash_exit_collision_1(tmp_path):
     out = tmp_path / "report.json"
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     proc = subprocess.run(
-        [sys.executable, "-c", _CRASH_CHILD, str(REPO / "src"), str(REPO / "scripts/run_data_freshness.py"),
-         str(REPO / "configs/data_freshness_baseline.json"), str(out)],
+        verification_child_argv("-c", _CRASH_CHILD, str(REPO / "src"), str(REPO / "scripts/run_data_freshness.py"),
+                                str(REPO / "configs/data_freshness_baseline.json"), str(out))[0],
         cwd=str(tmp_path), env=env, capture_output=True, text=True, timeout=300)
     assert proc.returncode == 1, child_report(proc, "test_witness_freshness_crash_exit_collision_1")          # the projection's "review required" code
     assert "TypeError" in proc.stderr and not out.exists()    # an execution failure, and no report

@@ -37,6 +37,7 @@ from collections import namedtuple
 from pathlib import Path
 
 import pytest
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 _ROOT = Path(__file__).resolve().parents[2]
 _GUARD = _ROOT / "scripts" / "maintenance" / "preflight_data_guard.py"
@@ -333,14 +334,14 @@ def test_every_row_is_a_two_tuple_of_strings(monkeypatch, tree, capsys):
 # 7. the command line
 # --------------------------------------------------------------------------- #
 def test_skip_space_restores_the_old_behaviour(tree):
-    r = subprocess.run([sys.executable, str(_GUARD), str(tree), "--skip-space"],
+    r = subprocess.run(verification_child_argv("--script", str(_GUARD), str(tree), "--skip-space")[0],
                        capture_output=True, text=True)
     assert r.returncode == 0
     assert "SKIPPED" in r.stdout
 
 
 def test_a_broken_tree_exits_one(tmp_path):
-    r = subprocess.run([sys.executable, str(_GUARD), str(tmp_path / "nope")],
+    r = subprocess.run(verification_child_argv("--script", str(_GUARD), str(tmp_path / "nope"))[0],
                        capture_output=True, text=True)
     assert r.returncode == 1
 

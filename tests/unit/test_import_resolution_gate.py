@@ -46,6 +46,7 @@ from pathlib import Path
 
 import pytest
 from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 PACKAGE = "genomic_variant_classifier"
 
@@ -201,7 +202,7 @@ def resolve_in_child(pairs: list[tuple[str, str]], *, cwd: Path,
     absolute = [base if not entry else os.path.abspath(entry)
                 for entry in chosen]
     completed = subprocess.run(
-        [sys.executable, "-c", _CHILD_RESOLVER],
+        verification_child_argv("-c", _CHILD_RESOLVER)[0],
         input=json.dumps({"pairs": unique, "path": absolute}),
         capture_output=True, text=True, cwd=str(cwd), timeout=timeout)
     if completed.returncode != 0:
