@@ -25,7 +25,6 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -175,7 +174,7 @@ def test_a_pending_delivery_survives_a_fresh_process(tmp_path):
         "s=FindingStore({db!r});"
         "print(json.dumps([p['event_id'] for p in s.pending_deliveries()]))"
     ).format(src=str(Path(__file__).resolve().parents[2] / "src"), db=str(db))
-    out = subprocess.run([sys.executable, "-c", code], capture_output=True,
+    out = subprocess.run(verification_child_argv("-c", code)[0], capture_output=True,
                          text=True, timeout=120)
     assert out.returncode == 0, out.stderr
     assert json.loads(out.stdout.strip()) == [c.event_id]
@@ -1223,6 +1222,7 @@ import base64 as _b64
 
 from genomic_variant_classifier.source_monitor.request_verifier import (
     qualify, TraversalCompleteness, independent_classify)
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 
 def _paged(prefixes, token=None, kind="storage#objects"):

@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +19,7 @@ from sklearn.base import clone
 
 from genomic_variant_classifier.models.variant_ensemble import EnsembleConfig, VariantEnsemble
 from tests.unit._fit_contexts import EPOCH1_TEST_FIT
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -130,7 +130,7 @@ class TestCatBoostOutput:
 class TestNoImportTimeWrites:
     def test_importing_train_py_writes_nothing(self, tmp_path):
         env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(REPO / "src"), str(REPO / "scripts")])}
-        r = subprocess.run([sys.executable, "-c", "import train"], cwd=tmp_path, env=env,
+        r = subprocess.run(verification_child_argv("-c", "import train")[0], cwd=tmp_path, env=env,
                            capture_output=True, text=True)
         assert r.returncode == 0, r.stderr
         assert _files(tmp_path) == [], "importing scripts/train.py created files"

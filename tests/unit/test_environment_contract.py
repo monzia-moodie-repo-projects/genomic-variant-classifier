@@ -5,12 +5,14 @@ import hashlib
 import json
 import logging
 
+import platform
+
 import pytest
-from packaging.markers import default_environment
+from packaging.markers import Environment, default_environment
 
 from genomic_variant_classifier.deps.environment_contract import (
-    ContractRefusal, IssueCode, closure_issues, complete_marker_environment, inventory_issues, read_verified_json,
-    target_issues, verify,
+    MARKER_KEYS, ContractRefusal, IssueCode, closure_issues, complete_marker_environment, inventory_issues, read_verified_json,
+    requires_python_issues, target_issues, verify,
 )
 
 logger = logging.getLogger(__name__)
@@ -85,15 +87,71 @@ def test_closure_follows_selected_extras_only():
     assert ("speed; extra == 'fast'", "fast") in evaluated and ("slow; extra == 'slow'", "slow") not in evaluated
 
 
-def test_closure_names_version_extra_and_python_problems():
+def test_closure_names_version_and_extra_problems():
+    # Requires-Python is judged by requires_python_issues since 2026-12-10 (CR-26): on the lock's interpreter AND the host's.
     rows = [row("app", "1.0", requires=["lib[ghost]>=2"]), row("lib", "1.0", requires_python=">=3.13")]
     found = {i.code for i in closure_issues(rows, ["app"], LINUX)[0]}
-    assert found == {IssueCode.DEPENDENCY_VERSION, IssueCode.UNDECLARED_EXTRA, IssueCode.REQUIRES_PYTHON}
+    assert found == {IssueCode.DEPENDENCY_VERSION, IssueCode.UNDECLARED_EXTRA}
 
 
 def test_closure_refuses_a_direct_url_dependency_as_an_issue():
     issues, _ = closure_issues([row("app", "1.0", requires=["lib @ https://example.invalid/lib.whl"])], [], LINUX)
     assert [i.code for i in issues] == [IssueCode.DIRECT_URL_DEPENDENCY]
+
+
+# --- Requires-Python on the lock's interpreter AND the observed one (CR-26, ENVIRONMENT-ACTUAL-REQUIRES-PYTHON-1) ------------------
+LOCKED_3123 = dict(LINUX, python_full_version="3.12.3", implementation_version="3.12.3")
+HOST_31210 = dict(LINUX, python_full_version="3.12.10", implementation_version="3.12.10")
+
+
+def test_requires_python_is_checked_on_the_actual_host_through_verify():
+    # The owner's counterexample (ruling 2026-12-10, Part II section 3.1). Before CR-26 this verdict was SATISFIED with 0 issues.
+    rows = [row("app", "1.0", requires_python=">=3.12.3,<3.12.9")]
+    verdict = verify(observation(rows, env=HOST_31210), {"app": "1.0"}, auxiliary={}, roots=["app"], locked_target=LOCKED_3123,
+                     python_policy="==3.12.*")
+    assert not verdict.satisfied
+    assert [(i.code, i.distribution) for i in verdict.issues] == [(IssueCode.REQUIRES_PYTHON, "app")]
+    assert "this host 3.12.10" in verdict.issues[0].detail and "lock's target" not in verdict.issues[0].detail
+
+
+def test_requires_python_names_each_interpreter_it_excludes():
+    both = requires_python_issues([row("a", "1.0", requires_python=">=3.13")], LOCKED_3123, HOST_31210)
+    assert [i.detail for i in both] == ["Requires-Python >=3.13 excludes the lock's target 3.12.3; this host 3.12.10"]
+    lock_only = requires_python_issues([row("a", "1.0", requires_python=">=3.12.5")], LOCKED_3123, HOST_31210)
+    assert [i.detail for i in lock_only] == ["Requires-Python >=3.12.5 excludes the lock's target 3.12.3"]
+    same = requires_python_issues([row("a", "1.0", requires_python="<3.0")], LINUX, LINUX)
+    assert [i.detail for i in same] == ["Requires-Python <3.0 excludes the lock's target and this host 3.12.3"]
+
+
+def test_every_metadata_record_is_judged_and_absence_is_not_judged():
+    rows = [row("a", "1.0", requires_python=">=3.12"), row("A", "1.0", path="/src/a.egg-info", requires_python="<3.12"),
+            row("silent", "2.0")]
+    issues = requires_python_issues(rows, LINUX, LINUX)
+    assert [(i.code, i.distribution) for i in issues] == [(IssueCode.REQUIRES_PYTHON, "a")]   # the duplicate's own record
+    assert requires_python_issues([row("silent", "2.0")], LINUX, LINUX) == []                  # nothing declared: not judged
+
+
+@pytest.mark.parametrize("declared", ["", "   ", "=>3.12", "3.12", "three point twelve"])
+def test_an_empty_or_malformed_requires_python_is_a_refusal_not_a_skip(declared):
+    with pytest.raises(ContractRefusal):
+        requires_python_issues([row("a", "1.0", requires_python=declared)], LINUX, LINUX)
+
+
+# --- the marker schema is written out: validating a target never observes the host (CR-28) ------------------------------------
+def test_marker_keys_are_the_installed_packaging_environment_keys():
+    assert MARKER_KEYS == frozenset(Environment.__required_keys__) == frozenset(default_environment())
+
+
+def test_validating_a_complete_target_queries_no_host_fact(monkeypatch):
+    # Before CR-28: 2 platform.machine() calls per successful validation (default_environment() twice), measured 2026-12-10.
+    def refuse(*_args, **_kwargs):
+        raise AssertionError("complete_marker_environment observed the host")
+
+    for name in ("machine", "release", "system", "version", "uname", "platform", "win32_ver"):
+        monkeypatch.setattr(platform, name, refuse)
+    assert complete_marker_environment(dict(LINUX)) == LINUX
+    with pytest.raises(ContractRefusal, match="complete explicit marker environment"):
+        complete_marker_environment({k: v for k, v in LINUX.items() if k != "os_name"})
 
 
 # --- target ----------------------------------------------------------------------------------------------------------------

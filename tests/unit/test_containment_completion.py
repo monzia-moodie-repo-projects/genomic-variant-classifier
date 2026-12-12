@@ -9,7 +9,6 @@ import hashlib
 import os
 import pickle
 import subprocess
-import sys
 from pathlib import Path
 from unittest import mock
 
@@ -21,6 +20,7 @@ from genomic_variant_classifier.containment import (
     require_execution_permitted,
 )
 from genomic_variant_classifier.quarantine_policy import HISTORICAL_EXECUTION_DENIED
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -97,7 +97,7 @@ def test_running_the_script_refuses_before_any_model_library_or_output(script, t
         "    sys.exit(0)\n"
         "print('NOT REFUSED'); sys.exit(1)\n")
     env = {**os.environ, "PYTHONPATH": str(REPO / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
-    r = subprocess.run([sys.executable, "-c", wrapper, str(REPO / script)], cwd=tmp_path, env=env,
+    r = subprocess.run(verification_child_argv("-c", wrapper, str(REPO / script))[0], cwd=tmp_path, env=env,
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
     assert r.stdout.startswith("REFUSED False False Execution denied: " + script), r.stdout

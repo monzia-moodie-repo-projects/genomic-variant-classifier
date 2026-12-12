@@ -24,7 +24,6 @@ import io
 import json
 import math
 import subprocess
-import sys
 from contextlib import redirect_stdout
 from dataclasses import asdict
 
@@ -58,6 +57,7 @@ from genomic_variant_classifier.evaluation.serialization import (
     to_json_compatible,
     validate_json_finite,
 )
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv, verification_child_environment
 
 N_BOOT = 400          # floor = max(100, 200) = 200; comfortably reachable
 SEED = 42
@@ -485,9 +485,9 @@ def test_derive_seed_is_stable_across_processes():
     for salt in ("0", "1", "random"):
         # -B: these children get a FRESH environment (no PYTHONDONTWRITEBYTECODE), and their working directory is the checkout;
         # without -B they wrote src/genomic_variant_classifier/**/__pycache__ into it (measured 2026-10-11 in the validation clones).
-        out = subprocess.run([sys.executable, "-B", "-c", code], capture_output=True,
-                             text=True, env={"PYTHONHASHSEED": salt, "PATH": "/usr/bin:/bin",
-                                             "PYTHONPATH": "src"})
+        out = subprocess.run(verification_child_argv("-c", code, interpreter_flags=("-B",))[0], capture_output=True,
+                             text=True, env=verification_child_environment({"PYTHONHASHSEED": salt, "PATH": "/usr/bin:/bin",
+                                                                            "PYTHONPATH": "src"}))
         assert out.returncode == 0, out.stderr
         seen.add(out.stdout.strip())
     assert len(seen) == 1, f"seed varied with PYTHONHASHSEED: {seen}"
@@ -778,8 +778,8 @@ def test_evaluator_still_imports_without_scikit_learn():
         "print('ok')\n"
     )
     # -B: a fresh environment and the checkout as working directory (see test_derive_seed_is_stable_across_processes).
-    out = subprocess.run([sys.executable, "-B", "-c", code], capture_output=True, text=True,
-                         env={"PYTHONPATH": "src", "PATH": "/usr/bin:/bin"})
+    out = subprocess.run(verification_child_argv("-c", code, interpreter_flags=("-B",))[0], capture_output=True, text=True,
+                         env=verification_child_environment({"PYTHONPATH": "src", "PATH": "/usr/bin:/bin"}))
     assert out.returncode == 0 and "ok" in out.stdout, out.stderr
 
 

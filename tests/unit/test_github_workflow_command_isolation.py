@@ -14,8 +14,6 @@ from __future__ import annotations
 import ast
 import os
 import re
-import subprocess
-import sys
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -47,15 +45,19 @@ def test_probe_workflow_command_variables_are_absent_inside_a_test():
             Path(target).write_text("LEAKED\n", encoding="utf-8")
 
 
-def test_no_test_can_publish_to_the_workflow(tmp_path, child_pytest_environment):
+def test_no_test_can_publish_to_the_workflow(tmp_path, child_pytest_environment, child_pytest):
+    # The child is started by the root conftest's child_pytest: contained on the legacy Windows runtime (this child crashed there
+    # on 2026-12-09, WIN-WMI-QUERY-CRASH-1), no plugin it does not name, its whole output kept, its one test admitted by identity.
     files = {name: tmp_path / name.lower() for name in _NAMES}
     for f in files.values():
         f.write_text("", encoding="utf-8")
     env = child_pytest_environment(**{name: str(f) for name, f in files.items()}, **{_CHILD: "1"})
-    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
-                        "tests/unit/test_github_workflow_command_isolation.py::test_probe_workflow_command_variables_are_absent_inside_a_test"],
-                       cwd=_ROOT, env=env, capture_output=True, text=True, timeout=300)
-    assert r.returncode == 0 and "1 passed" in r.stdout, r.stdout[-2000:] + r.stderr[-2000:]
+    r = child_pytest(["-q", "-p", "no:cacheprovider",
+                      "tests/unit/test_github_workflow_command_isolation.py::test_probe_workflow_command_variables_are_absent_inside_a_test"],
+                     cwd=_ROOT, env=env, timeout=300, junit=True, label="workflow-isolation child")
+    assert r.returncode == 0 and "1 passed" in r.stdout, r.report()
+    assert r.outcomes() == {"tests.unit.test_github_workflow_command_isolation::"
+                            "test_probe_workflow_command_variables_are_absent_inside_a_test": "passed"}, r.report()
     assert all(f.read_text(encoding="utf-8") == "" for f in files.values())
 
 

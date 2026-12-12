@@ -1,0 +1,43 @@
+{
+ "schema": "gvc.registered-defects/1",
+ "author": "Monzia Moodie",
+ "measured_on": "candidate c1ea8877dd2d4fc2fc00790f2684c3cec1426968 (the second commit of set ct), 2026-12-11",
+ "rulings": [
+  "cdbde108 (integrated successor ruling, 2026-12-11: CR-60 to CR-63; registered now, repaired in a separate, bounded monitoring-qualification unit after set ct closes and before any affected performance estimate or release claim)"
+ ],
+ "scope": "Open defects of the Confidence-Based Performance Estimation (CBPE) boundary in monitoring/performance_estimator.py and its caller scripts/run_drift_monitor.py, registered by set ct revision 4. They concern what CBPE is given and what is concluded from its output -- not nannyml's statistical method, which no repair here changes. None affects a model, a feature, a record or a released result: no CBPE estimate has been released. Repair unit: prediction and decision identity keyed by a separately admitted unit roster (CR-60), typed incompleteness that can never read as 'no alert' (CR-61), declared chunk-level, pooled and conditional estimands (CR-62), and a calibration-transfer sensitivity instrument with falsifiable qualification (CR-63).",
+ "affects_grammar": "`path::qualified name` of a module-level function or class or a method `Class.method`, checked to exist through Python's syntax tree.",
+ "why_not_the_feature_census": "docs/census/FEATURE_CENSUS_1D1a.json requires every defect's `affects` to name a census feature or information source; these defects affect no feature, so `affects` names the entry point each witness exercises.",
+ "registered_defects": [
+  {
+   "id": "CBPE-RAW-ANALYSIS-LABEL-ERASURE-1",
+   "statement": "run_performance_estimation projects the analysis table to its score column (and the features shared with the reference) before build_analysis_frame, so an analysis table that CARRIES y_true -- labels where none may exist -- is estimated as if unlabelled: estimate_performance's own refusal of an analysis frame containing y_true is unreachable through the command (ruling cdbde108, CR-60; reproduced through the entry point).",
+   "affects": [
+    "scripts/run_drift_monitor.py::run_performance_estimation",
+    "src/genomic_variant_classifier/monitoring/performance_estimator.py::build_analysis_frame"
+   ]
+  },
+  {
+   "id": "CBPE-PREDICTION-IDENTITY-1",
+   "statement": "build_reference_frame and build_analysis_frame carry no prediction-unit identity: the decision column is RECONSTRUCTED as score >= 0.5 instead of the decision actually recorded, features are joined by row position (reset_index), so a feature table longer than the scores yields rows with a missing score that are accepted, and labels are cast with astype(int), so 1.9 becomes 1 (ruling cdbde108, CR-60).",
+   "affects": [
+    "src/genomic_variant_classifier/monitoring/performance_estimator.py::build_reference_frame",
+    "src/genomic_variant_classifier/monitoring/performance_estimator.py::build_analysis_frame"
+   ]
+  },
+  {
+   "id": "CBPE-RESULT-COMPLETENESS-1",
+   "statement": "estimate_performance turns an incomplete CBPE result into an apparently clean one: a requested metric missing from the result is skipped with a warning (an empty summary, any_alert False), a missing alert column reads as no alert, and a result with no analysis chunk gives a NaN summary with no alert -- incompleteness is reported as 'no alert' (ruling cdbde108, CR-61).",
+   "affects": [
+    "src/genomic_variant_classifier/monitoring/performance_estimator.py::estimate_performance"
+   ]
+  },
+  {
+   "id": "CBPE-CHUNK-AGGREGATION-SCOPE-1",
+   "statement": "estimate_performance's analysis summary is the unweighted mean of chunk estimates, whatever the chunks' sizes -- a chunk-level estimand reported where a pooled one may be read -- and when the result has no period column every chunk, reference chunks included, is treated as analysis (ruling cdbde108, CR-62).",
+   "affects": [
+    "src/genomic_variant_classifier/monitoring/performance_estimator.py::estimate_performance"
+   ]
+  }
+ ]
+}

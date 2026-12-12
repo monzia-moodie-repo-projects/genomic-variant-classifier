@@ -1,3 +1,82 @@
+## 2026-12-10 (code, tests, workflows and documentation) -- set ct: workflow hygiene
+
+Owner ruling 28457cdb of 2026-12-10 (integrated technical ruling, section 20; successor ruling CR-26 to CR-34, of which this set
+implements CR-26 to CR-30), with evaluation ct's ten measured refinements, and ruling 007f6893's CR-18, CR-21, CR-22 and CR-25
+(evaluation cs). No model, feature, source, admission or deployment change; scientific fitting stays closed; no Python 3.14
+migration, no code-identity schema migration and no new statistical instrument (section 20's exclusions).
+
+- `src/genomic_variant_classifier/deps/wmi_containment.py` (new; WIN-WMI-QUERY-CRASH-1 contained, option (a) as approved):
+  on CPython 3.12.10 for Windows only, with Lib\platform.py and DLLs\_wmi.pyd pinned by SHA-256 (measured on the owner's
+  installation through the device bridge; platform.py byte-identical to CPython's v3.12.10 tag after CRLF -> LF), in a fresh
+  platform state, `platform._wmi_query` is replaced for the rest of the process by a counted function raising OSError, which
+  CPython's own Windows fallbacks catch. A runner (`run --target T -m MODULE | --script SCRIPT`) checks the scope and the
+  declared target's facts before running anything (`--path WHEEL` puts the verified pip wheel first, for the installer's
+  bootstrap; `--announce` adds one line on standard error for a console, never for a child whose output is judged); `observe native|contained` and `compare-markers` are the V1
+  qualification of ruling section 9 (every requirement marker of both candidate environments, under every extra, must decide
+  identically). `deps/profiles.py` LEGACY_WMI_CONTAINMENT names the target; never a scientific run.
+- `conftest.py` (root): every child pytest is started by `child_pytest` (contained where the session is; only the plugins it
+  names, whatever PYTEST_DISABLE_PLUGIN_AUTOLOAD the invoker set, CR-30; its whole output kept; its JUnit identities
+  admissible), `child_pytest_command` and `child_output_report`; a child inheriting GVC_WMI_CONTAINMENT without being
+  contained stops at import. All 11 child launches in 10 test files migrated; a test refuses any other launch.
+- `src/genomic_variant_classifier/repository_hygiene/child_output.py` (new; CHILD-OUTPUT-TAIL-1 resolved): 28 tail-only
+  assertions in 13 files, and three head-only ones, now write both streams in full and report head, tail, size and digest.
+- `src/genomic_variant_classifier/deps/pip_isolation.py` (new; CR-4, CR-14): `python -I -m pip --isolated`, PIP_CONFIG_FILE the
+  null device, an allow-listed environment (no PIP_* or PYTHON* variable of the caller); the transport variables passed are
+  printed; `contained=` starts the same pip through the containment's runner. `deps/environment_observation.py` runs its pips
+  under it (through the runner when the observation is contained) and records `pip config list` and the containment state.
+- `scripts/install_locked_profile.py` (CR-27, ENVIRONMENT-TARGET-PREFLIGHT-1 resolved; CR-4): a preflight from facts read
+  without `platform.uname()` refuses a wrong interpreter before anything exists; the folder is reserved by one exclusive
+  creation; `venv --without-pip`; pip from its wheel, verified against the toolchain record before use (given, or fetched by
+  the standard library from the index's JSON), installed offline; `pip config list` must print nothing; `--resume-retries`
+  travels as a flag, and so do the caller's PIP_RETRIES and PIP_DEFAULT_TIMEOUT (`--retries`, `--timeout`: pip ignores the
+  variables under `--isolated`); every pip (the bootstrap from the wheel included), the observation and the check run contained
+  on the legacy runtime. Measured in the development sandbox: drift
+  and train-test environments for linux-3.12 built and SATISFIED.
+- `deps/environment_contract.py`: Requires-Python judged on the lock's AND the actual interpreter (CR-26,
+  ENVIRONMENT-ACTUAL-REQUIRES-PYTHON-1 resolved; an empty or malformed field refused); the marker keys written out, so
+  validating a target observes no host fact (CR-28; two host queries per call before).
+- `scripts/make_roadmap_docx.py`: the provenance compares raw bytes (`git hash-object --no-filters`, CR-18).
+- Workflows (CO-07): `data_freshness.yml` and `teardown_abort_diagnostic.yml` install through the locked installer, with the
+  network-resilience settings the other installing workflows carry and the step proving the job runs that environment
+  (the diagnostic's Python version is now a choice of the profile's targets); `ci.yml`'s
+  remediation text installs pip-tools from the hashed toolchain record; a test refuses an unhashed install in any workflow.
+- Registered with executable witnesses (`docs/census/REGISTERED_DEFECTS_ct.json`): EXPOSURE-TRACE-CONSUMPTION-BINDING-1 (CR-21)
+  and CODE-IDENTITY-LITERAL-NORMALIZATION-1, -LATE-BINDING-1 and -CLASS-CONTEXT-1 (CR-22, with the census consumer).
+  CR-25's three-valued applicability recorded as adopted policy (ROADMAP section 6).
+- `docs/ROADMAP.md` v28 (set cr merged with its four records; set ct; the register); README (the installer, the contained
+  Windows pytest command, the badge); the census README. 10,253 -> 10,341 collected (+101 / -13 by node identity).
+- Second commit, 2026-12-11 (PLATFORM-WMI-QUERY-VERSION-1): pull request #102's pytest (3.11) job failed four of this set's
+  tests (4 failed, 10,277 passed; pytest (3.12) passed): `platform._wmi_query` exists from CPython 3.12 only, and two tests
+  read it directly while two planted it with monkeypatch's default `raising=True`. They now read it as the root conftest.py
+  and `deps/wmi_containment.py` do (`getattr(platform, "_wmi_query", None)`) and plant it with `raising=False`;
+  `tests/unit/test_wmi_containment.py` gains an AST guard that refuses either form in conftest.py, tests/, tests_drift/, src/
+  and scripts/ (it fails on the first commit's files). No production code changed. 10,341 -> 10,342 collected.
+- Third commit, 2026-12-11 (owner ruling cdbde108, CR-48 to CR-59; validation revision 3 stopped at the drift tests: the
+  negative-control child, started UNCONTAINED by a contained session, died with 0xC000070A -- the Windows Application Error
+  record, collected read-only under CR-52, names the base interpreter, ntdll.dll offset 0xc6cf0):
+  - `deps/wmi_containment.py`: the runner's `-c CODE` mode (a fresh `__main__` without `__file__`, `sys.argv[0] == "-c"`,
+    compiled with `dont_inherit=True`; the launcher's own path entry replaced as `python -c` would have it), and
+    `verification_child_argv` (contained when THIS process's containment is live, native otherwise; an inherited marker without
+    live containment is refused) with `verification_announcement_ok` and `verification_child_environment` (a reduced child
+    environment keeps PROCESSOR_ARCHITECTURE, which the runner's effective-target check reads on Windows).
+  - `repository_hygiene/child_output.py`: `run()` starts a child with Popen and records, before it can fail, the parent and child
+    process ids, the creation time as the operating system keeps it, the interpreter named (and whether it is a venv launcher:
+    measured on the owner's machine, the crashing process of a venv launch is the base interpreter), the exit status
+    (unsigned on Windows) and the exact bytes of both streams (CHILD-PROCESS-IDENTITY-1, CR-51); GVC_CHILD_OUTPUT_DIR keeps a
+    library child's record in the validation folder.
+  - The three NannyML import probes (`tests_drift/test_performance_estimator.py`) and the source-absence census's two children
+    (`information_sources/absence_census.py`; `-W always`, the hermetic folder and the comparisons unchanged) run through the
+    route; 57 launch sites in 39 test files likewise; `tests/unit/test_verification_child_launches.py` reviews every remaining
+    reference to `sys.executable` (through any alias) with its disposition. Measured: an audit-hook census of the whole suite,
+    227 children of the interpreter from 78 call sites; the whole suite passed CONTAINED in a Linux simulation of the runner.
+  - `scripts/verify_drift_libs.py --profile NAME --target TARGET` (DRIFT-EXPECTED-PROFILE-1 resolved, CR-57): the expectation is
+    the declared profile's lock active on the declared target (`check_dependency_profiles.active_lock_pins`), never inferred from
+    whether nannyml imports; a wrong-profile, missing or wrong-version distribution refuses; distributions outside the profile are
+    judged from metadata and never imported. `ci.yml` and `drift_monitor.yml` pass the profile and target.
+  - Registered with executable witnesses (`docs/census/REGISTERED_DEFECTS_ct4.json`): CBPE-RAW-ANALYSIS-LABEL-ERASURE-1,
+    CBPE-PREDICTION-IDENTITY-1, CBPE-RESULT-COMPLETENESS-1, CBPE-CHUNK-AGGREGATION-SCOPE-1 (CR-60 to CR-62; repaired after set ct).
+  - 10,342 -> 10,391 collected (+49 / -0 by node identity).
+
 ## 2026-12-09 (documentation and one script) -- set cr: ruling 8be995f2 reconciled; ADR-0007; the Word copy retired
 
 Owner ruling 8be995f2 (two parts: CQ-01 to CQ-09 and CQ-10 to CQ-17), audited in evaluation cr with seven measured

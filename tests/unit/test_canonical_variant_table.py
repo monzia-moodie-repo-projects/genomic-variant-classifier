@@ -18,7 +18,6 @@ Each guard is proven falsifiable: the sabotage tests assert the failure fires.
 from __future__ import annotations
 
 import subprocess
-import sys
 
 import numpy as np
 import pandas as pd
@@ -28,6 +27,7 @@ from genomic_variant_classifier.evaluation.canonical import (
     CanonicalArrays,
     CanonicalVariantTable,
 )
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 
 def _base_data(n: int = 8):
@@ -263,7 +263,7 @@ def test_canonical_imports_without_sklearn():
         "assert hasattr(c, 'CanonicalVariantTable')\n"
         "print('ok')\n"
     )
-    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    proc = subprocess.run(verification_child_argv("-c", code)[0], capture_output=True, text=True)
     assert proc.returncode == 0, (
         "canonical.py must import without sklearn.\n"
         f"stdout: {proc.stdout}\nstderr: {proc.stderr}"

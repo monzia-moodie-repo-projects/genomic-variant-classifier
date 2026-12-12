@@ -17,6 +17,7 @@ import ast
 from pathlib import Path
 
 import numpy as np
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 REPO = Path(__file__).resolve().parents[2]
 GNN = REPO / "src/genomic_variant_classifier/models/gnn.py"
@@ -91,7 +92,6 @@ def _parse_vcf(tmp_path, lines, loci=None):
     """scripts/build_gnomad_parquet.parse_vcf in a fresh interpreter (the module calls logging.basicConfig at import)."""
     import json
     import subprocess
-    import sys
 
     vcf = tmp_path / "x.vcf"
     vcf.write_bytes(("##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
@@ -101,8 +101,9 @@ def _parse_vcf(tmp_path, lines, loci=None):
             "spec.loader.exec_module(m)\n"
             "loci = None if sys.argv[3] == 'null' else set(json.loads(sys.argv[3]))\n"
             "print(json.dumps(m.parse_vcf(sys.argv[2], loci)))\n")
-    done = subprocess.run([sys.executable, "-c", code, str(REPO / "scripts" / "build_gnomad_parquet.py"), str(vcf),
-                           "null" if loci is None else json.dumps(sorted(loci))], capture_output=True, text=True, check=True)
+    done = subprocess.run(verification_child_argv("-c", code, str(REPO / "scripts" / "build_gnomad_parquet.py"), str(vcf),
+                                                  "null" if loci is None else json.dumps(sorted(loci)))[0],
+                          capture_output=True, text=True, check=True)
     return json.loads(done.stdout)
 
 

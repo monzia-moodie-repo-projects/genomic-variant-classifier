@@ -54,6 +54,22 @@ TARGETS = {
 }
 POLICY = {"linux-3.11": "==3.11.*", "linux-3.12": "==3.12.*", "windows-3.12": "==3.12.*"}
 
+# THE INTERPRETER BUILD a target needs, checked by the installer BEFORE anything is created (CR-27, ENVIRONMENT-TARGET-PREFLIGHT-1,
+# owner ruling 2026-12-10): read from the interpreter's own configuration, never from platform.uname() -- which reaches WMI on
+# Windows with Python 3.12.10 (WIN-WMI-QUERY-CRASH-1). sysconfig.get_platform() derives the architecture on Windows from sys.version
+# (CPython 3.12.10 Lib/sysconfig.py lines 782-789, read): the owner's sys.version ends "[MSC v.1943 64 bit (AMD64)]" (observations
+# of 2026-12-09), so 'win-amd64'. MEASURED 2026-12-10 for the Linux targets (/usr/bin/python3.11 3.11.18 and python3.12 3.12.3 of the
+# development sandbox): 'linux-x86_64', 64-bit pointers, Py_GIL_DISABLED unset. The marker fields (implementation, os.name,
+# sys.platform) and the Python policy come from TARGETS and POLICY above.
+RUNTIME_PLATFORM = {"linux-3.11": "linux-x86_64", "linux-3.12": "linux-x86_64", "windows-3.12": "win-amd64"}
+POINTER_BITS = 64
+
+# THE WMI CONTAINMENT POLICY (WIN-WMI-QUERY-CRASH-1; owner ruling 2026-12-10, Part III, and CR-29): the targets on which the tests,
+# the environment observation, the environment check and every pip the installer and the observation start run under
+# src/genomic_variant_classifier/deps/wmi_containment.py -- activated only when the interpreter is also inside that module's
+# approved scope (CPython 3.12.10 on Windows, pinned files). Never a scientific run.
+LEGACY_WMI_CONTAINMENT = ("windows-3.12",)
+
 
 @dataclass(frozen=True)
 class Profile:

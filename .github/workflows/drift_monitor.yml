@@ -99,7 +99,7 @@ jobs:
           set -euo pipefail
           test "$(command -v python)" = "$RUNNER_TEMP/venv-drift/bin/python"
           command -v python
-          python scripts/verify_drift_libs.py
+          python scripts/verify_drift_libs.py --profile drift --target linux-3.11
 
       # ===============================================================================
       # THE GOOGLE DRIVE DOWNLOAD IS GONE. (2026-07-13, roadmap 6.20)

@@ -197,23 +197,20 @@ def test_the_any_depth_scan_finds_a_scoped_blanket_in_a_function(tmp_path):
     assert len(offenders) == 1 and "fit.py:6" in offenders[0], offenders
 
 
-def test_the_projects_own_configuration_fails_a_test_that_leaks_a_file(tmp_path, child_pytest_environment):
+def test_the_projects_own_configuration_fails_a_test_that_leaks_a_file(tmp_path, child_pytest_environment, child_pytest):
     """pyproject.toml's two error entries, through pytest itself: a leaking test FAILS, the same test closing its file PASSES.
 
     Run in a child pytest that reads THIS repository's configuration (-c) but not its conftest, so the verdict is the
     configuration's alone. Both directions, so neither result is vacuous.
     """
-    import subprocess
-    import sys
-
     (tmp_path / "test_planted.py").write_text(
         "from pathlib import Path\n\n\n"
         "def test_leaks(tmp_path):\n    p = tmp_path / 'a.txt'\n    p.write_text('a')\n    open(p).read()\n\n\n"
         "def test_closes(tmp_path):\n    p = tmp_path / 'b.txt'\n    p.write_text('b')\n    assert Path(p).read_text() == 'b'\n",
         encoding="utf-8")
-    done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-c", str(PYPROJECT),
-                           "--rootdir", str(tmp_path), "--confcutdir", str(tmp_path), str(tmp_path / "test_planted.py")],
-                          cwd=str(tmp_path), env=child_pytest_environment(), capture_output=True, text=True, timeout=300)
+    done = child_pytest(["-q", "-p", "no:cacheprovider", "-c", str(PYPROJECT), "--rootdir", str(tmp_path), "--confcutdir",
+                         str(tmp_path), str(tmp_path / "test_planted.py")], cwd=tmp_path, env=child_pytest_environment(),
+                        timeout=300, label="resource-leak child")
     out = done.stdout + done.stderr
     assert done.returncode == 1, out
     assert "FAILED" in out and "test_planted.py::test_leaks" in out and "1 failed, 1 passed" in out, out

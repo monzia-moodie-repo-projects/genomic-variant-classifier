@@ -19,6 +19,7 @@ from packaging.utils import canonicalize_name
 
 from genomic_variant_classifier.deps import environment_observation as eo
 from genomic_variant_classifier.deps.environment_contract import read_verified_json
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,8 @@ PROGRAM = Path(eo.__file__)
 def _run(*args, flags=("-I", "-B"), cwd=None):
     # Run as a FILE, not with -m: the program imports only the standard library, and -I ignores PYTHONPATH, so a file path works
     # whether the project is installed editable (the workflow) or only on PYTHONPATH.
-    return subprocess.run([sys.executable, *flags, str(PROGRAM), *args], capture_output=True, text=True, timeout=900, cwd=cwd)
+    return subprocess.run(verification_child_argv("--script", str(PROGRAM), *args, interpreter_flags=flags)[0], capture_output=True,
+                          text=True, timeout=900, cwd=cwd)
 
 
 def test_the_marker_environment_is_packagings_default_environment():
@@ -73,3 +75,56 @@ def test_the_program_refuses_a_relative_path_and_a_run_without_isolation(tmp_pat
     assert relative.returncode == 2 and "must be absolute" in relative.stderr and not (tmp_path / "observation.json").exists()
     plain = _run(str(tmp_path / "o.json"), flags=())
     assert plain.returncode == 2 and "-I -B" in plain.stderr and not (tmp_path / "o.json").exists()
+
+
+def test_the_observation_runs_pip_under_the_isolation_policy_and_records_its_configuration(tmp_path, monkeypatch):
+    """Since 2026-12-10 (CR-14): a planted PIP_* variable and PIP_CONFIG_FILE cannot reach the observation's pips, and
+    `pip config list` -- recorded -- prints nothing."""
+    planted = tmp_path / "pip.conf"
+    planted.write_text("[global]\nindex-url = http://127.0.0.1:9/planted\n", encoding="utf-8")
+    monkeypatch.setenv("PIP_CONFIG_FILE", str(planted))
+    monkeypatch.setenv("PIP_INDEX_URL", "http://127.0.0.1:9/variable")
+    result = eo.run_pip("config", "list")
+    assert result["exit_code"] == 0 and result["stdout"] == "" and result["stderr"] == "", result
+
+
+def test_the_containment_state_is_recorded_when_active_and_null_otherwise(monkeypatch):
+    import platform
+
+    # Set only when this session runs contained (V1). platform._wmi_query exists from CPython 3.12 only (PLATFORM-WMI-QUERY-VERSION-1).
+    session = getattr(getattr(platform, "_wmi_query", None), "_gvc_wmi_containment", None)
+    assert (eo._containment() is None) == (session is None)
+
+    def planted(*_args):
+        raise OSError("planted")
+
+    planted._gvc_wmi_containment = {"profile": "legacy-windows-cpython-3.12.10", "target": "windows-3.12", "fallback_calls": 2,
+                                    "queries": [["CPU", "Architecture"]], "activated_utc": "2026-12-10T00:00:00+00:00",
+                                    "facts": {"os_name": "nt"}}
+    monkeypatch.setattr(platform, "_wmi_query", planted, raising=False)     # absent before 3.12: planted, then removed
+    recorded = eo._containment()
+    assert recorded["fallback_calls"] == 2 and recorded["target"] == "windows-3.12" and recorded["queries"] == [["CPU", "Architecture"]]
+
+
+def test_a_contained_observation_starts_each_pip_through_the_runner(monkeypatch):
+    """Since 2026-12-10: pip's user agent and `pip check` read the host's platform facts, so a contained observation's pips are
+    contained too -- each command is the pip policy's, through deps/wmi_containment.py with the observation's own target."""
+    import platform
+
+    seen = []
+
+    def recorder(command, **kwargs):
+        seen.append(command)
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    def planted(*_args):
+        raise OSError("planted")
+
+    planted._gvc_wmi_containment = {"target": "windows-3.12"}
+    monkeypatch.setattr(platform, "_wmi_query", planted, raising=False)     # absent before 3.12: planted, then removed
+    monkeypatch.setattr(eo.subprocess, "run", recorder)
+    eo.run_pip("check")
+    runner = Path(eo.wmi_containment.__file__).resolve()
+    expected = eo.pip_isolation.pip_command(sys.executable, "check", contained=(runner, "windows-3.12"))
+    expected.insert(2, "-B")
+    assert seen == [expected] and seen[0][3:8] == [str(runner), "run", "--target", "windows-3.12", "-m"]

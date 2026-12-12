@@ -34,7 +34,6 @@ import logging
 import math
 import os
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
@@ -208,17 +207,34 @@ print(json.dumps({"module": ve.__file__, "records": records,
 """
 
 
+def _verification_child(kind, payload, *args, cwd, env, flags, label):
+    """One verification child (set ct revision 4, CR-50): through the WMI containment when THIS process is contained (decided from
+    its live state, never from the inherited marker), natively otherwise; its interpreter flags (-W always among them) are kept as
+    they were. Its identity and exact bytes go to a folder of their own (child_output.run, CR-51) -- never the measured folder."""
+    from genomic_variant_classifier.deps import wmi_containment as wc
+    from genomic_variant_classifier.repository_hygiene import child_output
+
+    argv, expected = wc.verification_child_argv(kind, payload, *args, interpreter_flags=flags,
+                                               announce=True, require_legacy=False)
+    try:
+        run = child_output.run(None, label, argv, cwd=cwd, env=env, timeout=CHILD_TIMEOUT_S,
+                               announcement=expected)
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(exc.output) from exc
+    if run.returncode != 0 or not wc.verification_announcement_ok(run.raw_stderr, expected):
+        raise RuntimeError(run.report())
+    return run
+
+
 def builder_signals(repo: Path) -> tuple[list[tuple[str, int, str]], list[str]]:
     """What engineer_features logs and warns on an all-absent frame, measured in a CHILD process: the logging handler and the
     interpreter's -W always option belong to that process only, so the caller's logging and warning filters are never
     touched (the package rule: no module changes the process-wide warning filters)."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
     env.update({"PYTHONPATH": str((repo / "src").resolve()), "PYTHONDONTWRITEBYTECODE": "1"})
-    done = subprocess.run([sys.executable, "-B", "-W", "always", "-c", _SIGNALS_CHILD, str(N_ROWS)], cwd=str(repo),
-                          env=env, capture_output=True, text=True, timeout=CHILD_TIMEOUT_S)
-    if done.returncode != 0:
-        raise RuntimeError(f"builder-signals child failed ({done.returncode}):\n{done.stderr[-4000:]}")
-    result = json.loads(done.stdout.strip().splitlines()[-1])
+    done = _verification_child("-c", _SIGNALS_CHILD, str(N_ROWS), cwd=repo, env=env,
+                               flags=("-B", "-W", "always"), label="builder-signals")
+    result = json.loads(done.raw_stdout.strip().splitlines()[-1])
     if Path(result["module"]).resolve() != (repo / CONTRACT_FILE).resolve():
         raise ValueError(f"the child measured {result['module']}, not the repository's builder")
     return [tuple(r) for r in result["records"]], list(result["warnings"])
@@ -334,11 +350,9 @@ def connector_layer(repo: Path) -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="gvc_absence_") as tmp:
         work = Path(tmp)
         out = work / "connector_layer.json"
-        done = subprocess.run([sys.executable, "-B", "-m", "genomic_variant_classifier.information_sources.absence_census",
-                               "--connector-child", str(out)], cwd=str(work), env=env, capture_output=True, text=True,
-                              timeout=CHILD_TIMEOUT_S)
-        if done.returncode != 0:
-            raise RuntimeError(f"connector-layer child failed ({done.returncode}):\n{done.stderr[-4000:]}")
+        _verification_child("-m", "genomic_variant_classifier.information_sources.absence_census",
+                            "--connector-child", str(out), cwd=work, env=env, flags=("-B",),
+                            label="connector-layer")
         result = json.loads(out.read_text(encoding="utf-8"))
     if result["network_attempts"]:
         raise RuntimeError(f"the annotation chain attempted {result['network_attempts']} network connections")

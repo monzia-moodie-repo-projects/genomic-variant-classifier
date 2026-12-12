@@ -37,6 +37,7 @@ from genomic_variant_classifier.operations.collection_capture import (
     capture_collection,
     decode_retained,
 )
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 COMMIT = "a" * 40
 
@@ -64,10 +65,10 @@ def emit(stdout: bytes = b"", stderr: bytes = b"", code: int = 0):
     removes the dependence from the FIXTURE rather than accommodating it in
     the assertions.
     """
-    return [sys.executable, "-c",
-            "import sys;sys.stdout.buffer.write({!r});"
-            "sys.stderr.buffer.write({!r});sys.exit({})".format(
-                stdout, stderr, code)]
+    return verification_child_argv("-c",
+                                   "import sys;sys.stdout.buffer.write({!r});"
+                                   "sys.stderr.buffer.write({!r});sys.exit({})".format(
+                                       stdout, stderr, code))[0]
 
 
 @pytest.fixture

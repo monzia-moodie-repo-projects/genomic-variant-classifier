@@ -22,7 +22,6 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -32,6 +31,8 @@ from genomic_variant_classifier.repository_records import preregistered_study as
 from genomic_variant_classifier.repository_records.path_budget import budget_violations
 from genomic_variant_classifier.repository_records.publication_guard import (
     WITHHELD_HEADER_MARKERS, PublicObject, marker_forms, verify_public_tree, withheld_objects_present)
+from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 ROOT = Path(__file__).resolve().parents[2]
 FAMILY = ROOT.joinpath(*ps.family_root().parts)
@@ -344,8 +345,8 @@ def test_the_frozen_census_tests_pass_under_the_frozen_program_and_under_c0_d1(t
     pkg = _census_package(tmp_path, ART / program)
     env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    out = subprocess.run([sys.executable, "-I", "-m", "unittest", "discover", "-v", "-s", "tests"], cwd=pkg, capture_output=True,
+    out = subprocess.run(verification_child_argv("-m", "unittest", "discover", "-v", "-s", "tests", interpreter_flags=("-I",))[0], cwd=pkg, capture_output=True,
                          text=True, env=env)
-    assert out.returncode == 0, out.stderr[-3000:]
+    assert out.returncode == 0, child_report(out, "test_the_frozen_census_tests_pass_under_the_frozen_program_and_under_c0_d1")
     assert out.stderr.strip().splitlines()[-1] == "OK"
     assert "Ran 17 tests" in out.stderr

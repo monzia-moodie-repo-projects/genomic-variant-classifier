@@ -30,6 +30,7 @@ import pytest
 
 from genomic_variant_classifier.containment import ContainmentError
 from genomic_variant_classifier.prediction_contract import ContractError
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -56,7 +57,7 @@ def test_the_migrated_threshold_workflow_runs_its_help_without_a_refusal_or_a_mo
         "    heavy = [m for m in ('joblib', 'sklearn', 'torch', 'shap', 'xgboost', 'lightgbm') if m in sys.modules]\n"
         "    print('EXIT', e.code, heavy)\n")
     env = {**os.environ, "PYTHONPATH": str(REPO / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
-    r = subprocess.run([sys.executable, "-c", wrapper, str(REPO / "scripts/calibrate_thresholds.py")], cwd=tmp_path,
+    r = subprocess.run(verification_child_argv("-c", wrapper, str(REPO / "scripts/calibrate_thresholds.py"))[0], cwd=tmp_path,
                        env=env, capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "--run-dir" in r.stdout and r.stdout.rstrip().endswith("EXIT 0 []"), r.stdout
@@ -105,7 +106,7 @@ def test_the_ablation_harness_is_enabled_and_its_deliverables_are_never_swallowe
 
 def test_the_ablation_harness_help_runs_without_a_refusal(tmp_path):
     env = {**os.environ, "PYTHONPATH": str(REPO / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
-    r = subprocess.run([sys.executable, str(REPO / "scripts/run9_ablations.py"), "--help"], cwd=tmp_path, env=env,
+    r = subprocess.run(verification_child_argv("--script", str(REPO / "scripts/run9_ablations.py"), "--help")[0], cwd=tmp_path, env=env,
                        capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "--skip-attributions" in r.stdout and "Execution denied" not in r.stdout + r.stderr

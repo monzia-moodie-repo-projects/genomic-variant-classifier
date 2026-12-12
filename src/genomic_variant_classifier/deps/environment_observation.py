@@ -4,8 +4,13 @@ Run with the interpreter being measured, isolated and without bytecode:
     PYTHON -I -B -m genomic_variant_classifier.deps.environment_observation NEW_OUTPUT.json
 
 Standard library only (no third-party package and no machine-learning package is imported), so it measures the environment instead of
-disturbing it. Writes exactly one NEW file (refuses an existing one). Runs `pip --version`, `pip check` and `pip freeze --all` with that
-interpreter, with pip's network version check disabled.
+disturbing it. Writes exactly one NEW file (refuses an existing one). Runs `pip --version`, `pip check`, `pip freeze --all` and -- since
+2026-12-10 -- `pip config list` with that interpreter, every one under deps/pip_isolation.py's policy (`-I -m pip --isolated`,
+PIP_CONFIG_FILE the null device, an allow-listed environment): until then a global, user or site pip configuration file, or a PIP_*
+variable, could change what `pip check` and `pip freeze` reported (CR-14). `pip config list` must print nothing; what it prints is
+recorded. On the legacy Windows runtime the installer starts this module under the WMI containment (deps/wmi_containment.py), and
+this module then starts its four pips through the containment's runner; the containment's state, or null, is recorded under
+"wmi_containment" (the one key added 2026-12-10; every key the environment contract reads is unchanged).
 Exit 0: the observation was written (a failing `pip check` is a FINDING recorded in it, not a failure of the observation).
 Exit 2: refused (wrong flags, existing output, bad arguments). Exit 3: the observation could not be completed.
 
@@ -33,6 +38,26 @@ logger = logging.getLogger(__name__)
 
 SCHEMA = "gvc.environment-observation/1"
 PIP_TIMEOUT_SECONDS = 600
+
+
+def _sibling(name: str):
+    """A standard-library module of this package (pip_isolation, wmi_containment): imported through the package when this runs as
+    a module (-m, the installer), loaded from the file beside this one when this runs as a file (the tests, without installation)."""
+    if __package__:
+        import importlib
+
+        return importlib.import_module("{}.{}".format(__package__, name))
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("_gvc_observation_" + name, Path(__file__).resolve().with_name(name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+pip_isolation = _sibling("pip_isolation")
+wmi_containment = _sibling("wmi_containment")
 
 
 def canonical_name(name: str) -> str:
@@ -97,10 +122,13 @@ def distribution_row(dist: md.Distribution) -> dict:
 
 
 def run_pip(*arguments: str) -> dict:
-    env = dict(os.environ, PIP_DISABLE_PIP_VERSION_CHECK="1", PIP_NO_INPUT="1", PYTHONDONTWRITEBYTECODE="1")
-    command = [sys.executable, "-I", "-B", "-m", "pip", *arguments]
+    # A contained observation starts its pips contained too (pip's user agent and `pip check` read the host's platform facts).
+    state = wmi_containment.state()
+    contained = None if state is None else (Path(wmi_containment.__file__).resolve(), state["target"])
+    command = pip_isolation.pip_command(sys.executable, *arguments, contained=contained)
+    command.insert(2, "-B")                                   # python -I -B -m pip ...: no bytecode written by the observation
     done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          timeout=PIP_TIMEOUT_SECONDS, env=env)
+                          timeout=PIP_TIMEOUT_SECONDS, env=pip_isolation.pip_environment())
     return {"arguments": list(arguments), "exit_code": done.returncode, "stdout": done.stdout, "stderr": done.stderr}
 
 
@@ -147,7 +175,18 @@ def observe() -> dict:
         "pip_version": run_pip("--version"),
         "pip_check": run_pip("check"),
         "pip_freeze_all": run_pip("freeze", "--all"),
+        "pip_config": run_pip("config", "list"),
+        "wmi_containment": _containment(),
     }
+
+
+def _containment():
+    """The WMI containment's state in this process (deps/wmi_containment.py), JSON-ready, or None when it is not active."""
+    state = wmi_containment.state()
+    if state is None:
+        return None
+    return {"profile": state["profile"], "target": state["target"], "fallback_calls": state["fallback_calls"],
+            "queries": list(state["queries"]), "activated_utc": state["activated_utc"], "facts": state["facts"]}
 
 
 def main(argv: list) -> int:
@@ -179,7 +218,11 @@ def main(argv: list) -> int:
           f"duplicated {len(s['duplicated_names'])}  with metadata problems {s['rows_with_problems']}  "
           f"editable/url {len(s['editable_or_url_installs'])}")
     print(f"pip --version exit {result['pip_version']['exit_code']}: {result['pip_version']['stdout'].strip()}")
-    print(f"pip check exit {result['pip_check']['exit_code']}  pip freeze --all exit {result['pip_freeze_all']['exit_code']}")
+    print(f"pip check exit {result['pip_check']['exit_code']}  pip freeze --all exit {result['pip_freeze_all']['exit_code']}  "
+          f"pip config list exit {result['pip_config']['exit_code']} ({len(result['pip_config']['stdout'].strip())} characters)")
+    containment = result["wmi_containment"]
+    print("WMI containment: {}".format("off" if containment is None else "{} ({} fallback call(s))".format(
+        containment["profile"], containment["fallback_calls"])))
     return 0
 
 

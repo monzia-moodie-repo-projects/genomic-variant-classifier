@@ -8,7 +8,7 @@ present that the lock and the declared auxiliary tools do not name, every instal
 extras a root requirement selects) are satisfied by what is installed, and the observed interpreter is the target the lock was
 generated for.
 
-Four separate checks, because each catches what the others cannot:
+Five separate checks, because each catches what the others cannot:
 
     inventory     missing, wrong version, unexpected, and DUPLICATE metadata. A same-version duplicate is refused too: two records for
                   one name is an ambiguous installation even when both say the same version. MEASURED 2026-10-31 on the owner's
@@ -16,6 +16,12 @@ Four separate checks, because each catches what the others cannot:
                   the editable install's path entry makes visible (EGG-INFO-SHADOW-1). `pip check` passed on that environment.
     closure       every installed distribution's Requires-Dist, evaluated with the extras actually selected, is satisfied. A
                   --no-deps install of an incomplete lock passes a version comparison and fails here.
+    python        every installed distribution's own Requires-Python must accept BOTH the interpreter the lock was generated
+                  for AND the observed interpreter (ENVIRONMENT-ACTUAL-REQUIRES-PYTHON-1, CR-26, owner ruling 2026-12-10). Until
+                  then only the lock's interpreter was checked: a lock target 3.12.3 and a host 3.12.10 with a distribution
+                  declaring '>=3.12.3,<3.12.9' were SATISFIED (measured 2026-12-10 through verify() itself), and pip 26.3's
+                  `pip check` says "No broken requirements found." for an installed '<3.0' (measured the same day). A
+                  distribution that declares nothing is not thereby compatible: it is simply not judged here.
     target        three different questions, never one dictionary comparison (owner ruling 2026-10-31):
                       provenance  the host's own fields (an operating-system build) are RECORDED, never a reason to refuse;
                       eligibility the stable target family (system, machine, implementation, Python minor) must match, and the
@@ -41,9 +47,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
-from packaging.markers import default_environment
 from packaging.requirements import Requirement
-from packaging.specifiers import SpecifierSet
+from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
 
 from genomic_variant_classifier.deps.model import DistributionName
@@ -51,6 +56,16 @@ from genomic_variant_classifier.deps.model import DistributionName
 logger = logging.getLogger(__name__)
 
 OBSERVATION_SCHEMA = "gvc.environment-observation/1"
+
+#: The PEP 508 marker variables: packaging 26.0's `packaging.markers.Environment` keys, WRITTEN OUT (CR-28, owner ruling
+#: 2026-12-10). Validating that a target is complete must not observe the machine doing the validation: the first version compared
+#: against `default_environment()`, which reads platform.machine(), release(), system() and version() of the running host -- twice
+#: on every successful call, because the refusal message was built before the comparison was judged (measured 2026-12-10: 2 host
+#: queries per call). On Windows with Python 3.12.10 the first such query reaches WMI (WIN-WMI-QUERY-CRASH-1).
+#: tests/unit/test_environment_contract.py proves the set equals the installed packaging's Environment keys.
+MARKER_KEYS = frozenset({"implementation_name", "implementation_version", "os_name", "platform_machine", "platform_release",
+                         "platform_system", "platform_version", "platform_python_implementation", "python_full_version",
+                         "python_version", "sys_platform"})
 
 #: Fields whose change means a DIFFERENT target, not a patched host of the same one.
 STABLE_TARGET_FIELDS = ("implementation_name", "os_name", "platform_machine", "platform_system",
@@ -144,8 +159,8 @@ def read_verified_json(path, expected_sha256: str):
 
 def complete_marker_environment(env) -> dict:
     """A target named in full; the running host is never used to fill a gap."""
-    _refuse(isinstance(env, dict) and set(env) == set(default_environment()),
-            "a complete explicit marker environment is required (keys: {})".format(sorted(default_environment())))
+    if not (isinstance(env, dict) and set(env) == MARKER_KEYS):
+        raise ContractRefusal("a complete explicit marker environment is required (keys: {})".format(sorted(MARKER_KEYS)))
     _refuse(all(isinstance(v, str) and v for v in env.values()), "every marker value must be non-empty text")
     full = _version(env["python_full_version"], "python_full_version")
     _refuse(env["python_version"] == "{}.{}".format(full.major, full.minor), "python_version disagrees with python_full_version")
@@ -236,15 +251,44 @@ def closure_issues(distributions, roots, target) -> tuple:
             continue
         seen.add((key, extra))
         row = installed[key]
-        if row.get("requires_python") and not SpecifierSet(row["requires_python"]).contains(
-                target["python_full_version"], prereleases=True):
-            found.add((IssueCode.REQUIRES_PYTHON, key, row["requires_python"]))
         for text in row.get("requires_dist") or []:
             req = Requirement(text)
             evaluated.add((text, extra))
             if req.marker is None or req.marker.evaluate(dict(target, extra=extra)):
                 visit(req, key)
     return [Issue(c, p, d) for c, p, d in sorted(found, key=lambda t: (t[0].value, t[1], t[2]))], evaluated
+
+
+def requires_python_issues(distributions, locked_target, observed) -> list:
+    """Every installed distribution's declared Requires-Python accepts the lock's interpreter AND the observed one (CR-26).
+
+    Every metadata record is judged, duplicates included (which record a duplicate name resolves to is the inventory check's
+    verdict, not this one's). A record without the field is not judged: absence is not evidence of compatibility, and nothing
+    here claims it is. A field that is present and empty, or not a valid specifier set, cannot be judged: refused, never skipped.
+    """
+    versions: dict = {}
+    for label, env in (("the lock's target", complete_marker_environment(locked_target)),
+                       ("this host", complete_marker_environment(observed))):
+        version = _version(env["python_full_version"], "python_full_version")
+        versions.setdefault(version, []).append(label)
+    issues = []
+    for key, rows in sorted(_groups(distributions).items()):
+        for r in rows:
+            declared = r.get("requires_python")
+            if declared is None:
+                continue
+            _refuse(isinstance(declared, str) and bool(declared.strip()),
+                    "{}: Requires-Python is present but empty ({!r})".format(key, declared))
+            try:
+                spec = SpecifierSet(declared)
+            except InvalidSpecifier as exc:
+                raise ContractRefusal("{}: Requires-Python {!r} is not a specifier set".format(key, declared)) from exc
+            excluded = ["{} {}".format(" and ".join(labels), version) for version, labels in versions.items()
+                        if not spec.contains(version, prereleases=True)]
+            if excluded:
+                issues.append(Issue(IssueCode.REQUIRES_PYTHON, key, "Requires-Python {} excludes {}".format(
+                    declared, "; ".join(excluded))))
+    return issues
 
 
 def target_issues(locked_target, observed, evaluated, *, python_policy: str) -> tuple:
@@ -317,6 +361,7 @@ def verify(observation: dict, lock_pins: dict, *, auxiliary: dict, roots, locked
         issues.append(Issue(IssueCode.PIP_CHECK_FAILED, "pip", str(pip_check.get("stdout", "")).strip()[:2000]))
     c_issues, evaluated = closure_issues(dists, roots, locked_target)
     issues.extend(c_issues)
+    issues.extend(requires_python_issues(dists, locked_target, observation["marker_environment"]))
     t_issues, changes = target_issues(locked_target, observation["marker_environment"], evaluated, python_policy=python_policy)
     issues.extend(t_issues)
     verdict = ContractVerdict(issues=tuple(issues), provenance_changes=changes)

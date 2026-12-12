@@ -25,6 +25,7 @@ from genomic_variant_classifier.evaluation.metrics import (
     auroc, auprc, no_skill_auprc, brier_score, expected_calibration_error,
     calibration_slope_intercept, bootstrap_ci, evaluate, stratified_evaluate,
 )
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 
 # --------------------------------------------------------------------------
@@ -288,7 +289,7 @@ def test_package_imports_without_sklearn():
         print("PKG_IMPORT_OK")
     """)
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env)
+    r = subprocess.run(verification_child_argv("-c", code)[0], capture_output=True, text=True, env=env)
     assert "PKG_IMPORT_OK" in r.stdout, (
         "evaluation/__init__.py must import without sklearn -- do not import metrics.py there.\n"
         f"STDOUT:\n{r.stdout}\nSTDERR:\n{r.stderr}"

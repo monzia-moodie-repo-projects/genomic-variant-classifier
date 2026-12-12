@@ -23,9 +23,10 @@ from __future__ import annotations
 
 import json
 import subprocess
-import sys
 
 import pytest
+from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 
 #: TWO probes, split by COST -- measured, not guessed.
@@ -83,16 +84,16 @@ def _probe(which: str) -> dict:
     """Run one probe in a fresh interpreter, once per session."""
     if which not in _CACHE:
         code = _PROBE_NAMESPACE if which == "namespace" else _PROBE_RESOLVED
-        out = subprocess.run([sys.executable, "-B", "-c", code],
+        out = subprocess.run(verification_child_argv("-c", code, interpreter_flags=("-B",))[0],
                              capture_output=True, text=True, timeout=300)
         if out.returncode != 0:
             pytest.fail("the {} probe failed:\n{}".format(
-                which, out.stderr[-1200:]))
+                which, child_report(out, "reports probe " + which)))
         try:
             _CACHE[which] = json.loads(out.stdout.strip().splitlines()[-1])
         except Exception as exc:                               # noqa: BLE001
-            pytest.fail("could not parse the {} probe ({}): {!r}".format(
-                which, exc, out.stdout[-400:]))
+            pytest.fail("could not parse the {} probe ({}):\n{}".format(
+                which, exc, child_report(out, "reports probe " + which)))
     return _CACHE[which]
 
 

@@ -14,7 +14,6 @@ import logging
 import os
 import random
 import subprocess
-import sys
 import threading
 import zipfile
 from pathlib import Path
@@ -23,6 +22,7 @@ import pip
 import pytest
 
 from genomic_variant_classifier.deps.profiles import PIP, RESUME_RETRIES
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 logger = logging.getLogger(__name__)
 
@@ -105,10 +105,12 @@ def _download(tmp_path: Path, steps: list, *extra: str):
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("PIP_", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"))}
     env.update(PIP_CONFIG_FILE=os.devnull, NO_PROXY="127.0.0.1", no_proxy="127.0.0.1", PIP_RESUME_RETRIES=str(RESUME_RETRIES))
     try:
-        done = subprocess.run([sys.executable, "-I", "-m", "pip", "download", "--no-deps", "--no-cache-dir", "--require-hashes",
-                               "--disable-pip-version-check", "--no-input", "--retries", "0", "--timeout", "10",
-                               "--progress-bar", "off", "--index-url", "http://127.0.0.1:{}/simple/".format(server.server_address[1]),
-                               "-d", str(dest), "-r", str(req), *extra], env=env, capture_output=True, text=True, timeout=120)
+        done = subprocess.run(verification_child_argv("-m", "pip", "download", "--no-deps", "--no-cache-dir", "--require-hashes",
+                                                      "--disable-pip-version-check", "--no-input", "--retries", "0", "--timeout", "10",
+                                                      "--progress-bar", "off",
+                                                      "--index-url", "http://127.0.0.1:{}/simple/".format(server.server_address[1]),
+                                                      "-d", str(dest), "-r", str(req), *extra, interpreter_flags=("-I",))[0],
+                              env=env, capture_output=True, text=True, timeout=120)
     finally:
         server.shutdown()
         server.server_close()

@@ -40,8 +40,6 @@ from __future__ import annotations
 
 import logging
 import re
-import subprocess
-import sys
 import textwrap
 from pathlib import Path
 
@@ -419,23 +417,17 @@ def test_an_unparseable_file_is_reported_not_silently_skipped(tmp_path: Path) ->
 # --------------------------------------------------------------------------
 # 9. The ratchet number, measured
 # --------------------------------------------------------------------------
-def test_the_collected_count_is_measured_by_pytest_not_computed(child_pytest_environment) -> None:
+def test_the_collected_count_is_measured_by_pytest_not_computed(child_pytest_environment, child_pytest) -> None:
     """Ask pytest how many items this file yields. Do not derive it.
 
     The previous version asserted a value against its own definition and could
     not fail. This runs collection in a subprocess -- collection does not execute
     tests, so there is no recursion -- and parses the count pytest reports.
     """
-    proc = subprocess.run(
-        [sys.executable, "-m", "pytest", str(_THIS_FILE),
-         "--collect-only", "-q", "--no-header", "-p", "no:cacheprovider"],
-        capture_output=True, text=True, cwd=str(_REPO_ROOT), env=child_pytest_environment(),
-    )
+    proc = child_pytest([str(_THIS_FILE), "--collect-only", "-q", "--no-header", "-p", "no:cacheprovider"], cwd=_REPO_ROOT,
+                        env=child_pytest_environment(), label="collection-count child")
     match = re.search(r"(\d+)\s+tests?\s+collected", proc.stdout)
-    assert match, (
-        "could not read a collection count from pytest.\n"
-        f"stdout tail: {proc.stdout[-600:]}\nstderr tail: {proc.stderr[-600:]}"
-    )
+    assert match, "could not read a collection count from pytest.\n" + proc.report()
     measured = int(match.group(1))
     # Written out term by term so a future reader can check it against the file
     # rather than trust it. Corrected 2026-07-24: the first version of this

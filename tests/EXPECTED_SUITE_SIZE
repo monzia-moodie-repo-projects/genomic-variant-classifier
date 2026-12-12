@@ -8785,4 +8785,36 @@
 #   cell count refuses instead of being truncated). tests/unit/test_registered_defect_witnesses_cr.py +4 (new: the register
 #   is well formed; one witness per registered defect; no identifier collides with another register; the witness of
 #   EVALUATION-ENDPOINT-CONTRACT-BINDING-1). (tests_drift/: unchanged, 22.)
-10253
+# 2026-12-10  SET CT: WORKFLOW HYGIENE (owner ruling 28457cdb of 2026-12-10, section 20 and CR-26 to CR-30; rulings 007f6893
+#   CR-18, CR-21, CR-22; evaluation ct) -- +88 (collected against 10,253; by node identity +101 / -13).
+#   tests/unit/test_wmi_containment.py +30 (new: the containment activates only inside its pinned scope, in a fresh platform
+#   state, once; the fallback is CPython's own and reads the environment; the runner refuses outside the scope before running
+#   anything and runs a module or a script as Python would, and pip from a wheel given by --path, refusing any other --path or
+#   option out of place; it announces itself only when asked; the marker comparison). tests/unit/test_install_locked_profile.py
+#   +19 (new: the interpreter preflight, the exclusive reservation, the pip wheel verified before use, given or fetched; the
+#   caller's connection retries and timeout passed as flags, a malformed one refused; no unhashed install in any workflow).
+#   tests/unit/test_environment_contract.py +11 / -1 (Requires-Python on the lock's AND the actual interpreter, empty or
+#   malformed refused; the marker keys written out and validated without a host query; one test renamed: the closure no longer
+#   judges Requires-Python). tests/unit/test_child_process_launch.py +9 (new: no child pytest started any other way; the plugin
+#   policy; whole output; admission by identity; the containment reaches the child, an uncontained child refuses).
+#   tests/unit/test_registered_defect_witnesses_ct.py +8 (new: EXPOSURE-TRACE-CONSUMPTION-BINDING-1 and three CODE-IDENTITY
+#   witnesses, with the register's integrity). tests/unit/test_pip_isolation.py +8 (new: a contained pip runs through the
+#   runner). tests/unit/test_environment_observation.py +3 (a contained observation's pips run through the runner).
+#   tests/unit/test_make_roadmap_docx.py +1 (raw-byte provenance). tests/unit/test_workflow_action_pins.py +12 / -12 renamed,
+#   not lost: their identities carry data_freshness.yml and teardown_abort_diagnostic.yml line numbers (checkout, setup-python
+#   and upload-artifact in each), which the new environment block and install steps moved.
+#   (tests_drift/: unchanged, 22.)
+# 2026-12-11  SET CT, SECOND COMMIT: PLATFORM-WMI-QUERY-VERSION-1 (pull request #102's pytest (3.11) job: 4 failed, 10,277
+#   passed) -- +1 (collected against 10,341, by node identity +1 / -0). tests/unit/test_wmi_containment.py +1 (new: no code reads
+#   platform._wmi_query directly or plants it without raising=False; the attribute exists from CPython 3.12 only). The four
+#   failing tests (test_child_process_launch.py 2, test_environment_observation.py 2) repaired in place, not renamed.
+#   (tests_drift/: unchanged, 22.)
+# 2026-12-11  SET CT, THIRD COMMIT: descendant containment and verification repairs (owner ruling cdbde108, CR-48 to CR-59;
+#   validation revision 3 stopped at a drift test's uncontained child) -- +49 (collected against 10,342, by node identity +49 /
+#   -0). New: tests/unit/test_wmi_command_string.py +18 (the runner's -c mode against the native interpreter, the child route,
+#   the announcement, the reduced environment), tests/unit/test_verify_drift_libs.py +16 (the declared drift profile;
+#   the owner's counterexamples), tests/unit/test_registered_defect_witnesses_ct4.py +7 (four CBPE witnesses and the register's
+#   integrity), tests/unit/test_child_output_identity.py +5 (a child's launch identity and exact bytes),
+#   tests/unit/test_verification_child_launches.py +3 (every use of the interpreter's path reviewed). 57 launch sites in 39
+#   test files routed in place, no test renamed. (tests_drift/: unchanged, 22.)
+10391

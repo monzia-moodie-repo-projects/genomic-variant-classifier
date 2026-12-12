@@ -41,10 +41,10 @@ from __future__ import annotations
 
 import hashlib
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 _ROOT = Path(__file__).resolve().parents[2]
 _SCRIPT = _ROOT / "scripts" / "maintenance" / "consolidate_aliases.py"
@@ -72,9 +72,9 @@ def _manifest(tmp_path: Path) -> Path:
 
 def _run(tmp_path: Path, *extra: str):
     return subprocess.run(
-        [sys.executable, "-B", str(_SCRIPT),
-         "--data-dir", str(tmp_path / "data"),
-         "--manifest", str(_manifest(tmp_path)), *extra],
+        verification_child_argv("--script", str(_SCRIPT),
+                                "--data-dir", str(tmp_path / "data"),
+                                "--manifest", str(_manifest(tmp_path)), *extra, interpreter_flags=("-B",))[0],
         capture_output=True, text=True, timeout=300)
 
 

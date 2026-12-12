@@ -13,13 +13,13 @@ import logging
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
 from genomic_variant_classifier.deps.governance import ARTIFACTS
 from genomic_variant_classifier.deps.profiles import DRIFT, PIP, PROFILES, RESUME_RETRIES, TRAIN_TEST, install_command
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 logger = logging.getLogger(__name__)
 
@@ -243,7 +243,8 @@ def test_the_profile_declaration_imports_with_the_standard_library_alone():
             "import genomic_variant_classifier.deps.profiles as p; "
             "extra = sorted(m for m in set(sys.modules) - before if not m.startswith(('genomic_variant_classifier', '_')) "
             "and m.split('.')[0] not in sys.stdlib_module_names); print(extra)")
-    out = subprocess.run([sys.executable, "-I", "-B", "-c", code, str(ROOT / "src")], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(verification_child_argv("-c", code, str(ROOT / "src"), interpreter_flags=("-I", "-B",))[0], capture_output=True, text=True,
+                         check=True).stdout
     assert out.strip() == "[]", out
 
 
@@ -285,7 +286,11 @@ def test_the_toolchain_pins_the_resuming_pip_and_one_resumption_budget_everywher
     assert PIP == ("pip", "26.3") and RESUME_RETRIES == 5
     source = (ROOT / "requirements-generator-toolchain.in").read_text(encoding="utf-8").splitlines()
     assert "pip==26.3" in source and "pip-tools==7.7.0" in source
-    for workflow in ("ci.yml", "drift_monitor.yml"):
+    # Every workflow that calls the installer (data_freshness.yml and teardown_abort_diagnostic.yml since set ct, 2026-12-10).
+    callers = sorted(w.name for w in (ROOT / ".github" / "workflows").glob("*.yml")
+                     if "scripts/install_locked_profile.py" in w.read_text(encoding="utf-8"))
+    assert callers == ["ci.yml", "data_freshness.yml", "drift_monitor.yml", "teardown_abort_diagnostic.yml"], callers
+    for workflow in callers:
         text = (ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
         assert re.findall(r'^\s+PIP_RESUME_RETRIES: "(\d+)"$', text, flags=re.M) == [str(RESUME_RETRIES)], workflow
 

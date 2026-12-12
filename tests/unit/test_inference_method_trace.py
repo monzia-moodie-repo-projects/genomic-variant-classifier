@@ -26,6 +26,7 @@ from genomic_variant_classifier.inference.backend_trace import RECORDER_VERSION
 from genomic_variant_classifier.inference.exact_confirmation import InferenceError
 from genomic_variant_classifier.inference.exposure_outcomes import EXPOSURE_RECORDER_VERSION, ExposureStatus, coverage_report
 from genomic_variant_classifier.inference.ranking import GeneRank
+from genomic_variant_classifier.repository_hygiene.child_output import report as child_report
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "tests" / "fixtures" / "dandelion" / "method_fixtures_v2.json"
@@ -773,7 +774,7 @@ def test_the_exposure_recorder_guards_in_r(tmp_path):
     done = subprocess.run([os.environ["GVC_METHOD_FIXTURE_RSCRIPT"], "--vanilla", str(script),
                            str(ROOT / "scripts" / "dandelion" / "dandelion_exposure_recorder.R"), str(tmp_path / "w")],
                           capture_output=True, text=True, env=env, timeout=300, stdin=subprocess.DEVNULL)
-    assert done.returncode == 0 and "RECORDER GUARDS OK" in done.stdout, done.stderr[-2000:]
+    assert done.returncode == 0 and "RECORDER GUARDS OK" in done.stdout, child_report(done, "test_the_exposure_recorder_guards_in_r")
 
 
 def test_these_test_modules_never_use_text_mode_file_io():

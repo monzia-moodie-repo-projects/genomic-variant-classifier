@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import fractions
 import subprocess
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +12,7 @@ import pytest
 from genomic_variant_classifier.information_sources import census as C
 from genomic_variant_classifier.information_sources import columns as K
 from genomic_variant_classifier.information_sources import observation as O
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv, verification_child_environment
 
 REPO = Path(__file__).resolve().parents[2]
 SHA = "a" * 64
@@ -211,6 +211,7 @@ def test_the_scalar_contract_imports_without_numpy():
             "assert o.value == 0.5 and L.dependency_order({'a': ()}) == ('a',)\n"
             "print('ok')\n")
     env = {"PYTHONPATH": str(REPO / "src"), "PYTHONDONTWRITEBYTECODE": "1", "PATH": ""}
-    done = subprocess.run([sys.executable, "-B", "-c", code], capture_output=True, text=True, env=env, cwd=str(REPO))
+    done = subprocess.run(verification_child_argv("-c", code, interpreter_flags=("-B",))[0], capture_output=True, text=True,
+                          env=verification_child_environment(env), cwd=str(REPO))
     assert done.returncode == 0, done.stderr
     assert done.stdout.strip() == "ok"

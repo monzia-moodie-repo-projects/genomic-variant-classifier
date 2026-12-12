@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import json
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -20,6 +19,7 @@ from genomic_variant_classifier.source_monitor import c2_protocol as c2
 from genomic_variant_classifier.source_monitor import deployment as dep
 from genomic_variant_classifier.source_monitor import report_verifier as rv
 from tests.unit.test_report_verifier import CURRENT_V1, FIX, NOW, RUN, RUN_ID, _cli, _serve, read_blob
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 ROOT = Path(__file__).resolve().parents[2]
 DEP = dep.load(ROOT)
@@ -138,7 +138,7 @@ files = sorted(str(Path(x.__file__).resolve().relative_to(root)).replace("\\", "
                if n.startswith("genomic_variant_classifier") and getattr(x, "__file__", None))
 print(json.dumps({"files": files, "receipt": (out / "r.json").is_file()}))
 '''
-    r = subprocess.run([sys.executable, "-c", probe, str(ROOT), str(FIX), str(tmp_path)], capture_output=True, text=True,
+    r = subprocess.run(verification_child_argv("-c", probe, str(ROOT), str(FIX), str(tmp_path))[0], capture_output=True, text=True,
                        timeout=300, cwd=str(ROOT))
     assert r.returncode == 0, r.stderr
     measured = json.loads(r.stdout.strip().splitlines()[-1])

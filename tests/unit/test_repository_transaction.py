@@ -50,6 +50,7 @@ from genomic_variant_classifier.transactions.repository_transaction import (
     TransactionStateError, incomplete_transactions, is_secret_path,
     recover_transaction,
 )
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 _SECRET_BYTES = b"GITHUB_TOKEN=ghp_" + b"q" * 36 + b"\n"
 
@@ -651,7 +652,6 @@ def test_a_real_process_KILL_is_recoverable(repo_and_journal, tmp_path):
     """
     import os
     import signal
-    import sys as _sys
     repo, journal = repo_and_journal
     src_root = str(Path(__file__).resolve().parents[2] / "src")
     victim = tmp_path / "victim.py"
@@ -669,7 +669,7 @@ def test_a_real_process_KILL_is_recoverable(repo_and_journal, tmp_path):
         "_write_durable(Path(repo) / 'src' / 'mod.py', b'MUTATED')\n"
         "os.kill(os.getpid(), signal.SIGTERM)\n",
         encoding="utf-8")
-    out = subprocess.run([_sys.executable, "-B", str(victim), str(repo), str(journal)],
+    out = subprocess.run(verification_child_argv("--script", str(victim), str(repo), str(journal), interpreter_flags=("-B",))[0],
                          capture_output=True, text=True, timeout=300)
     assert out.returncode != 0, "the victim was supposed to die"
     assert (repo / "src" / "mod.py").read_bytes() == b"MUTATED"
@@ -1034,7 +1034,6 @@ def test_a_process_KILL_after_mkdir_leaves_a_recoverable_topology(
     third, which is the only way to prove the manifest alone suffices.
     """
     import signal
-    import sys as _sys
     repo, journal = repo_and_journal
     before = TopologySnapshot.capture(repo)
     src_root = str(Path(__file__).resolve().parents[2] / "src")
@@ -1055,8 +1054,8 @@ def test_a_process_KILL_after_mkdir_leaves_a_recoverable_topology(
         "_materialize_directory_intents(Path(repo), i)\n"
         "os.kill(os.getpid(), signal.SIGTERM)\n",
         encoding="utf-8")
-    out = subprocess.run([_sys.executable, "-B", str(victim), str(repo),
-                          str(journal)], capture_output=True, text=True,
+    out = subprocess.run(verification_child_argv("--script", str(victim), str(repo), str(journal),
+                                                 interpreter_flags=("-B",))[0], capture_output=True, text=True,
                          timeout=300)
     assert out.returncode != 0, "the victim was supposed to die"
     assert (repo / "src" / "pkg").is_dir(), "the directory should exist yet"

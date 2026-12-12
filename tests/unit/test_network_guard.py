@@ -27,8 +27,6 @@ from __future__ import annotations
 import os
 import re
 import socket
-import subprocess
-import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -211,7 +209,7 @@ def test_never_runs():
 '''
 
 
-def _child(tmp_path: Path, environment, conftest, tests: str, **extra) -> tuple:
+def _child(tmp_path: Path, environment, conftest, child_pytest, tests: str, **extra) -> tuple:
     project = tmp_path / "project"
     (project / "tests").mkdir(parents=True)
     (project / "pytest.ini").write_text(CHILD_INI, encoding="utf-8")
@@ -222,9 +220,8 @@ def _child(tmp_path: Path, environment, conftest, tests: str, **extra) -> tuple:
     for name in [name for name in env if name.lower().endswith("_proxy")]:
         env.pop(name)
     env["HTTPS_PROXY"] = "http://127.0.0.1:47"
-    run = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider", "-rA", "--confcutdir",
-                          str(project), "--junitxml", str(tmp_path / "child.xml")],
-                         cwd=str(project), env=env, capture_output=True, text=True, timeout=600)
+    run = child_pytest(["tests", "-q", "-p", "no:cacheprovider", "-rA", "--confcutdir", str(project), "--junitxml",
+                        str(tmp_path / "child.xml")], cwd=project, env=env, timeout=600, label="network-guard child")
     return run.returncode, run.stdout + run.stderr, tmp_path / "child.xml"
 
 
@@ -234,8 +231,8 @@ def _records(junit: Path) -> dict:
             for case in ET.parse(junit).getroot().iter("testcase")}
 
 
-def test_every_attempt_is_refused_and_fails_its_test_and_the_session(tmp_path, child_pytest_environment, child_conftest):
-    code, out, junit = _child(tmp_path, child_pytest_environment, child_conftest, REACHING, HF_HUB_OFFLINE="0")
+def test_every_attempt_is_refused_and_fails_its_test_and_the_session(tmp_path, child_pytest_environment, child_conftest, child_pytest):
+    code, out, junit = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, REACHING, HF_HUB_OFFLINE="0")
     assert code == 1, out
     records = _records(junit)
     refused = [("error", 'failed on teardown with "AssertionError: THIS TEST TRIED TO ')]
@@ -267,8 +264,8 @@ def test_every_attempt_is_refused_and_fails_its_test_and_the_session(tmp_path, c
         "tests/test_child.py::test_the_configured_proxy_is_refused", "tests/test_child.py::test_an_xfail_marked_attempt"], section
 
 
-def test_an_attempt_at_import_stops_the_session_before_any_test(tmp_path, child_pytest_environment, child_conftest):
-    code, out, _ = _child(tmp_path, child_pytest_environment, child_conftest, AT_IMPORT)
+def test_an_attempt_at_import_stops_the_session_before_any_test(tmp_path, child_pytest_environment, child_conftest, child_pytest):
+    code, out, _ = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, AT_IMPORT)
     assert code == pytest.ExitCode.USAGE_ERROR, out
     assert "CODE RUN WHILE THE SESSION STARTED OR TESTS WERE COLLECTED TRIED TO REACH THE NETWORK (TESTS-REACH-THE-NETWORK-1)" in out
     assert re.search(r"socket\.getaddrinfo gvc-planted-import\.example:443 -- during collection of \(no test\) -- at "
@@ -276,10 +273,10 @@ def test_an_attempt_at_import_stops_the_session_before_any_test(tmp_path, child_
     assert "PASSED" not in out and " passed" not in out, out                           # stopped before any test ran
 
 
-def test_an_attempt_hidden_as_an_xfail_still_fails_the_session(tmp_path, child_pytest_environment, child_conftest):
+def test_an_attempt_hidden_as_an_xfail_still_fails_the_session(tmp_path, child_pytest_environment, child_conftest, child_pytest):
     """The xfail-marked attempt is the session's ONLY finding: pytest reports its teardown failure as a second xfail, so without the
     guard's own exit status the run would pass."""
-    code, out, junit = _child(tmp_path, child_pytest_environment, child_conftest, XFAIL_ALONE)
+    code, out, junit = _child(tmp_path, child_pytest_environment, child_conftest, child_pytest, XFAIL_ALONE)
     assert re.search(r"\b1 passed, 2 xfailed\b", out) and "error" not in out.split("network guard")[0].lower(), out
     assert code == 1, out
     section = out[out.index("network guard"):]

@@ -182,7 +182,7 @@ jobs:
             echo ""
             echo "Regenerate it ON LINUX, with the Python the image uses (3.11). From the repo root:"
             echo "    docker run --rm -v \"\$PWD\":/w -w /w python:3.11-slim-bookworm sh -c \\"
-            echo "      'pip install -q pip-tools && pip-compile requirements-api.txt -o requirements-api.lock'"
+            echo "      'pip install -q --require-hashes --no-deps -r requirements-generator-toolchain.txt && pip-compile --output-file=requirements-api.lock requirements-api.txt'"
             echo ""
             echo "See docs/ROADMAP.md 6.25. This is the same defect class as 6.18, where"
             echo "requirements.txt compiled under Python 3.14 silently omitted the torch stack."
@@ -631,7 +631,7 @@ jobs:
           echo "drift env: no broken requirements."
 
       - name: Verify the drift stack reports itself honestly
-        run: python scripts/verify_drift_libs.py
+        run: python scripts/verify_drift_libs.py --profile drift --target "linux-${{ matrix.python-version }}"
 
       - name: Run the drift tests
         # LAYER C (2026-09-29): the publication variables are removed before the interpreter starts.

@@ -18,12 +18,13 @@ import sys
 import textwrap
 
 import pytest
+from genomic_variant_classifier.deps.wmi_containment import verification_child_argv
 
 
 def _run_in_subprocess(body: str, extra_env: dict | None = None) -> subprocess.CompletedProcess:
     code = textwrap.dedent(body)
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p), **(extra_env or {})}
-    return subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env)
+    return subprocess.run(verification_child_argv("-c", code)[0], capture_output=True, text=True, env=env)
 
 
 def test_orchestrator_constructs_without_sklearn(tmp_path):
